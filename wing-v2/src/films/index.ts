@@ -5,6 +5,8 @@ import { silence } from './silence';
 import { silenceStills } from './silence/stills';
 import { lightScale } from './light-scale';
 import { lightScaleStills } from './light-scale/stills';
+import { lawyer } from './lawyer';
+import { lawyerStills } from './lawyer/stills';
 import { beanCastSheet, beanFaces, beanHero, beanScene, beanStills, beanTurntable } from './beans';
 
-export const FILMS: FilmDef[] = [wing2, silence, silenceStills, lightScale, lightScaleStills, beanStills, beanScene, beanFaces, beanTurntable, beanCastSheet, beanHero];
+export const FILMS: FilmDef[] = [wing2, silence, silenceStills, lightScale, lightScaleStills, lawyer, lawyerStills, beanStills, beanScene, beanFaces, beanTurntable, beanCastSheet, beanHero];
