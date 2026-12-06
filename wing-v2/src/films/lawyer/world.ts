@@ -431,7 +431,7 @@ export function buildWorld(scene: THREE.Scene): World {
   for (const [dx, dz] of [[-0.48, -0.25], [0.48, -0.25], [-0.48, 0.25], [0.48, 0.25]]) box(0.05, 0.41, 0.05, wood, home, TABLE_H.x + dx, 0.205, TABLE_H.z + dz);
   mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.1, 16), flat('#f4f1ea', 0.4), home, TABLE_H.x - 0.3, 0.505, TABLE_H.z + 0.05); // tea cup
   // rug
-  const rug = ground(2.6, 1.8, flat('#3f6fa8', 0.95), home, -0.6, 0.004, -0.9);
+  const rug = ground(2.6, 1.8, flat('#3f6fa8', 0.95), home, -0.6, 0.012, -0.9); // §22.5: 12 mm over the floor (no z-fight)
   rug.receiveShadow = true;
   // floor lamp + plant
   mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.6, 8), flat('#2a2420', 0.5), home, -2.9, 0.8, -2.5);
@@ -471,7 +471,7 @@ export function buildWorld(scene: THREE.Scene): World {
   const picture = new THREE.Group();
   picture.position.set(-0.75, 1.65, -2.93);
   home.add(picture);
-  plane(0.6, 0.45, texMat(pic), picture, 0, 0, 0.012);
+  plane(0.6, 0.45, texMat(pic), picture, 0, 0, 0.018); // §22.5: 8 mm proud of the frame's face
   box(0.66, 0.51, 0.03, flat('#3a2214', 0.6), picture, 0, 0, -0.005, false);
 
   // ================================================================ STREET (حي النخلة)

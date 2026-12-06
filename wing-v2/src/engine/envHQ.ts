@@ -12,8 +12,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
  *   kit                       set-dressing props (plants, frames, books, shelves, curtains, chairs, planters...)
  * Tone mapping: ACES (Core uAgx = 0). AgX is banned: it desaturates the beans (Bible §22). */
 
-export type Surface = 'wood' | 'plaster' | 'fabric' | 'tile' | 'metal' | 'painted' | 'leaf' | 'ceramic' | 'none';
-const KIND: Record<Surface, number> = { none: -1, painted: 0, wood: 1, plaster: 2, fabric: 3, tile: 4, metal: 5, leaf: 6, ceramic: 7 };
+export type Surface = 'wood' | 'plaster' | 'fabric' | 'tile' | 'metal' | 'painted' | 'leaf' | 'ceramic' | 'wear' | 'none';
+const KIND: Record<Surface, number> = { none: -1, painted: 0, wood: 1, plaster: 2, fabric: 3, tile: 4, metal: 5, leaf: 6, ceramic: 7, wear: 8 };
 
 function guess(m: THREE.MeshStandardMaterial, big = false): Surface {
   if (m.userData.surface) return m.userData.surface as Surface;
@@ -60,23 +60,127 @@ float hqN(vec3 x){ vec3 i = floor(x); vec3 f = fract(x); f = f*f*(3.0-2.0*f);
              mix(mix(hqH(i+vec3(0,0,1)), hqH(i+vec3(1,0,1)), f.x), mix(hqH(i+vec3(0,1,1)), hqH(i+vec3(1,1,1)), f.x), f.y), f.z); }
 float hqAA(vec3 p, float freq){ return 1.0 - smoothstep(0.25, 0.5, length(fwidth(p)) * freq); }
 float hqF(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++){ s += a * hqN(p); p = p * 2.03 + 17.1; a *= 0.5; } return s; }
+// env-hq-v3 surfaces (Haiku-drafted, reviewed): subtle realistic wood (no stripes), worn plaster, floor wear
+vec3 hq2Wood(vec3 p, vec3 n) {
+    bool horiz = abs(n.y) > 0.5;
+
+    // Grain-aligned 2D coordinates: x = along grain, y = across grain
+    vec2 q;
+    if (horiz) {
+        q = vec2(p.x, p.z);
+    } else {
+        q = vec2(p.y, abs(n.x) > 0.5 ? p.z : p.x);
+    }
+
+    // Stretched space (~1:25 anisotropy: ~25-40 cycles/m across, low along)
+    vec2 sc = vec2(q.x * 1.6, q.y * 40.0);
+
+    // Low-frequency domain warp so streaks wander and never look periodic
+    float w1 = hqF(vec3(sc * 0.5, 1.0));
+    float w2 = hqF(vec3(sc * 0.5, 5.0));
+    vec2 wp = sc + 3.0 * vec2(w1 - 0.47, w2 - 0.47) * 2.0;
+
+    // Long soft streaks
+    float streak = hqN(vec3(wp, 0.0));
+
+    // Faint growth rings: smooth warped noise, not a sine, <= 4% contrast
+    float ringN = hqN(vec3(wp.x * 0.3, wp.y * 0.6 + w1 * 4.0, 11.0));
+    float ringV = (ringN - 0.5) * 0.04;
+
+    // Fine pores along the grain at ~300 cycles/m across, faded below pixel size
+    float poreN = smoothstep(0.7, 1.0, hqN(vec3(q.x * 30.0, q.y * 300.0, 9.0)));
+    float pore = poreN * hqAA(p, 300.0);
+
+    // Base albedo and height
+    float a = 0.98 + (streak - 0.5) * 0.06 + ringV - 0.04 * pore;
+    a = clamp(a, 0.88, 1.06);
+    // the bump is a world-space slope: at 40 cycles/m even 0.1 of height is a steep ridge, so keep it in millimetres
+    float h = (streak - 0.5) * 0.012 + ringV * 0.05 - pore * 0.003;
+
+    // Roughness: pores slightly rougher
+    float r = clamp(1.0 + pore * 0.12 + (streak - 0.5) * 0.06, 0.9, 1.15);
+
+    // Floor boards: 0.16 m wide, soft seams, per-board tone
+    if (p.y < 0.05 && abs(n.y) > 0.5) {
+        float bz = p.z / 0.16;
+        float id = floor(bz);
+        float fx = fract(bz);
+        float d = min(fx, 1.0 - fx) * 0.16;
+        float seam = 1.0 - smoothstep(0.0, 0.012, d);
+        float tone = (hqH(vec3(id, 0.0, 0.0)) - 0.5) * 0.10;
+
+        a *= (1.0 + tone);
+        a *= mix(1.0, 0.85, seam);
+        h -= 0.02 * seam;
+    }
+
+    return vec3(a, r, h);
+}
+vec2 hq2Rot(vec2 v, float a) {
+    float c = cos(a), s = sin(a);
+    return vec2(c * v.x - s * v.y, s * v.x + c * v.y);
+}
+
+vec3 hq2Plaster(vec3 p, vec3 n) {
+    float vert = 1.0 - abs(n.y);
+
+    // Large soft mottling, 0.5..2 m scale (about +-3% albedo)
+    float mot = hqN(p * 0.9) - 0.5;
+
+    // Vertical streaks: noise stretched ~1:8 along y (about +-2% albedo)
+    float streak = (hqN(vec3(p.x * 3.0, p.y * 0.375, p.z * 3.0)) - 0.5) * vert;
+
+    // Sparse scuffs between 0.25 m and 1.1 m, soft edges
+    float band = smoothstep(0.25, 0.35, p.y) * (1.0 - smoothstep(0.98, 1.1, p.y));
+    float scuff = smoothstep(0.78, 0.86, hqN(p * 2.3 + 17.0)) * band;
+
+    // Fine trowel texture, killed below pixel size
+    float aa = hqAA(p, 40.0);
+    float trowel = (hqF(p * 40.0) - 0.47) * aa; // fbm, not single-octave value noise (that read as a blocky grid)
+
+    float alb = 1.0 + mot * 0.06 + streak * 0.04 - scuff * 0.05;
+    alb = clamp(alb, 0.92, 1.03);
+
+    float rough = 1.0 + mot * 0.12 + trowel * 0.1;
+    rough = clamp(rough, 0.9, 1.12);
+
+    float h = trowel * 0.015 + mot * 0.12; // gentle: the bump is a world-space slope (40 cycles/m trowel = millimetres)
+    h = clamp(h, -0.4, 0.4);
+
+    return vec3(alb, rough, h);
+}
+
+vec3 hq2Wear(vec3 p, vec3 n) {
+    // Tone patches, 1..4 m scale (about +-3%)
+    float tone = hqN(p * 0.6) - 0.5;
+
+    // Traffic polish: low-frequency roughness mask
+    float polish = smoothstep(0.4, 0.7, hqN(p * 0.4 + 5.0));
+
+    // Tiny scratches: ~200 cycles/m across, stretched 1:6 along a fixed angle
+    vec2 q = hq2Rot(p.xz, 0.6);
+    float aa = hqAA(p, 200.0);
+    float scratch = hqN(vec3(q.x * 200.0, q.y * 33.0, 0.0));
+    scratch = smoothstep(0.75, 0.9, scratch) * aa;
+
+    float alb = 1.0 + tone * 0.06;
+    alb = clamp(alb, 0.95, 1.03);
+
+    float rough = mix(1.1, 0.85, polish);
+    rough -= scratch * 0.08;
+    rough = clamp(rough, 0.8, 1.12);
+
+    // Gentle height from tone only, well inside the 0.3 bound
+    float h = clamp(tone * 0.2, -0.3, 0.3);
+
+    return vec3(alb, rough, h);
+}
 // returns x = albedo multiplier, y = roughness multiplier, z = height (for the bump)
 vec3 hqSurf(int k, vec3 p, vec3 n){
   vec3 an = abs(n);
-  if (k == 1) { // wood: planks + grain running along the longest horizontal run
-    vec2 q = an.y > 0.5 ? p.xz : (an.x > an.z ? p.yz : p.yx); // vertical faces: grain runs up the piece
-    float warp = hqF(vec3(q * vec2(0.6, 3.0), 1.0)) * 5.0;
-    float g = 0.5 + 0.5 * sin(q.y * 70.0 + warp * 3.0 + hqN(vec3(q * vec2(1.0, 20.0), 3.0)) * 2.0);
-    float rings = smoothstep(0.55, 1.0, g);
-    float plank = (an.y > 0.5 && p.y < 0.05) ? smoothstep(0.0, 0.012, abs(fract(q.y * 6.0) - 0.5) * 2.0 - 0.96) : 0.0;
-    float var = hqN(vec3(floor(q.y * 6.0), 7.0, 1.0));
-    return vec3((0.9 + 0.12 * g - 0.08 * rings) * (0.92 + 0.14 * var) * (1.0 - 0.35 * plank), 0.9 + 0.25 * rings + 0.3 * plank, g * 0.3 - plank * 1.5);
-  }
-  if (k == 2) { // plaster: soft mottling, trowel roughness
-    float m = hqF(p * 2.2), fine = hqF(p * 24.0);
-    fine *= hqAA(p, 24.0);
-    return vec3(0.97 + 0.05 * m, 0.92 + 0.16 * fine, fine * 0.05 + m * 0.15);
-  }
+  if (k == 1) return hq2Wood(p, n); // wood: soft wandering streaks, faint rings, pores, floor boards
+  if (k == 2) return hq2Plaster(p, n); // plaster walls: mottling, faint streaks, sparse scuffs, trowel
+  if (k == 8) return hq2Wear(p, n); // painted floors/ground (own map): tone patches, traffic polish, scratches
   if (k == 3) { // fabric: weave + pilling
     vec2 q = an.y > 0.5 ? p.xz : (an.x > an.z ? p.zy : p.xy);
     float w = (0.5 + 0.5 * sin(q.x * 380.0)) * (0.5 + 0.5 * sin(q.y * 380.0));
@@ -112,7 +216,7 @@ function patch(m: THREE.MeshStandardMaterial, kind: Surface, detail: number) {
   m.userData.hq = true;
   HQ_MATS.add(m);
   const k = KIND[kind]; // -1 ('none'): no micro-detail, env-only light still applies
-  const strength = { wood: 1, plaster: 0.6, fabric: 0.8, tile: 1, metal: 0.5, painted: 0.4, leaf: 0.7, ceramic: 0.2, none: 0 }[kind] * detail;
+  const strength = { wood: 1, plaster: 0.8, fabric: 0.8, tile: 1, metal: 0.5, painted: 0.4, leaf: 0.7, ceramic: 0.2, wear: 1, none: 0 }[kind] * detail;
   m.onBeforeCompile = (sh) => {
     for (const c of ['#include <common>', '#include <begin_vertex>']) if (!sh.vertexShader.includes(c)) throw new Error(`env-hq: missing chunk ${c}`);
     for (const c of ['#include <common>', '#include <map_fragment>', '#include <lights_fragment_end>', '#include <roughnessmap_fragment>', '#include <normal_fragment_maps>']) if (!sh.fragmentShader.includes(c)) throw new Error(`env-hq: missing chunk ${c}`);
@@ -195,7 +299,14 @@ export function upgradeEnvironment(roots: THREE.Object3D[], o: UpgradeOpts = {})
       if (!me.geometry.boundingBox) me.geometry.computeBoundingBox();
       const ext = me.geometry.boundingBox!.getSize(new THREE.Vector3());
       const ws = me.getWorldScale(new THREE.Vector3());
-      patch(m2, guess(m2, Math.max(ext.x * ws.x, ext.y * ws.y, ext.z * ws.z) > 2.4), detail);
+      const big = Math.max(ext.x * ws.x, ext.y * ws.y, ext.z * ws.z) > 2.4;
+      let kind = guess(m2, big);
+      // env-hq-v3: a big painted floor / ground (its own texture map) gets gentle wear on top: tone patches, traffic polish
+      if (kind === 'none' && m2.map && big && !m2.userData.surface && !m2.transparent) {
+        const up = new THREE.Vector3(0, 0, 1).applyQuaternion(me.getWorldQuaternion(new THREE.Quaternion()));
+        if (g.type === 'PlaneGeometry' && up.y > 0.95) kind = 'wear';
+      }
+      patch(m2, kind, detail);
       patched++;
       if (!me.userData.noShadow) {
         me.receiveShadow = true;
@@ -242,7 +353,11 @@ export function fixCoplanar(roots: THREE.Object3D[], gap = 0.008) {
             A.m.position.copy(wp);
             A.m.updateMatrixWorld(true);
             A.b.setFromObject(A.m);
-            fixes.push(`${A.m.name || A.m.geometry.type} lifted ${(shift * 1000).toFixed(0)} mm on ${a}`);
+            const w0 = A.m.getWorldPosition(new THREE.Vector3());
+            const col = (A.m.material as THREE.MeshStandardMaterial).color?.getHexString?.() ?? '?';
+            const bcol = (B.m.material as THREE.MeshStandardMaterial).color?.getHexString?.() ?? '?';
+            fixes.push(`${A.m.name || A.m.geometry.type} #${col} @(${w0.x.toFixed(3)},${w0.y.toFixed(3)},${w0.z.toFixed(3)}) size(${s.x.toFixed(3)},${s.y.toFixed(3)},${s.z.toFixed(3)}) on ${B.m.name || B.m.geometry.type} #${bcol} lifted ${(shift * 1000).toFixed(0)} mm on ${a}`);
+            break; // centre moved: never test B's other face with the stale centre (double lifts)
           }
         }
       }
@@ -373,7 +488,11 @@ export const kit = {
     while (u < len / 2 - 0.03) {
       const t = 0.022 + rnd() * 0.03, h = 0.18 + rnd() * 0.1;
       const b = add(g, new THREE.BoxGeometry(t, h, depth * (0.8 + rnd() * 0.2)), mat(BOOKS[Math.floor(rnd() * BOOKS.length)], 'painted', 0.75), u + t / 2, h / 2, 0);
-      if (rnd() < 0.12 && u > -len / 2 + 0.1) b.rotation.z = 0.18;
+      if (rnd() < 0.12 && u > -len / 2 + 0.1) {
+        b.rotation.z = 0.18; // a leaning book needs room: its tilted box must clear the next spine (lift log 0)
+        b.position.x += 0.012;
+        u += 0.04;
+      }
       u += t + 0.003;
     }
     return g;

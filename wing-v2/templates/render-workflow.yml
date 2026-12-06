@@ -1,0 +1,159 @@
+name: __COMP__ Render
+
+on:
+  push:
+    branches: [__SLUG__]
+    paths: ['.github/workflows/__SLUG__-render.yml']
+  workflow_dispatch:
+    inputs:
+      frame_range:
+        description: 'Test only: frame range START-END (e.g. 0-29). Leave empty for full 20-job matrix.'
+        required: false
+        default: ''
+      total_frames:
+        description: 'Total frames (floor(duration x 30)); clamped to composition length'
+        required: false
+        default: '__FRAMES__'
+      quality:
+        description: '0 = one subframe a frame; 1 = motion blur (slower)'
+        required: false
+        default: '0'
+
+permissions:
+  contents: read
+
+env:
+  PROGRAM_DIR: wing-v2
+
+jobs:
+  guard:
+    name: Quality guard (Bible §25, cannot be skipped)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: wing-v2/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install
+        working-directory: wing-v2
+        run: |
+          npm install --no-audit --no-fund
+          npx remotion browser ensure
+          python -m pip install --quiet numpy pillow
+      - name: Typecheck
+        working-directory: wing-v2
+        run: npx tsc --noEmit
+      - name: Expression system unit tests
+        working-directory: wing-v2
+        run: npx esbuild scripts/test_expressions.ts --bundle --platform=node --outfile=/tmp/te.js --log-level=warning && node /tmp/te.js
+      - name: Guard (envHQ on, expressions on, lift log 0, bean ΔE ≤ 3, no prop blocking a bean, ≥ 1 cue / 5 s)
+        working-directory: wing-v2
+        run: node scripts/guard.mjs --id __COMP__
+      - name: Upload quality sheet
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-sheet-__SLUG__
+          path: |
+            wing-v2/out/guard/__COMP__/quality_sheet.jpg
+            wing-v2/out/guard/__COMP__/report.json
+          retention-days: 30
+
+  render-slice:
+    name: Render slice ${{ matrix.slice }}
+    needs: guard
+    if: ${{ (inputs.frame_range || '') == '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        slice: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: wing-v2/package-lock.json
+      - name: Install npm dependencies
+        working-directory: ${{ env.PROGRAM_DIR }}
+        run: npm install --no-audit --no-fund
+      - name: Install Remotion headless Chrome
+        working-directory: ${{ env.PROGRAM_DIR }}
+        run: npx remotion browser ensure
+      - name: Render frame slice
+        working-directory: ${{ env.PROGRAM_DIR }}
+        env:
+          REMOTION_TMP: ${{ runner.temp }}/remotion-tmp
+          TMPDIR: ${{ runner.temp }}/remotion-tmp
+        run: |
+          mkdir -p "$RUNNER_TEMP/remotion-tmp" frames
+          TOTAL=${{ inputs.total_frames || '__FRAMES__' }}
+          COMP=$(npx remotion compositions src/index.ts 2>/dev/null | awk '$1=="__COMP__"{print $4}')
+          echo "Composition __COMP__: ${COMP} frames"
+          if [[ "$COMP" =~ ^[0-9]+$ ]] && [ "$COMP" -lt "$TOTAL" ]; then TOTAL=$COMP; fi
+          PER=$(( (TOTAL + 19) / 20 ))
+          START=$(( ${{ matrix.slice }} * PER ))
+          END=$(( START + PER - 1 ))
+          if [ "$END" -ge "$TOTAL" ]; then END=$(( TOTAL - 1 )); fi
+          if [ "$START" -gt "$END" ]; then echo "Nothing to render in this slice"; mkdir -p frames; exit 0; fi
+          npx remotion render src/index.ts __COMP__ --frames=$START-$END --sequence --image-format=png \
+            --props='{"film":"__COMP__","quality":${{ inputs.quality || '0' }},"scale":1,"captions":true,"audio":false}' \
+            --output=frames --gl=swangle --concurrency=2 --timeout=600000
+      - name: Upload frames artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: __SLUG__-frames-${{ matrix.slice }}
+          path: wing-v2/frames/
+          retention-days: 7
+
+  assemble:
+    name: Assemble MP4 + mix.wav
+    needs: render-slice
+    if: ${{ (inputs.frame_range || '') == '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: __SLUG__-frames-*
+          path: wing-v2/frames-all
+          merge-multiple: true
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Encode final MP4
+        working-directory: ${{ env.PROGRAM_DIR }}
+        run: |
+          mkdir -p out seq
+          ls frames-all | wc -l
+          # Remotion names frames with mixed digit widths per slice; sort numerically and re-pad
+          ls frames-all/*.png | sed -E 's/.*-([0-9]+)\.png$/\1 &/' | sort -n | awk '{printf "ln -s \"$PWD/%s\" seq/f%05d.png\n", $2, NR-1}' | bash
+          ls seq | wc -l
+          ffmpeg -y -framerate 30 -i seq/f%05d.png -i public/__SLUG__/mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 192k -shortest -movflags +faststart \
+            out/__SLUG__.mp4
+      - name: Quality contact sheet of the final render (4 guard frames, for Araby)
+        working-directory: ${{ env.PROGRAM_DIR }}
+        run: |
+          F=$(python3 -c "import json,os;p='src/films/__SLUG__/guard.json';print(','.join(str(x) for x in (json.load(open(p))['frames'] if os.path.exists(p) else [60,300,600,900])))")
+          SEL=$(echo "$F" | sed -E 's/([0-9]+)/eq(n\\,\1)/g; s/,eq/+eq/g')
+          ffmpeg -y -i out/__SLUG__.mp4 -vf "select='$SEL',scale=360:-1,tile=4x1:padding=6:color=white" -frames:v 1 -fps_mode passthrough out/quality_sheet_final.jpg
+      - name: Upload final quality sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-sheet-final-__SLUG__
+          path: wing-v2/out/quality_sheet_final.jpg
+          retention-days: 30
+      - name: Upload video artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: __SLUG__-video
+          path: wing-v2/out/__SLUG__.mp4
+          retention-days: 14

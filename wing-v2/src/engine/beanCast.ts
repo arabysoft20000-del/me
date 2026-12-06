@@ -89,6 +89,14 @@ export interface BeanPose {
   tilt?: number; // radians sideways
   /** head-and-body twist, radians, on top of place()'s yaw */
   turn?: number;
+  /** a fully resolved face (expressions.ts): overrides expr / exprFrom / exprK when set */
+  face?: FaceRig;
+  /** 0..1 extra blush (embarrassed): the locked blush deepens, same hue */
+  blush?: number;
+  /** 0..1 cheek raise (real smiles, laughing): the blush lifts a touch */
+  cheek?: number;
+  /** 0 hidden; 0..1 a sweat drop forms at the temple and runs down */
+  sweat?: number;
 }
 
 // ---------------------------------------------------------------- the body's shape
@@ -238,7 +246,7 @@ function inklessNormal() {
 }
 
 // ---------------------------------------------------------------- expressions
-interface FaceRig {
+export interface FaceRig {
   // per brow (index 0 = screen-left brow = the character's right): raise (m), angle (rad, + = inner end up), arch
   bRaise: [number, number];
   bAngle: [number, number];
@@ -250,7 +258,7 @@ interface FaceRig {
   mouth: BeanMouth;
   mouthX: number; // m, sideways
 }
-const FACES: Record<BeanExpr, FaceRig> = {
+export const FACES: Record<BeanExpr, FaceRig> = {
   neutral: { bRaise: [0, 0], bAngle: [-0.06, -0.06], lid: 0, lidSlant: 0, eyeScale: 1, pupil: 1, mouth: 'smile', mouthX: 0 },
   happy: { bRaise: [0.012, 0.012], bAngle: [0.05, 0.05], lid: 0.12, lidSlant: 0, eyeScale: 1, pupil: 1, mouth: 'grin', mouthX: 0 },
   shocked: { bRaise: [0.034, 0.034], bAngle: [0.14, 0.14], lid: 0, lidSlant: 0, eyeScale: 1.17, pupil: 0.86, mouth: 'o', mouthX: 0 },
@@ -277,6 +285,9 @@ const BROW = '#2b1912';
 const MOUTH = '#2a1510';
 
 // ---------------------------------------------------------------- the actor
+/** draw counters for the render guard: draws made outside a Stage/Performer are counted as direct (Bible §24) */
+export const BEAN_DRAWS = { total: 0, ctor: 0 };
+
 export class BeanActor {
   readonly root = new THREE.Group(); // at the feet: place() moves and turns this
   readonly blob: THREE.Mesh; // the soft contact shadow on the ground
@@ -291,6 +302,10 @@ export class BeanActor {
   private brows: { g: THREE.Group; base: THREE.Vector3; side: number }[] = [];
   private mouths: Record<BeanMouth, THREE.Object3D>;
   private mouthAnchor: THREE.Object3D;
+  private blushMat!: THREE.MeshStandardMaterial;
+  private blushMeshes: THREE.Mesh[] = [];
+  private sweatG!: THREE.Group;
+  private sweatMat!: THREE.MeshStandardMaterial;
   private meshes: THREE.Mesh[] = [];
   readonly scale: number;
 
@@ -394,10 +409,31 @@ export class BeanActor {
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2,
     });
+    this.blushMat = blushMat;
     for (const side of [-1, 1]) {
       const bg = new THREE.PlaneGeometry(0.06, 0.06, 16, 16);
       bg.translate(0, 1.09, 0);
-      this.overlay(wrap(bg, side * 0.385, 0.0015), blushMat, inner);
+      this.blushMeshes.push(this.overlay(wrap(bg, side * 0.385, 0.0015), blushMat, inner));
+    }
+    // sweat drop (expressions.ts 'sweat' reaction): a small clear-blue teardrop at the character's left temple.
+    // An FX overlay, not part of the body: hidden unless pose.sweat > 0.
+    {
+      this.sweatMat = new THREE.MeshStandardMaterial({ color: '#bfe6ff', roughness: 0.12, metalness: 0, transparent: true, opacity: 0.92, depthWrite: false });
+      const g = new THREE.Group();
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.016, 20, 14), this.sweatMat);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.0115, 0.026, 20, 1, true), this.sweatMat);
+      tip.position.y = 0.019;
+      const hi = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9 }));
+      hi.position.set(-0.006, 0.004, 0.012);
+      for (const m of [bulb, tip, hi]) {
+        m.castShadow = false;
+        m.receiveShadow = false;
+        m.layers.set(2);
+        g.add(m);
+      }
+      g.visible = false;
+      inner.add(g);
+      this.sweatG = g;
     }
     // the bean-seed mark on the back (Bible §21.2b a): a small embossed kidney bean, 15% of the body's height below
     // the shoulder line, 8% of the body's width across, in the body colour 12% darker
@@ -548,6 +584,7 @@ export class BeanActor {
       this.contacts.push(c);
     }
     this.draw({});
+    BEAN_DRAWS.ctor++;
   }
 
   /** a see-through overlay (cornea, lid shade, blush): no shadows, layer 2 only (kept out of the ink, normal and AO
@@ -964,14 +1001,32 @@ export class BeanActor {
   }
 
   draw(p: BeanPose) {
+    BEAN_DRAWS.total++;
     // ---- face
-    const A = FACES[p.exprFrom ?? p.expr ?? 'neutral'];
-    const B = FACES[p.expr ?? 'neutral'];
-    const k = p.exprFrom ? p.exprK ?? 1 : 1;
+    const A = p.face ?? FACES[p.exprFrom ?? p.expr ?? 'neutral'];
+    const B = p.face ?? FACES[p.expr ?? 'neutral'];
+    const k = p.face ? 1 : p.exprFrom ? p.exprK ?? 1 : 1;
     const L = (a: number, b: number) => lerp(a, b, k);
     const rest = this.spec.restMouth ?? 'smile';
     const mouthOf = (e: BeanExpr | undefined, f: FaceRig) => ((e ?? 'neutral') === 'neutral' ? rest : f.mouth);
-    let mouth: BeanMouth = p.mouth ?? (k < 0.5 ? mouthOf(p.exprFrom ?? p.expr, A) : mouthOf(p.expr, B));
+    let mouth: BeanMouth = p.mouth ?? (p.face ? p.face.mouth : k < 0.5 ? mouthOf(p.exprFrom ?? p.expr, A) : mouthOf(p.expr, B));
+    // blush / cheek / sweat (expressions.ts); at their defaults the face is exactly the locked one
+    const blush = Math.max(0, Math.min(1, p.blush ?? 0));
+    const cheek = Math.max(0, Math.min(1, p.cheek ?? 0));
+    this.blushMat.opacity = (0.18 / 0.9) * (1 + 2.6 * blush);
+    for (const bm of this.blushMeshes) {
+      bm.position.y = 0.007 * cheek; // geometry is in body space: lift only, never scale (it would slide off the face)
+    }
+    const sw = p.sweat ?? 0;
+    this.sweatG.visible = sw > 0.001;
+    if (this.sweatG.visible) {
+      const yy = 1.37 - 0.12 * Math.min(1, sw);
+      this.sweatG.position.copy(surf(0.95, yy, 0.012));
+      this.sweatG.rotation.set(0, 0.95, 0);
+      const grow = Math.min(1, sw * 4);
+      this.sweatG.scale.set(grow, grow * (1 + 0.25 * Math.min(1, sw)), grow);
+      this.sweatMat.opacity = 0.92 * (sw > 0.8 ? Math.max(0, (1 - sw) / 0.2) : 1);
+    }
     const talk = p.talk ?? 0;
     if (talk > 0.5 && mouth !== 'o') mouth = 'o';
     for (const [name, o] of Object.entries(this.mouths)) o.visible = name === mouth;

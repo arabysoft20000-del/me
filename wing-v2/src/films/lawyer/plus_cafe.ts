@@ -33,7 +33,7 @@ export function dressCafePlus(w: World): void {
 
   // Cup with saucer, sitting on a surface whose top is at y = top
   function cup(x: number, z: number, top: number): void {
-    add(p, new THREE.CylinderGeometry(0.07, 0.07, 0.008, 20), ceramic, x, top + 0.004, z);
+    add(p, new THREE.CylinderGeometry(0.07, 0.07, 0.012, 20), ceramic, x, top + 0.009, z); // §22.5: real thickness, centre 9 mm up
     add(p, new THREE.CylinderGeometry(0.03, 0.04, 0.07, 20), ceramic, x, top + 0.043, z);
     const h = add(p, new THREE.TorusGeometry(0.018, 0.0035, 8, 12, Math.PI), ceramic,
       x + 0.04, top + 0.043, z);
@@ -56,7 +56,7 @@ export function dressCafePlus(w: World): void {
   // Counter (top y 1.06): six cup+saucer stacks
   const counterTop = 1.06;
   const stacks: [number, number][] = [
-    [C + 1.42, -2.5], [C + 1.42, -2.22],
+    [C + 1.38, -2.1], [C + 1.58, -2.1], // clear of the counter plant pot (was intersecting it)
     [C + 2.25, -2.5], [C + 2.25, -2.22],
     [C + 3.35, -2.5], [C + 3.35, -2.22],
   ];

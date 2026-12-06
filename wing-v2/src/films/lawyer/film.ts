@@ -3,9 +3,12 @@ import { dressHomePlus } from './plus_home';
 import { dressStreetPlus } from './plus_street';
 import { dressCafePlus } from './plus_cafe';
 import { dressOfficePlus } from './plus_office';
-import { HQ_VIEW, fixCoplanar, hqLights, upgradeEnvironment } from '../../engine/envHQ';
+import { HQ_VIEW, hqLights } from '../../engine/envHQ';
+import { Stage } from '../../engine/stage';
+import { addLightShaft } from '../../engine/lightShafts';
+import { cueLawyer } from './cues';
+import amp from './amp.json';
 import { dressLawyer } from './dressing';
-import { getInputProps } from 'remotion';
 import * as THREE from 'three';
 import { Core, DEFAULT_GRADE, Grade } from '../../engine/core';
 import { BEAN_SPECS, BeanActor, BeanPose, BeanRole, clay } from '../../engine/beanCast';
@@ -484,6 +487,7 @@ export class Film {
   private ringUsed = 0;
   private placed = new Set<Who>();
   private curT = 0;
+  readonly stage = new Stage('Lawyer', WORDS);
 
   static create(canvas: HTMLCanvasElement, o: { width: number; height: number; scale: number }) {
     return new Film(canvas, o);
@@ -504,33 +508,26 @@ export class Film {
     this.key.shadow.camera.near = 1;
     this.key.shadow.camera.far = 140;
     this.w = buildWorld(s);
-    // env-hq-v1: Blender-look environment pass (input prop envhq:false renders the old look)
-    let envhq = true;
-    try {
-      envhq = (getInputProps() as { envhq?: boolean }).envhq !== false;
-    } catch {
-      envhq = true;
-    }
-    if (envhq) {
-      dressLawyer(this.w);
-      texturizeHome(this.w.home);
-      dressHomePlus(this.w);
-      dressStreetPlus(this.w);
-      dressCafePlus(this.w);
-      dressOfficePlus(this.w);
-      const sets = [this.w.home, this.w.street, this.w.cafe, this.w.office];
-      const up = upgradeEnvironment(sets);
-      const fx = fixCoplanar(sets);
-      console.log(`envHQ: ${up.beveled} beveled, ${up.patched} PBR-detailed, ${fx.length} co-planar fixes`, fx.join('; '));
-      this.hq = hqLights(s, this.core.renderer, this.key);
-      this.core.finalMat.uniforms.uAgx.value = 0; // ACES, as the BEFORE look: AgX desaturated the beans (Bible §22)
-    }
+    // Stage (Bible §22/§24): envHQ environment + every bean through a Performer. No off switch.
+    const w = this.w;
+    this.stage.environment({
+      scene: s, renderer: this.core.renderer, key: this.key, finalMat: this.core.finalMat,
+      sets: [w.home, w.street, w.cafe, w.office],
+      dress: [
+        () => dressLawyer(w), () => texturizeHome(w.home), () => dressHomePlus(w), () => dressStreetPlus(w), () => dressCafePlus(w), () => dressOfficePlus(w),
+        () => this.shafts(),
+      ],
+    });
+    this.hq = this.stage.hq;
     for (const k of WHO) {
       const a = new BeanActor(BEAN_SPECS[k]);
       this.cast[k] = a;
+      this.stage.cast(k, a, { seed: WHO.indexOf(k) + 1 });
       s.add(a.root, a.blob);
       a.hide();
     }
+    this.stage.voice(amp as number[]);
+    cueLawyer(this.stage);
     for (let i = 0; i < 2; i++) {
       const m = new THREE.Mesh(new THREE.SphereGeometry(0.032, 20, 14), clay(BEAN_SPECS[NADER].body));
       m.castShadow = true;
@@ -548,18 +545,26 @@ export class Film {
     this.core.collect(s);
   }
 
+  /** env-hq-v3 window light shafts (soft additive volumes, colour pass only; beans keep their BEFORE colour) */
+  private shafts() {
+    const w = this.w;
+    addLightShaft(w.home, { center: V(2.0, 1.48, -2.93), inward: V(0, 0, 1), width: 1.55, height: 1.3, dir: V(-0.3, -0.62, 1), length: 3.0, color: '#fff0d2', intensity: 0.045, seed: 1 });
+    addLightShaft(w.cafe, { center: V(CAFE_X - 4.15, 1.7, -0.2), inward: V(1, 0, 0), width: 2.3, height: 1.5, dir: V(1, -0.55, 0.22), length: 3.4, color: '#fff1d6', intensity: 0.04, seed: 2 });
+    addLightShaft(w.office, { center: V(OFFICE_X + 1.4, 1.5, -2.9), inward: V(0, 0, 1), width: 2.1, height: 0.8, dir: V(-0.35, -0.45, 1), length: 3.0, color: '#ffb36e', intensity: 0.05, seed: 3 });
+  }
+
   // ------------------------------------------------ actors
   put(k: Who, p: THREE.Vector3, yaw: number, pose: BeanPose) {
     const a = this.cast[k];
     a.place(p.x, p.y, p.z, yaw);
     const t = this.curT;
     const ph = 1.37 * (WHO.indexOf(k) + 1);
-    const bl = ((t + ph * 0.71) % 3.1 + 3.1) % 3.1 < 0.1 ? 1 : 0;
-    a.draw({
+    void a;
+    // idle breathing sway on top of the shot's pose; blinks, cues, reactions and lip flap come from the Performer
+    this.stage.draw(k, Math.round(t * 30), {
       ...pose,
       bob: (pose.bob ?? 0) + (pose.walk === undefined ? 0.008 * Math.sin(t * 2.4 + ph) : 0),
       tilt: (pose.tilt ?? 0) + 0.02 * Math.sin(t * 1.5 + ph),
-      blink: Math.max(pose.blink ?? 0, bl),
     });
     this.placed.add(k);
   }
@@ -780,6 +785,7 @@ export class Film {
     for (const k of WHO) if (!this.placed.has(k)) this.cast[k].hide();
     this.setLook(shot.look, cam, shot.set);
     this.scene.updateMatrixWorld();
+    this.stage.probe(Math.round(t * 30), this.core.camera, this.scene);
     this.core.view(this.scene, weight, {
       clear: new THREE.Color(shot.look.clear), ink: shot.look.ink, inkFar: 60, bloom: shot.look.bloom, bloomThreshold: shot.look.bloomThreshold,
       focus: cam.pos.distanceTo(cam.tgt), aperture: shot.aperture ?? (this.hq ? HQ_VIEW.aperture : 0),
