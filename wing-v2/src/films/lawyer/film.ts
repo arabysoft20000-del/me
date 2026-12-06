@@ -1,3 +1,6 @@
+import { HQ_VIEW, fixCoplanar, hqLights, upgradeEnvironment } from '../../engine/envHQ';
+import { dressLawyer } from './dressing';
+import { getInputProps } from 'remotion';
 import * as THREE from 'three';
 import { Core, DEFAULT_GRADE, Grade } from '../../engine/core';
 import { BEAN_SPECS, BeanActor, BeanPose, BeanRole, clay } from '../../engine/beanCast';
@@ -467,6 +470,7 @@ export class Film {
   key = new THREE.DirectionalLight('#ffffff', 1);
   fog = new THREE.FogExp2('#000000', 0.01);
   env: Record<EnvKind, THREE.Texture>;
+  hq: ReturnType<typeof hqLights> | null = null;
   readonly shots: Shot[];
   cast = {} as Record<Who, BeanActor>;
   w: World;
@@ -495,6 +499,22 @@ export class Film {
     this.key.shadow.camera.near = 1;
     this.key.shadow.camera.far = 140;
     this.w = buildWorld(s);
+    // env-hq-v1: Blender-look environment pass (input prop envhq:false renders the old look)
+    let envhq = true;
+    try {
+      envhq = (getInputProps() as { envhq?: boolean }).envhq !== false;
+    } catch {
+      envhq = true;
+    }
+    if (envhq) {
+      dressLawyer(this.w);
+      const sets = [this.w.home, this.w.street, this.w.cafe, this.w.office];
+      const up = upgradeEnvironment(sets);
+      const fx = fixCoplanar(sets);
+      console.log(`envHQ: ${up.beveled} beveled, ${up.patched} PBR-detailed, ${fx.length} co-planar fixes`, fx.join('; '));
+      this.hq = hqLights(s, this.core.renderer, this.key);
+      this.core.finalMat.uniforms.uAgx.value = 1;
+    }
     for (const k of WHO) {
       const a = new BeanActor(BEAN_SPECS[k]);
       this.cast[k] = a;
@@ -699,6 +719,11 @@ export class Film {
     this.hemi.intensity = look.hemi;
     this.scene.environment = this.env[look.envKind];
     this.scene.environmentIntensity = look.env;
+    if (this.hq) {
+      const interior = set !== 'street';
+      if (interior) this.scene.environment = this.hq.room;
+      this.hq.place(look.shadow[0], look.shadow[1], look.keyDir, interior);
+    }
     this.key.color.set(look.keyColor);
     this.key.intensity = look.key;
     const [cx, cz, half] = look.shadow;
@@ -748,7 +773,8 @@ export class Film {
     this.scene.updateMatrixWorld();
     this.core.view(this.scene, weight, {
       clear: new THREE.Color(shot.look.clear), ink: shot.look.ink, inkFar: 60, bloom: shot.look.bloom, bloomThreshold: shot.look.bloomThreshold,
-      focus: cam.pos.distanceTo(cam.tgt), aperture: shot.aperture ?? 0,
+      focus: cam.pos.distanceTo(cam.tgt), aperture: shot.aperture ?? (this.hq ? HQ_VIEW.aperture : 0),
+      ...(this.hq ? { ao: HQ_VIEW.ao, aoRadius: HQ_VIEW.aoRadius } : {}),
     });
   }
 
