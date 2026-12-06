@@ -531,17 +531,17 @@ export function buildWorld(scene: THREE.Scene): World {
   box(0.2, 3.4, 9, flat('#f3e6cc', 0.92), cafe, C - 4.3, 1.7, 0.5);
   box(0.2, 3.4, 9, flat('#f3e6cc', 0.92), cafe, C + 4.3, 1.7, 0.5);
   // menu board + sign inside
-  plane(1.6, 0.48, texMat(sign([['كافيه النخلة', 140]], '#2a7f8f', '#ffffff', 1024, 300, '#f8f0dc'), 0.7, 0.12), cafe, C - 0.1, 2.6, -2.93);
+  plane(1.6, 0.48, texMat(sign([['كافيه النخلة', 140]], '#2a7f8f', '#ffffff', 1024, 300, '#f8f0dc'), 0.7, 0.12), cafe, C - 0.8, 2.6, -2.93);
   const cafeClock = buildClock(cafe, CLOCK_C, 0.3, '#1a1210');
   // counter + espresso machine (back right)
   box(2.6, 1.0, 0.7, flat('#6a3f24', 0.6), cafe, C + 2.6, 0.5, -2.4);
   box(2.7, 0.06, 0.8, flat('#efe7d8', 0.4), cafe, C + 2.6, 1.03, -2.4);
-  box(0.6, 0.45, 0.4, flat('#c9ccd2', 0.25, 0.8), cafe, C + 2.9, 1.28, -2.5);
+  box(0.6, 0.45, 0.4, flat('#c9ccd2', 0.55, 0.2), cafe, C + 2.9, 1.28, -2.5);
   // hero table + two side tables
   const tableAt = (x: number, z: number, top = 0.8, rad = 0.55) => {
     mesh(new THREE.CylinderGeometry(rad, rad, 0.05, 32), flat('#9a6a40', 0.6), cafe, x, top, z);
-    mesh(new THREE.CylinderGeometry(0.05, 0.05, top, 10), flat('#2a2420', 0.4, 0.5), cafe, x, top / 2, z);
-    mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.04, 20), flat('#2a2420', 0.4, 0.5), cafe, x, 0.02, z);
+    mesh(new THREE.CylinderGeometry(0.05, 0.05, top, 10), flat('#2a2420', 0.7, 0), cafe, x, top / 2, z);
+    mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.04, 20), flat('#2a2420', 0.7, 0), cafe, x, 0.02, z);
   };
   tableAt(CTABLE.x, CTABLE.z);
   tableAt(C - 2.6, -1.6, 0.8, 0.45);
@@ -553,7 +553,7 @@ export function buildWorld(scene: THREE.Scene): World {
   // hanging lamps
   for (const dx of [-1.5, 0, 1.5]) {
     mesh(new THREE.ConeGeometry(0.22, 0.25, 18, 1, true), flat('#2a7f8f', 0.6, 0, '#ffd58a', 0.3), cafe, C + dx, 2.75, -0.6, false);
-    mesh(new THREE.SphereGeometry(0.07, 10, 8), flat('#fff3c8', 0.3, 0, '#fff0b0', 2.5), cafe, C + dx, 2.62, -0.6, false);
+    mesh(new THREE.SphereGeometry(0.07, 10, 8), flat('#fff3c8', 0.6, 0, '#fff0b0', 1.0), cafe, C + dx, 2.62, -0.6, false);
   }
   palm(cafe, C - 3.7, -2.5, 2.2);
 

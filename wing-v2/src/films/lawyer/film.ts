@@ -48,7 +48,7 @@ const DAY: Look = {
   hemiSky: '#e6f2fb', hemiGround: '#b89a70', hemi: 1.25, envKind: 'day', env: 0.95,
   key: 2.8, keyColor: '#fff1d6', keyDir: SUN_DIR,
   fog: '#c4e2f2', fogDensity: 0.004, clear: '#c4e2f2', tint: [1, 1, 1],
-  ink: 0.5, bloom: 0.12, bloomThreshold: 1.2,
+  ink: 0.5, bloom: 0.08, bloomThreshold: 2.0,
   grade: { exposure: 1.04, lift: 0.04, gain: 1.0, sat: 1.18, contrast: 1.05, warm: 0.015 },
   shadow: [0, 0, 8],
   sky: { top: '#1f78d8', horizon: '#b8e2f6', bottom: '#c4e2f2', clouds: 0.4, cloudCol: '#ffffff', stars: 0, moon: 0, bands: 0 },
@@ -57,12 +57,12 @@ const DAY: Look = {
 const at = (l: Look, cx: number, cz: number, half = 8): Look => ({ ...l, shadow: [cx, cz, half] });
 const HOME = at(DAY, 0, -0.8, 6);
 const STREETL = at(DAY, STREET_X, -12, 26);
-const CAFE = at({ ...DAY, keyColor: '#ffe9c8', grade: { ...DAY.grade, warm: 0.04 } }, CAFE_X, -0.6, 6);
+const CAFE = at({ ...DAY, keyColor: '#ffe9c8', bloom: 0.04, bloomThreshold: 3.0, grade: { ...DAY.grade, warm: 0.04 } }, CAFE_X, -0.6, 6);
 const OFFICE: Look = at({
   ...DAY, hemiSky: '#c8b8d8', hemiGround: '#5a4030', hemi: 1.0, key: 2.0, keyColor: '#ffbf80', keyDir: V(0.5, 0.55, 0.65).normalize(),
   grade: { exposure: 0.98, lift: 0.04, gain: 0.98, sat: 1.15, contrast: 1.08, warm: 0.05 },
 }, OFFICE_X, -1.2, 6);
-const MACRO: Look = { ...CAFE, bloom: 0.05, grade: { ...CAFE.grade, exposure: 0.86, contrast: 1.1 } };
+const MACRO: Look = { ...CAFE, bloom: 0.03, grade: { ...CAFE.grade, exposure: 0.86, contrast: 1.1 } };
 const COLD = (l: Look): Look => ({ ...l, grade: { ...l.grade, sat: 0.8, warm: -0.06 } });
 const DARK = (l: Look): Look => ({ ...l, grade: { ...l.grade, exposure: 0.66, sat: 0.7, warm: -0.05 } });
 
@@ -425,7 +425,7 @@ function shots(): Shot[] {
   // 39 end hold: the phone on the table goes dark (loops to the buzzing phone)
   add(153, {
     id: '39 end hold: the message dims on the table, the couple behind', look: CAFE, set: 'cafe', aperture: 0.04,
-    cam: () => ({ pos: V(CAFE_X + 0.55, 1.12, 0.25), tgt: V(CAFE_X + 0.05, 0.95, -0.7), fov: 40 }),
+    cam: () => ({ pos: V(CAFE_X + 0.45, 1.3, 0.2), tgt: V(CAFE_X + 0.14, 0.86, -0.55), fov: 40 }),
     act: (t, f) => {
       f.put(NADER, V(CAFE_X - 0.15, 0, -0.1), yawTo(V(CAFE_X - 0.15, 0, -0.1), HALA_C), { expr: 'happy', arms: 'down' });
       f.put(HALA, HALA_C, yawTo(HALA_C, V(CAFE_X - 0.15, 0, -0.1)), { expr: 'happy', arms: 'down' });

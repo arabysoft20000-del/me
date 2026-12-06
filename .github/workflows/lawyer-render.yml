@@ -105,3 +105,4 @@ jobs:
           name: lawyer-video-v1
           path: wing-v2/out/lawyer_v1.mp4
           retention-days: 14
+# rev2: bloom firefly fix, end-hold framing, cafe sign
