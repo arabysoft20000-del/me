@@ -1,4 +1,8 @@
 import { texturizeHome } from './dressingTex';
+import { dressHomePlus } from './plus_home';
+import { dressStreetPlus } from './plus_street';
+import { dressCafePlus } from './plus_cafe';
+import { dressOfficePlus } from './plus_office';
 import { HQ_VIEW, fixCoplanar, hqLights, upgradeEnvironment } from '../../engine/envHQ';
 import { dressLawyer } from './dressing';
 import { getInputProps } from 'remotion';
@@ -510,6 +514,10 @@ export class Film {
     if (envhq) {
       dressLawyer(this.w);
       texturizeHome(this.w.home);
+      dressHomePlus(this.w);
+      dressStreetPlus(this.w);
+      dressCafePlus(this.w);
+      dressOfficePlus(this.w);
       const sets = [this.w.home, this.w.street, this.w.cafe, this.w.office];
       const up = upgradeEnvironment(sets);
       const fx = fixCoplanar(sets);

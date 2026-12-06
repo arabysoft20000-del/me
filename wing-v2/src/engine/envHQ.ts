@@ -265,11 +265,11 @@ export function hqLights(scene: THREE.Scene, renderer: THREE.WebGLRenderer, key:
     /** env-only bounce (warm, from under/opposite the key) + hemispheric fill + room reflections. Beans see none of it. */
     place(_cx: number, _cz: number, keyDir: THREE.Vector3, interior: boolean, envI = 1) {
       HQ_ENV.uHqBounceDir.value.set(-keyDir.x, 0.35, -keyDir.z).normalize();
-      HQ_ENV.uHqBounceCol.value.set('#ffcf9a').multiplyScalar(interior ? 0.4 : 0.3);
-      const f = interior ? 0.18 : 0.12;
+      HQ_ENV.uHqBounceCol.value.set('#ffcf9a').multiplyScalar(interior ? 0.3 : 0.25);
+      const f = interior ? 0.12 : 0.1;
       HQ_ENV.uHqSky.value.set('#fff4e6').multiplyScalar(f);
       HQ_ENV.uHqGround.value.set('#a0703f').multiplyScalar(f);
-      setEnvRoom(interior ? room : null, envI);
+      setEnvRoom(interior ? room : null, envI * 0.5); // the RoomEnvironment is much brighter than the day env: half keeps walls near the BEFORE tone
     },
   };
 }
