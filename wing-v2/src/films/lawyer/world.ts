@@ -267,7 +267,7 @@ function calendarTex(highlightAll: boolean) {
 export function sheetTex(kind: 'papers' | 'evidence' | 'debt' | 'court' | 'case' | 'line2') {
   const W = 700, H = 900;
   return canvasTex(W, H, (c) => {
-    c.fillStyle = kind === 'case' ? '#e2b36a' : kind === 'line2' ? '#ffe45c' : '#fbf8f0';
+    c.fillStyle = kind === 'case' ? '#e2b36a' : kind === 'line2' ? '#ffe45c' : kind === 'papers' ? '#ece4d2' : '#f6f1e4';
     c.fillRect(0, 0, W, H);
     c.textAlign = 'center';
     c.textBaseline = 'middle';
@@ -371,7 +371,7 @@ export interface World {
   homeClock: WallClock;
   cafeClock: WallClock;
   door: THREE.Group;
-  props: Record<'papers' | 'folder' | 'folderOpen' | 'debt' | 'court' | 'money' | 'calendar' | 'cafeSign' | 'picture', THREE.Object3D>;
+  props: Record<'papers' | 'folder' | 'folderOpen' | 'debt' | 'court' | 'money' | 'calendar' | 'cafeSign' | 'picture' | 'evid', THREE.Object3D>;
 }
 
 export function buildWorld(scene: THREE.Scene): World {
@@ -420,7 +420,6 @@ export function buildWorld(scene: THREE.Scene): World {
   box(1.75, 0.08, 0.26, frameM, home, 2.0, 2.18, -3.0);
   box(0.08, 1.45, 0.26, frameM, home, 1.16, 1.48, -3.0);
   box(0.08, 1.45, 0.26, frameM, home, 2.84, 1.48, -3.0);
-  box(0.05, 1.4, 0.1, frameM, home, 2.0, 1.48, -3.0);
   // sofa (dusty rose) and coffee table
   const sofaM = flat('#c98a7a', 0.9);
   box(2.2, 0.42, 0.9, sofaM, home, -0.7, 0.21, -2.35);
@@ -515,7 +514,7 @@ export function buildWorld(scene: THREE.Scene): World {
   const cafeSign = new THREE.Group();
   cafeSign.position.set(0, 3.6, 0.08);
   cafeB.add(cafeSign);
-  plane(4.4, 1.25, texMat(sign([['كافيه النخلة', 190]], '#2a7f8f', '#ffffff', 1024, 290, '#f8f0dc'), 0.7, 0.18), cafeSign, 0, 0, 0.02);
+  plane(4.4, 1.25, texMat(sign([['كافيه النخلة', 140]], '#2a7f8f', '#ffffff', 1024, 290, '#f8f0dc'), 0.7, 0.18), cafeSign, 0, 0, 0.02);
   for (const dx of [-3.2, 3.2]) {
     mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.04, 20), flat('#f8f4ea', 0.5), cafeB, dx, 0.75, 1.9);
     mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.75, 8), flat('#2a2420', 0.5), cafeB, dx, 0.375, 1.9);
@@ -532,7 +531,7 @@ export function buildWorld(scene: THREE.Scene): World {
   box(0.2, 3.4, 9, flat('#f3e6cc', 0.92), cafe, C - 4.3, 1.7, 0.5);
   box(0.2, 3.4, 9, flat('#f3e6cc', 0.92), cafe, C + 4.3, 1.7, 0.5);
   // menu board + sign inside
-  plane(1.6, 0.48, texMat(sign([['كافيه النخلة', 150]], '#2a7f8f', '#ffffff', 1024, 300, '#f8f0dc'), 0.7, 0.12), cafe, C - 0.1, 2.6, -2.93);
+  plane(1.6, 0.48, texMat(sign([['كافيه النخلة', 140]], '#2a7f8f', '#ffffff', 1024, 300, '#f8f0dc'), 0.7, 0.12), cafe, C - 0.1, 2.6, -2.93);
   const cafeClock = buildClock(cafe, CLOCK_C, 0.3, '#1a1210');
   // counter + espresso machine (back right)
   box(2.6, 1.0, 0.7, flat('#6a3f24', 0.6), cafe, C + 2.6, 0.5, -2.4);
@@ -632,12 +631,15 @@ export function buildWorld(scene: THREE.Scene): World {
   const debt = new THREE.Group();
   scene.add(debt);
   plane(0.3, 0.39, texMat(sheetTex('debt'), 0.85), debt, 0, 0, 0);
+  const evid = new THREE.Group();
+  scene.add(evid);
+  plane(0.3, 0.39, texMat(sheetTex('evidence'), 0.85), evid, 0, 0, 0);
   const court = new THREE.Group();
   scene.add(court);
   plane(0.3, 0.39, texMat(sheetTex('court'), 0.85), court, 0, 0, 0);
 
   return {
     home, street, cafe, office, phone, phone2, homeClock, cafeClock, door,
-    props: { papers, folder, folderOpen, debt, court, money, calendar, cafeSign, picture },
+    props: { papers, folder, folderOpen, debt, court, money, calendar, cafeSign, picture, evid },
   };
 }

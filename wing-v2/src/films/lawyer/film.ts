@@ -62,7 +62,7 @@ const OFFICE: Look = at({
   ...DAY, hemiSky: '#c8b8d8', hemiGround: '#5a4030', hemi: 1.0, key: 2.0, keyColor: '#ffbf80', keyDir: V(0.5, 0.55, 0.65).normalize(),
   grade: { exposure: 0.98, lift: 0.04, gain: 0.98, sat: 1.15, contrast: 1.08, warm: 0.05 },
 }, OFFICE_X, -1.2, 6);
-const MACRO: Look = { ...CAFE, grade: { ...CAFE.grade, exposure: 0.9, contrast: 1.1 } };
+const MACRO: Look = { ...CAFE, bloom: 0.05, grade: { ...CAFE.grade, exposure: 0.86, contrast: 1.1 } };
 const COLD = (l: Look): Look => ({ ...l, grade: { ...l.grade, sat: 0.8, warm: -0.06 } });
 const DARK = (l: Look): Look => ({ ...l, grade: { ...l.grade, exposure: 0.66, sat: 0.7, warm: -0.05 } });
 
@@ -173,7 +173,7 @@ function shots(): Shot[] {
   // 10 hides her phone behind her back
   add(44, {
     id: '10 behind: Hala hides her phone behind her back', look: HOME, set: 'home', aperture: 0.03,
-    cam: (t) => ({ pos: HALA_DOOR.clone().add(V(0.35, 0.85, push(t, T(44), T(46), 1.35, 1.2))), tgt: HALA_DOOR.clone().add(V(0.08, 0.8, 0.3)), fov: 38 }),
+    cam: (t) => ({ pos: HALA_DOOR.clone().add(V(0.3, 0.8, push(t, T(44), T(46), 1.9, 1.75))), tgt: HALA_DOOR.clone().add(V(0.08, 0.52, 0.3)), fov: 38 }),
     act: (t, f) => {
       f.door(0.9);
       f.put(HALA, HALA_DOOR, Math.PI, { expr: 'worried', arms: 'down', look: [0, 0] });
@@ -189,7 +189,7 @@ function shots(): Shot[] {
   // 12 OTS at the window toward the cafe
   add(49, {
     id: '12 OTS: Nader at the window, the cafe down the street', look: HOME, set: 'home',
-    cam: (t) => ({ pos: V(2.5, 1.8, push(t, T(49), T(52), -0.5, -0.75)), tgt: V(2.0, 1.4, -3.2), fov: 42 }),
+    cam: (t) => ({ pos: V(2.65, 2.05, push(t, T(49), T(52), 0.0, -0.3)), tgt: V(2.0, 1.45, -3.2), fov: 42 }),
     act: (t, f) => f.put(NADER, V(2.25, 0, -2.4), Math.PI - 0.1, { expr: 'angry', arms: 'hips' }),
   });
   // 13 dissolve: Tuesday comes
@@ -200,7 +200,7 @@ function shots(): Shot[] {
   // 14 street: he walks to the cafe door
   add(55, {
     id: '14 street: Nader walks into the cafe, sign over him', look: STREETL, set: 'street',
-    cam: (t) => ({ pos: V(STREET_X + 0.8, 1.5, push(t, T(55), T(59), -17.5, -18.3)), tgt: V(STREET_X, 2.2, -30), fov: 44 }),
+    cam: (t) => ({ pos: V(STREET_X + 0.3, 1.6, push(t, T(55), T(59), -13.5, -14.3)), tgt: V(STREET_X, 2.3, -30), fov: 44 }),
     act: (t, f) => {
       const k = remap(t, T(55), T(59));
       f.put(NADER, V(STREET_X + 0.4, 0, lerp(-25.2, -28.6, k)), Math.PI + 0.1, { expr: 'worried', walk: t * 1.8, arms: 'down' });
@@ -224,8 +224,8 @@ function shots(): Shot[] {
   });
   // 17 papers
   add(66, {
-    id: '17 macro: piles of papers on the table', look: MACRO, set: 'cafe', aperture: 0.01,
-    cam: (t) => ({ pos: V(CAFE_X + 0.05, 1.42, push(t, T(66), T(69), 0.0, -0.15)), tgt: V(CAFE_X, 0.82, -0.62), fov: 40 }),
+    id: '17 macro: piles of papers on the table', look: MACRO, set: 'cafe', aperture: 0,
+    cam: (t) => ({ pos: V(CAFE_X + 0.05, 1.65, push(t, T(66), T(69), 0.35, 0.2)), tgt: V(CAFE_X, 0.8, -0.75), fov: 40 }),
     act: (t, f) => f.couple(t, 'neutral', 'neutral'),
   });
   // 18 she laughs, focused
@@ -289,11 +289,14 @@ function shots(): Shot[] {
     cam: (t) => frame(eyeOf(HALA, HALA_C), push(t, T(95), T(100), 2.25, 1.94), 0.35, 32),
     act: (t, f) => f.couple(t, 'worried', 'neutral'),
   });
-  // 25 evidence: fraud
+  // 25 evidence: fraud (the evidence sheet held up from the folder)
   add(100, {
-    id: '25 macro: open folder, evidence stamped fraud', look: MACRO, set: 'cafe', aperture: 0.01,
-    cam: (t) => ({ pos: V(CAFE_X + 0.02, 1.3, push(t, T(100), T(103), -0.18, -0.28)), tgt: V(CAFE_X, 0.82, -0.66), fov: 34 }),
-    act: (t, f) => f.couple(t, 'worried', 'neutral'),
+    id: '25 macro: evidence sheet stamped fraud', look: MACRO, set: 'cafe', aperture: 0,
+    cam: (t) => frame(V(CAFE_X - 0.1, 1.0, -0.42), push(t, T(100), T(103), 0.9, 0.82), -0.1, 36, 0.36, 0),
+    act: (t, f) => {
+      f.couple(t, 'worried', 'neutral');
+      f.sheetAt('evid', V(CAFE_X - 0.1, 1.0, -0.42), 0.03);
+    },
   });
   // 26 the partner
   add(103, {
@@ -303,7 +306,7 @@ function shots(): Shot[] {
   });
   // 27 debts
   add(106, {
-    id: '27 macro: debt papers 1,000,000', look: MACRO, set: 'cafe', aperture: 0.01,
+    id: '27 macro: debt papers 1,000,000', look: MACRO, set: 'cafe', aperture: 0,
     cam: (t) => frame(V(CAFE_X + 0.15, 1.0, -0.42), push(t, T(106), T(108), 0.9, 0.82), 0, 36, 0.36, 0),
     act: (t, f) => {
       f.couple(t, 'worried', 'neutral');
@@ -318,7 +321,7 @@ function shots(): Shot[] {
   });
   // 29 "the case"
   add(113, {
-    id: '29 macro: the case folder on the table', look: MACRO, set: 'cafe', aperture: 0.01,
+    id: '29 macro: the case folder on the table', look: MACRO, set: 'cafe', aperture: 0,
     cam: (t) => frame(V(CAFE_X - 0.05, 1.0, -0.4), push(t, T(113), T(115), 0.85, 0.78), 0.15, 36, 0.36, 0),
     act: (t, f) => {
       f.couple(t, 'worried', 'neutral');
@@ -382,10 +385,10 @@ function shots(): Shot[] {
   });
   // 36 to wreck your home: the framed picture of their house jolts crooked on the wall
   add(141, {
-    id: '36 macro: the picture of their home jolts crooked', look: COLD(HOME), set: 'home', aperture: 0.01,
+    id: '36 macro: the picture of their home jolts crooked', look: COLD(HOME), set: 'home', aperture: 0,
     cam: (t) => {
       const sh = 0.012 * Math.sin(t * 55) * (1 - remap(t, T(141), T(141) + 0.4));
-      const c = frame(V(-0.75, 1.65, -2.93), push(t, T(141), T(143), 1.25, 1.1), 0, 36, 0.36, 0);
+      const c = frame(V(-0.75, 1.65, -2.93), push(t, T(141), T(143), 2.0, 1.85), 0, 36, 0.36, 0);
       c.pos.x += sh;
       return c;
     },
@@ -396,7 +399,7 @@ function shots(): Shot[] {
   });
   // 37 hearing tomorrow
   add(143, {
-    id: '37 macro: hearing notice "tomorrow"', look: MACRO, set: 'cafe', aperture: 0.01,
+    id: '37 macro: hearing notice "tomorrow"', look: MACRO, set: 'cafe', aperture: 0,
     cam: (t) => frame(V(CAFE_X + 0.2, 1.0, -0.42), push(t, T(143), T(146), 0.9, 0.82), 0, 36, 0.36, 0),
     act: (t, f) => {
       f.couple(t, 'neutral', 'neutral');
@@ -408,11 +411,11 @@ function shots(): Shot[] {
     id: '38 crane up: Nader and Hala, he understands', look: CAFE, set: 'cafe',
     cam: (t) => {
       const k = easeInOutSine(remap(t, T(146), T(153)));
-      return { pos: V(CAFE_X + 1.25, lerp(1.6, 2.2, k), lerp(2.0, 2.4, k)), tgt: V(CAFE_X - 0.3, 0.95, -0.8), fov: 42 };
+      return { pos: V(CAFE_X - 0.8, lerp(1.6, 2.1, k), lerp(2.7, 3.0, k)), tgt: V(CAFE_X + 0.05, 0.95, -0.5), fov: 42 };
     },
     act: (t, f) => {
       const k = remap(t, T(149), T(153));
-      const p = V(CAFE_X - 0.05, 0, 0.35).lerp(V(CAFE_X - 0.15, 0, -0.1), k);
+      const p = V(CAFE_X + 0.35, 0, 0.4).lerp(V(CAFE_X + 0.3, 0, 0.1), k);
       f.put(NADER, p, yawTo(p, HALA_C), { expr: 'worried', exprFrom: 'shocked', exprK: remap(t, T(146), T(150)), arms: 'down' });
       f.put(HALA, HALA_C, yawTo(HALA_C, p), { expr: 'happy', exprFrom: 'worried', exprK: remap(t, T(150), T(153)), arms: 'down' });
       f.put(LAWYER, LAWYER_C, -0.4, { expr: 'happy', arms: 'hips' });
@@ -635,7 +638,7 @@ export class Film {
     const p = this.w.phone2;
     p.group.visible = true;
     p.group.position.copy(pos);
-    p.group.rotation.set(tilt, Math.PI, 0);
+    p.group.rotation.set(-tilt, Math.PI, Math.PI);
     setScreen(p, 'typing', 1);
   }
   phone2Down() {
@@ -669,7 +672,7 @@ export class Film {
     f.position.copy(p);
     f.rotation.set(0, yaw, 0);
   }
-  sheetAt(k: 'debt' | 'court', p: THREE.Vector3, roll: number) {
+  sheetAt(k: 'debt' | 'court' | 'evid', p: THREE.Vector3, roll: number) {
     const s = this.w.props[k];
     s.visible = true;
     s.position.copy(p);
@@ -683,7 +686,7 @@ export class Film {
     const w = this.w;
     w.phone.group.visible = false;
     w.phone2.group.visible = false;
-    for (const k of ['papers', 'folder', 'folderOpen', 'debt', 'court'] as const) w.props[k].visible = false;
+    for (const k of ['papers', 'folder', 'folderOpen', 'debt', 'court', 'evid'] as const) w.props[k].visible = false;
     this.door(0);
     w.props.picture.rotation.z = 0;
     setClock(w.homeClock, 4);
