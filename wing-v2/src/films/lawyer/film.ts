@@ -1,3 +1,4 @@
+import { texturizeHome } from './dressingTex';
 import { HQ_VIEW, fixCoplanar, hqLights, upgradeEnvironment } from '../../engine/envHQ';
 import { dressLawyer } from './dressing';
 import { getInputProps } from 'remotion';
@@ -508,12 +509,13 @@ export class Film {
     }
     if (envhq) {
       dressLawyer(this.w);
+      texturizeHome(this.w.home);
       const sets = [this.w.home, this.w.street, this.w.cafe, this.w.office];
       const up = upgradeEnvironment(sets);
       const fx = fixCoplanar(sets);
       console.log(`envHQ: ${up.beveled} beveled, ${up.patched} PBR-detailed, ${fx.length} co-planar fixes`, fx.join('; '));
       this.hq = hqLights(s, this.core.renderer, this.key);
-      this.core.finalMat.uniforms.uAgx.value = 1;
+      this.core.finalMat.uniforms.uAgx.value = 0; // ACES, as the BEFORE look: AgX desaturated the beans (Bible §22)
     }
     for (const k of WHO) {
       const a = new BeanActor(BEAN_SPECS[k]);
@@ -721,8 +723,7 @@ export class Film {
     this.scene.environmentIntensity = look.env;
     if (this.hq) {
       const interior = set !== 'street';
-      if (interior) this.scene.environment = this.hq.room;
-      this.hq.place(look.shadow[0], look.shadow[1], look.keyDir, interior);
+      this.hq.place(look.shadow[0], look.shadow[1], look.keyDir, interior, look.env);
     }
     this.key.color.set(look.keyColor);
     this.key.intensity = look.key;

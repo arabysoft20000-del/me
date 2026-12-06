@@ -7,6 +7,7 @@
 //   const b = new BeanActor(BEAN_SPECS.pilot); scene.add(b.root, b.blob);
 //   b.place(x, 0, z, yaw); b.draw({ expr: 'smug', look: [0.3, 0], arms: 'point' });
 import * as THREE from 'three';
+import { addCatchlights, beanSkin, softBlobTex } from './beanLook';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { lerp, rng } from './util';
 
@@ -295,7 +296,7 @@ export class BeanActor {
 
   constructor(readonly spec: BeanSpec) {
     this.scale = spec.scale ?? 1;
-    this.mat = clay(spec.body);
+    this.mat = beanSkin(clay(spec.body));
     const PIV = Y0 + 0.02;
     this.root.add(this.body);
     this.body.position.y = PIV;
@@ -330,7 +331,7 @@ export class BeanActor {
     const pupilMat = new THREE.MeshPhysicalMaterial({ color: '#1c120e', roughness: 0.3, clearcoat: 0.2, clearcoatRoughness: 0.2, vertexColors: true, transparent: true });
     const corneaMat = corneaMaterial();
     const lidShadeMat = new THREE.MeshBasicMaterial({ color: '#2a1410', vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-    const lidMat = clay(spec.body, { bump: 0.15 });
+    const lidMat = beanSkin(clay(spec.body, { bump: 0.15 }));
     const EY = 1.165; // eye centre height
     const ER = 0.047; // eye radius
     const ETH = 0.3; // eye spread (rad around)
@@ -371,7 +372,9 @@ export class BeanActor {
       // the catchlight (moves with the pupil): unchanged, a round white dot
       const cl = new THREE.Mesh(new THREE.SphereGeometry(ER * 0.12, 32, 24), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
       cl.position.set(-ER * 0.22, ER * 0.25, ER * 0.98);
+      cl.visible = false; // env-hq-v2: replaced by the feathered two-dot catchlight
       pupil.add(cl);
+      addCatchlights(pupil, ER);
       // the upper lid: a hemisphere shell in body colour, swung down over the eye
       const lidPivot = new THREE.Group();
       pivot.add(lidPivot);
@@ -527,7 +530,7 @@ export class BeanActor {
 
     // contact shadow
     const bt = blobTex();
-    this.blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: bt, transparent: true, depthWrite: false, color: '#3a2414', opacity: 0.6 }));
+    this.blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: softBlobTex(), transparent: true, depthWrite: false, color: '#3a2414', opacity: 0.6 }));
     this.blob.rotation.x = -Math.PI / 2;
     this.blob.scale.set(0.95 * this.scale, 0.7 * this.scale, 1);
     this.blob.renderOrder = 1;

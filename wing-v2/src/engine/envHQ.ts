@@ -7,10 +7,10 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
  *   upgradeEnvironment(sets)  bevels boxes, adds world-space PBR micro-detail (wood grain, plaster, fabric weave,
  *                             tile grout, brushed metal) to albedo / roughness / normal, caps emissive (no lamp flashes)
  *   fixCoplanar(sets)         finds thin props flush with another surface (z-fighting) and lifts them 12 mm
- *   hqLights(scene, renderer) soft PCF shadows, a warm bounce fill, an interior HDRI-style environment
+ *   hqLights(scene, renderer) 8K soft shadows; env-only warm bounce + fill + interior HDRI reflections (beans untouched)
  *   HQ_VIEW                   view options: GTAO ambient occlusion + subtle depth of field
  *   kit                       set-dressing props (plants, frames, books, shelves, curtains, chairs, planters...)
- * Tone mapping: Core's final pass has uAgx (0 = ACES, 1 = AgX-like filmic). */
+ * Tone mapping: ACES (Core uAgx = 0). AgX is banned: it desaturates the beans (Bible §22). */
 
 export type Surface = 'wood' | 'plaster' | 'fabric' | 'tile' | 'metal' | 'painted' | 'leaf' | 'ceramic' | 'none';
 const KIND: Record<Surface, number> = { none: -1, painted: 0, wood: 1, plaster: 2, fabric: 3, tile: 4, metal: 5, leaf: 6, ceramic: 7 };
@@ -32,13 +32,33 @@ function guess(m: THREE.MeshStandardMaterial, big = false): Surface {
   return 'painted';
 }
 
+/** env-only light (Bible §22): bounce + hemispheric fill are added INSIDE the environment shader, so the beans
+ *  (never patched) keep exactly the BEFORE lighting and colour. World-space, shared by every patched material. */
+export const HQ_ENV = {
+  uHqBounceDir: { value: new THREE.Vector3(0, 1, 0) },
+  uHqBounceCol: { value: new THREE.Color(0, 0, 0) },
+  uHqSky: { value: new THREE.Color(0, 0, 0) },
+  uHqGround: { value: new THREE.Color(0, 0, 0) },
+};
+const HQ_MATS = new Set<THREE.MeshStandardMaterial>();
+/** interior HDRI-style reflections on environment materials only (beans keep the scene environment) */
+export function setEnvRoom(room: THREE.Texture | null, intensity = 1) {
+  for (const m of HQ_MATS) {
+    if (m.envMap !== room) { m.envMap = room; m.needsUpdate = true; }
+    m.userData.hqEnvI ??= m.envMapIntensity;
+    m.envMapIntensity = room ? (m.userData.hqEnvI as number) * intensity : (m.userData.hqEnvI as number);
+  }
+}
+
 const NOISE = /* glsl */ `
+uniform vec3 uHqBounceDir; uniform vec3 uHqBounceCol; uniform vec3 uHqSky; uniform vec3 uHqGround;
 varying vec3 vHqP; varying vec3 vHqN;
 uniform float uHqDetail;
 float hqH(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float hqN(vec3 x){ vec3 i = floor(x); vec3 f = fract(x); f = f*f*(3.0-2.0*f);
   return mix(mix(mix(hqH(i), hqH(i+vec3(1,0,0)), f.x), mix(hqH(i+vec3(0,1,0)), hqH(i+vec3(1,1,0)), f.x), f.y),
              mix(mix(hqH(i+vec3(0,0,1)), hqH(i+vec3(1,0,1)), f.x), mix(hqH(i+vec3(0,1,1)), hqH(i+vec3(1,1,1)), f.x), f.y), f.z); }
+float hqAA(vec3 p, float freq){ return 1.0 - smoothstep(0.25, 0.5, length(fwidth(p)) * freq); }
 float hqF(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++){ s += a * hqN(p); p = p * 2.03 + 17.1; a *= 0.5; } return s; }
 // returns x = albedo multiplier, y = roughness multiplier, z = height (for the bump)
 vec3 hqSurf(int k, vec3 p, vec3 n){
@@ -54,6 +74,7 @@ vec3 hqSurf(int k, vec3 p, vec3 n){
   }
   if (k == 2) { // plaster: soft mottling, trowel roughness
     float m = hqF(p * 2.2), fine = hqF(p * 24.0);
+    fine *= hqAA(p, 24.0);
     return vec3(0.97 + 0.05 * m, 0.92 + 0.16 * fine, fine * 0.05 + m * 0.15);
   }
   if (k == 3) { // fabric: weave + pilling
@@ -82,27 +103,38 @@ vec3 hqSurf(int k, vec3 p, vec3 n){
     float m = hqF(p * 14.0);
     return vec3(0.98 + 0.03 * m, 0.9 + 0.2 * m, m * 0.1);
   }
-  float m = hqF(p * 3.0), fine = hqF(p * 60.0); // painted: soft orange peel
+  float m = hqF(p * 3.0), fine = hqF(p * 60.0) * hqAA(p, 60.0); // painted: soft orange peel (faded below pixel size: no shimmer)
   return vec3(0.96 + 0.06 * m, 0.92 + 0.16 * fine, fine * 0.08);
 }`;
 
 function patch(m: THREE.MeshStandardMaterial, kind: Surface, detail: number) {
-  if (kind === 'none' || m.userData.hq) return;
+  if (m.userData.hq) return;
   m.userData.hq = true;
-  const k = KIND[kind];
+  HQ_MATS.add(m);
+  const k = KIND[kind]; // -1 ('none'): no micro-detail, env-only light still applies
   const strength = { wood: 1, plaster: 0.6, fabric: 0.8, tile: 1, metal: 0.5, painted: 0.4, leaf: 0.7, ceramic: 0.2, none: 0 }[kind] * detail;
   m.onBeforeCompile = (sh) => {
+    for (const c of ['#include <common>', '#include <begin_vertex>']) if (!sh.vertexShader.includes(c)) throw new Error(`env-hq: missing chunk ${c}`);
+    for (const c of ['#include <common>', '#include <map_fragment>', '#include <lights_fragment_end>', '#include <roughnessmap_fragment>', '#include <normal_fragment_maps>']) if (!sh.fragmentShader.includes(c)) throw new Error(`env-hq: missing chunk ${c}`);
     sh.uniforms.uHqDetail = { value: strength };
+    Object.assign(sh.uniforms, HQ_ENV);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vHqP; varying vec3 vHqN;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHqP = (modelMatrix * vec4(transformed, 1.0)).xyz; vHqN = normalize(mat3(modelMatrix) * objectNormal);');
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHqP = (modelMatrix * vec4(transformed, 1.0)).xyz; vHqN = normalize(transpose(inverse(mat3(modelMatrix))) * objectNormal);');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\n' + NOISE)
       .replace('#include <map_fragment>', `#include <map_fragment>
-        vec3 hqS = hqSurf(${k}, vHqP, normalize(vHqN));
+        vec3 hqS = ${k} < 0 ? vec3(1.0, 1.0, 0.0) : hqSurf(${k}, vHqP, normalize(vHqN));
         diffuseColor.rgb *= mix(1.0, hqS.x, uHqDetail);
         // contact darkening: walls get dirtier and darker in the last half metre above the floor (baked-AO feel)
         diffuseColor.rgb *= mix(1.0, 0.86 + 0.14 * smoothstep(0.0, 0.55, vHqP.y), (1.0 - abs(normalize(vHqN).y)) * uHqDetail);`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        {
+          vec3 wn = normalize(vHqN);
+          vec3 hemiL = mix(uHqGround, uHqSky, 0.5 + 0.5 * wn.y);
+          vec3 bnc = uHqBounceCol * max(dot(wn, normalize(uHqBounceDir)), 0.0);
+          reflectedLight.indirectDiffuse += (hemiL + bnc * (0.55 + 0.45 * smoothstep(0.0, 0.5, vHqP.y))) * BRDF_Lambert(diffuseColor.rgb) * (1.0 - metalnessFactor);
+        }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = clamp(roughnessFactor * mix(1.0, hqS.y, uHqDetail), 0.04, 1.0);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -162,12 +194,13 @@ export function upgradeEnvironment(roots: THREE.Object3D[], o: UpgradeOpts = {})
       const m2 = me.material as THREE.MeshStandardMaterial;
       if (!me.geometry.boundingBox) me.geometry.computeBoundingBox();
       const ext = me.geometry.boundingBox!.getSize(new THREE.Vector3());
-      patch(m2, guess(m2, Math.max(ext.x * me.scale.x, ext.y * me.scale.y, ext.z * me.scale.z) > 2.4), detail);
+      const ws = me.getWorldScale(new THREE.Vector3());
+      patch(m2, guess(m2, Math.max(ext.x * ws.x, ext.y * ws.y, ext.z * ws.z) > 2.4), detail);
       patched++;
       if (!me.userData.noShadow) {
         me.receiveShadow = true;
         const bb = (me.geometry.boundingSphere ?? (me.geometry.computeBoundingSphere(), me.geometry.boundingSphere))!;
-        if (bb.radius < 30) me.castShadow = true; // not the huge ground planes
+        if (bb.radius < 30 && bb.radius * Math.max(me.scale.x, me.scale.y, me.scale.z) > 0.04) me.castShadow = true; // not the huge ground planes, not crumbs
       }
     });
   return { beveled, patched };
@@ -220,29 +253,29 @@ export function fixCoplanar(roots: THREE.Object3D[], gap = 0.008) {
 
 /** soft shadows, a warm bounce fill (no shadow), an interior HDRI-style environment (RoomEnvironment, PMREM) */
 export function hqLights(scene: THREE.Scene, renderer: THREE.WebGLRenderer, key: THREE.DirectionalLight) {
-  renderer.shadowMap.type = THREE.PCFShadowMap;
-  key.shadow.mapSize.set(4096, 4096);
-  key.shadow.radius = 4; // penumbra in texels: soft contact-hardening-ish edges
-  const bounce = new THREE.DirectionalLight('#ffcf9a', 0.45); // warm floor bounce from below/opposite the key
-  const fill = new THREE.HemisphereLight('#fff4e6', '#a0703f', 0.25);
-  scene.add(bounce, bounce.target, fill);
+  renderer.shadowMap.type = THREE.PCFShadowMap; // radius is only honoured by PCF (PCFSoft ignores it)
+  key.shadow.mapSize.set(8192, 8192); // §22: 8K key shadow map
+  key.shadow.radius = 4;
   const pm = new THREE.PMREMGenerator(renderer);
   const room = pm.fromScene(new RoomEnvironment(), 0.035).texture;
   pm.dispose();
+  void scene;
   return {
-    bounce, fill, room,
-    /** aim the bounce opposite the key, under the set's centre */
-    place(cx: number, cz: number, keyDir: THREE.Vector3, interior: boolean) {
-      bounce.target.position.set(cx, 1, cz);
-      bounce.position.set(cx - keyDir.x * 20, -6, cz - keyDir.z * 20);
-      bounce.intensity = interior ? 0.55 : 0.35;
-      fill.intensity = interior ? 0.3 : 0.15;
+    room,
+    /** env-only bounce (warm, from under/opposite the key) + hemispheric fill + room reflections. Beans see none of it. */
+    place(_cx: number, _cz: number, keyDir: THREE.Vector3, interior: boolean, envI = 1) {
+      HQ_ENV.uHqBounceDir.value.set(-keyDir.x, 0.35, -keyDir.z).normalize();
+      HQ_ENV.uHqBounceCol.value.set('#ffcf9a').multiplyScalar(interior ? 0.4 : 0.3);
+      const f = interior ? 0.18 : 0.12;
+      HQ_ENV.uHqSky.value.set('#fff4e6').multiplyScalar(f);
+      HQ_ENV.uHqGround.value.set('#a0703f').multiplyScalar(f);
+      setEnvRoom(interior ? room : null, envI);
     },
   };
 }
 
 /** Core.view extras for the Blender look */
-export const HQ_VIEW = { ao: 0.9, aoRadius: 0.4, aperture: 1.1 };
+export const HQ_VIEW = { ao: 0.8, aoRadius: 0.22, aperture: 1.1 }; // radius 0.4 left dark halos on the beans next to their arms
 
 // ------------------------------------------------------------------ set-dressing kit
 const kc = new Map<string, THREE.MeshStandardMaterial>();
