@@ -30,8 +30,48 @@ env:
   PROGRAM_DIR: wing-v2
 
 jobs:
+  guard:
+    name: Quality guard (Bible §25, cannot be skipped)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: wing-v2/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install
+        working-directory: wing-v2
+        run: |
+          npm install --no-audit --no-fund
+          npx remotion browser ensure
+          python -m pip install --quiet numpy pillow
+      - name: Typecheck
+        working-directory: wing-v2
+        run: npx tsc --noEmit
+      - name: Expression system unit tests
+        working-directory: wing-v2
+        run: npx esbuild scripts/test_expressions.ts --bundle --platform=node --outfile=/tmp/te.js --log-level=warning && node /tmp/te.js
+      - name: Guard (envHQ on, expressions on, lift log 0, bean ΔE ≤ 3, no prop blocking a bean, ≥ 1 cue / 5 s)
+        working-directory: wing-v2
+        run: node scripts/guard.mjs --id Silence
+      - name: Upload quality sheet
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-sheet-silence
+          path: |
+            wing-v2/out/guard/Silence/quality_sheet.jpg
+            wing-v2/out/guard/Silence/report.json
+          retention-days: 30
+
   render-slice:
     name: Render slice ${{ matrix.slice }}
+    needs: guard
     if: ${{ inputs.frame_range == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
@@ -82,6 +122,7 @@ jobs:
 
   render-test:
     name: Render test range ${{ inputs.frame_range }}
+    needs: guard
     if: ${{ inputs.frame_range != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 340

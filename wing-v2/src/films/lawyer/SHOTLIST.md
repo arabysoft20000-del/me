@@ -1,0 +1,42 @@
+# SHOTLIST — المحامي v1 (G2)
+39 shots / 54.37 s (≈43 cuts/min; one shot per phrase, cuts on the picturable word). Captions: Cairo 900, 104 px, y=0.70, 1 word (short words joined), lead 0.05 s; every character framing keeps eyes at ≤39% from top so the 0.655–0.745 caption band lands on the body; prop inserts keep the prop centre at 32–36% and its bottom above 64%. Starts follow the authoritative 158-word transcript (see words.json); exact a/b times in film.ts. Dissolve only at 13 (time jump to Tuesday). Sets: home living room, palm street, cafe interior, partner office (dusk, warm lamp; not night). SFX list in scripts/lawyer_sfx.py.
+
+- 01 push-in: phone buzzes on the coffee table
+- 02 POV macro: message from a strange number
+- 03 macro: wall clock at 4 beside the Tuesday calendar
+- 04 crane over the street to the cafe sign
+- 05 ECU: Nader frozen, colour drains
+- 06 wide: Hala at the door says bye (two months)
+- 07 medium: Hala walks out the front door
+- 08 macro: clock hands race (she comes back late)
+- 09 medium: Hala comes back, tense
+- 10 behind: Hala hides her phone behind her back
+- 11 ECU: Nader decides (no confrontation)
+- 12 OTS: Nader at the window, the cafe down the street
+- 13 dissolve macro: calendar, Tuesday circled
+- 14 street: Nader walks into the cafe, sign over him
+- 15 ECU: heart pounding
+- 16 push-in: Hala at a table with a stranger (top hat)
+- 17 macro: piles of papers on the table
+- 18 medium: Hala laughs, focused on the papers
+- 19 ECU: the world goes dark
+- 20 track: Nader walks to the table, trembling
+- 21 OTS: Nader demands an answer, Hala shocked
+- 22 low tilt up: the stranger stands calmly
+- 23 macro: the lawyer hands him the case folder
+- 24 medium: Hala, two months gathering evidence
+- 25 macro: open folder, evidence stamped fraud
+- 26 office: Atef the partner, smug over money
+- 27 macro: debt papers 1,000,000
+- 28 ECU: Hala, kind and worried
+- 29 macro: the case folder on the table
+- 30 ECU: Nader stunned
+- 31 OTS: Hala asks how he found her
+- 32 macro: Nader shows them the message
+- 33 medium: the lawyer laughs
+- 34 macro: red phone labelled line 2 on the partner desk
+- 35 office: Atef panics then types on line 2
+- 36 macro: the picture of their home jolts crooked
+- 37 macro: hearing notice "tomorrow"
+- 38 crane up: Nader and Hala, he understands
+- 39 end hold: the message dims on the table, the couple behind

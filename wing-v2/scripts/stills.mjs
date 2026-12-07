@@ -19,7 +19,7 @@ if (!id || !frames.length) {
   process.exit(2);
 }
 try {
-  const inputProps = { film: id, quality: Number(opt('--quality', 0)), scale: Number(opt('--scale', 1)), captions: !args.includes('--nocaps'), audio: false };
+  const inputProps = { film: id, quality: Number(opt('--quality', 0)), scale: Number(opt('--scale', 1)), captions: !args.includes('--nocaps'), audio: false, ...JSON.parse(process.env.EXTRA_PROPS || '{}') };
   const outDir = path.resolve(opt('--out', 'out/stills'));
   fs.mkdirSync(outDir, { recursive: true });
   const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts'), publicDir: path.resolve('public') });
