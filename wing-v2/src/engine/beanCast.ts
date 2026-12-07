@@ -19,7 +19,17 @@ export type BeanRole =
   | 'townA' | 'townB' | 'townC' | 'townD' | 'kidA' | 'kidB' | 'kidC';
 export type BeanExpr = 'neutral' | 'happy' | 'shocked' | 'smug' | 'angry' | 'worried';
 export type BeanArms = 'down' | 'point' | 'up' | 'hips' | 'wave' | 'carry' | 'hold' | 'drum';
-export type BeanMouth = 'smile' | 'dot' | 'o' | 'frown' | 'smirk' | 'flat' | 'grin';
+export type BeanMouth = 'smile' | 'dot' | 'o' | 'frown' | 'smirk' | 'flat' | 'grin'
+  // expr-v2 (Bible §24.5): open, phone-readable mouths
+  | 'laugh' | 'gasp' | 'wavy' | 'grit' | 'bleh' | 'firm' | 'sob' | 'skew' | 'beam';
+/** eyes: open spheres (default), happy closed arcs '^ ^', or squeezed shut '> <' */
+export type BeanEyeMode = 'open' | 'happy' | 'squeeze';
+const OPEN_MOUTHS: BeanMouth[] = ['laugh', 'gasp', 'grit', 'bleh'];
+/** open mouths that stretch with talk (teeth and tongue-out keep their shape) */
+const STRETCH_MOUTHS: BeanMouth[] = ['laugh', 'gasp'];
+const FLUSH_PINK = new THREE.Color('#ff4a62');
+const FLUSH_RED = new THREE.Color('#e3101c');
+const pmod = (x: number, n: number) => ((x % n) + n) % n;
 
 export interface BeanSpec {
   name: string;
@@ -97,6 +107,24 @@ export interface BeanPose {
   cheek?: number;
   /** 0 hidden; 0..1 a sweat drop forms at the temple and runs down */
   sweat?: number;
+  // ---- expr-v2 FX (Bible §24.5). Every one is hidden / neutral at its default: no field = the locked face.
+  /** size of the sweat drops (default 1.7: readable in a medium shot) */
+  sweatSize?: number;
+  /** 0 hidden; 0..1 a second drop on the other temple */
+  sweat2?: number;
+  eyeMode?: BeanEyeMode;
+  /** 0..1 tears: streams from under both eyes, a drop slides down (uses fxT) */
+  tears?: number;
+  /** 0..1 strong cheek flush (overlay on the cheeks only, never the body colour) + blush hatch marks above 0.5 */
+  flush?: number;
+  /** 0 pink-red (embarrassed) .. 1 deep red (angry) */
+  flushHue?: number;
+  /** 0..1 steam puffs off the head (angry), animated by fxT */
+  steam?: number;
+  /** 0..1 scale of a '?' popping beside the head (confused) */
+  question?: number;
+  /** seconds, drives the FX loops (steam, tears, '?' bob) */
+  fxT?: number;
 }
 
 // ---------------------------------------------------------------- the body's shape
@@ -306,6 +334,16 @@ export class BeanActor {
   private blushMeshes: THREE.Mesh[] = [];
   private sweatG!: THREE.Group;
   private sweatMat!: THREE.MeshStandardMaterial;
+  private sweat2G!: THREE.Group;
+  private sweat2Mat!: THREE.MeshStandardMaterial;
+  private eyeArcs: { happy: THREE.Group; squeeze: THREE.Group }[] = [];
+  private tearSegs: THREE.Mesh[][] = [];
+  private tearDrops: THREE.Mesh[] = [];
+  private flushMat!: THREE.MeshStandardMaterial;
+  private flushG: THREE.Group[] = [];
+  private hatchG: THREE.Group[] = [];
+  private steamPuffs: { m: THREE.Mesh; side: number; k: number }[] = [];
+  private questionG!: THREE.Group;
   private meshes: THREE.Mesh[] = [];
   readonly scale: number;
 
@@ -514,7 +552,17 @@ export class BeanActor {
       smirk: curve(0.058, 0.004, 0.02),
       dot: blobMouth(0.011, 0.014),
       o: blobMouth(0.023, 0.032),
+      laugh: new THREE.Group(),
+      gasp: new THREE.Group(),
+      wavy: new THREE.Group(),
+      grit: new THREE.Group(),
+      bleh: new THREE.Group(),
+      firm: curve(0.072, -0.003, 0, 0.0115),
+      sob: curve(0.078, -0.024, 0, 0.011),
+      skew: curve(0.064, 0.0, 0.034, 0.0095),
+      beam: curve(0.104, 0.03, 0, 0.0108),
     };
+    this.buildFX(inner, browMat, mouthMat, rM);
 
     // ------------------------------------------------ arms: capsules from inside the shoulder, a slight bend, a round mitt
     const armMat = this.mat;
@@ -585,6 +633,268 @@ export class BeanActor {
     }
     this.draw({});
     BEAN_DRAWS.ctor++;
+  }
+
+  // ------------------------------------------------ expr-v2 FX (Bible §24.5): open mouths, eye arcs, tears, flush,
+  // steam, '?' and a second sweat drop. All built once and hidden; draw() shows them only when the pose asks.
+  private buildFX(inner: THREE.Group, browMat: THREE.Material, mouthMat: THREE.Material, rM: number) {
+    const bend = (g: THREE.BufferGeometry, off: number) => {
+      // curve a flat (x, y) shape onto the face round the mouth anchor (same bend as the tube mouths)
+      const pa = g.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < pa.count; i++) pa.setZ(i, pa.getZ(i) - (pa.getX(i) * pa.getX(i)) / (2 * rM) + off);
+      pa.needsUpdate = true;
+      g.computeVertexNormals();
+      return g;
+    };
+    const flatMat = (c: string, po: number) =>
+      new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, metalness: 0, polygonOffset: true, polygonOffsetFactor: po, polygonOffsetUnits: po });
+    const darkMat = flatMat('#3a0d0f', -2);
+    const tongueMat = flatMat('#e3607a', -3);
+    const teethMat = flatMat('#f4f1e8', -2);
+    const solid = (pts: THREE.Vector2[], mat: THREE.Material, off: number, parent: THREE.Object3D) => {
+      const m = new THREE.Mesh(bend(new THREE.ShapeGeometry(new THREE.Shape(pts), 1), off), mat);
+      m.castShadow = false;
+      m.receiveShadow = false;
+      m.renderOrder = 1;
+      parent.add(m);
+      return m;
+    };
+    const rim = (pts: THREE.Vector2[], thick: number, parent: THREE.Object3D, closed = true) => {
+      const p3 = pts.map((p) => new THREE.Vector3(p.x, p.y, -(p.x * p.x) / (2 * rM) + 0.003));
+      this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p3, closed), 96, thick, 12, closed), mouthMat, parent);
+      if (!closed) for (const p of [p3[0], p3[p3.length - 1]]) this.add(new THREE.SphereGeometry(thick, 16, 12), mouthMat, parent).position.copy(p);
+    };
+    const ell = (cx: number, cy: number, rx: number, ry: number, n = 40, a0 = 0, a1 = Math.PI * 2) =>
+      Array.from({ length: n + 1 }, (_, i) => {
+        const a = a0 + ((a1 - a0) * i) / n;
+        return new THREE.Vector2(cx + rx * Math.cos(a), cy + ry * Math.sin(a));
+      });
+    // laugh: a big open D grin (corners up), dark inside, tongue in the lower half
+    {
+      const g = this.mouths.laugh as THREE.Group;
+      const w = 0.104, h = 0.058, top = 0.016;
+      const pts: THREE.Vector2[] = [];
+      for (let i = 0; i <= 16; i++) { const u = i / 16 - 0.5; pts.push(new THREE.Vector2(u * w, top - 0.006 + 0.012 * 4 * u * u)); }
+      for (let i = 1; i < 32; i++) { const a = (i / 32) * Math.PI; pts.push(new THREE.Vector2((w / 2) * Math.cos(a), top - 0.004 - h * Math.sin(a) * (0.85 + 0.15 * Math.sin(a)))); }
+      solid(pts, darkMat, 0.0012, g);
+      solid(ell(0, top - h * 0.78, w * 0.27, h * 0.24), tongueMat, 0.0022, g);
+      rim(pts, 0.0052, g);
+      this.mouthAnchor.add(g);
+    }
+    // gasp: a tall open O
+    {
+      const g = this.mouths.gasp as THREE.Group;
+      const pts = ell(0, -0.012, 0.027, 0.039, 40).slice(0, 40);
+      solid(pts, darkMat, 0.0012, g);
+      solid(ell(0, -0.04, 0.014, 0.008), tongueMat, 0.0022, g);
+      rim(pts, 0.0055, g);
+      this.mouthAnchor.add(g);
+    }
+    // wavy: a wobbling line (scared)
+    {
+      const g = this.mouths.wavy as THREE.Group;
+      const pts: THREE.Vector2[] = [];
+      for (let i = 0; i <= 40; i++) { const u = i / 40 - 0.5; pts.push(new THREE.Vector2(u * 0.084, -0.006 + 0.0075 * Math.sin(u * Math.PI * 2 * 2.5))); }
+      rim(pts, 0.0072, g, false);
+      this.mouthAnchor.add(g);
+    }
+    // grit: gritted teeth (angry): white teeth, dark rim, tooth lines
+    {
+      const g = this.mouths.grit as THREE.Group;
+      const w = 0.09, h = 0.034, r = 0.012, cy = -0.006;
+      const pts: THREE.Vector2[] = [];
+      const corner = (cx: number, cyy: number, a0: number) => { for (let i = 0; i <= 6; i++) { const a = a0 + (i / 6) * (Math.PI / 2); pts.push(new THREE.Vector2(cx + r * Math.cos(a), cyy + r * Math.sin(a))); } };
+      corner(w / 2 - r, cy + h / 2 - r, 0);
+      corner(-w / 2 + r, cy + h / 2 - r, Math.PI / 2);
+      corner(-w / 2 + r, cy - h / 2 + r, Math.PI);
+      corner(w / 2 - r, cy - h / 2 + r, (3 * Math.PI) / 2);
+      solid(pts, teethMat, 0.0012, g);
+      rim(pts, 0.0055, g);
+      const line = (a: THREE.Vector2, b: THREE.Vector2) => rim([a, b], 0.0028, g, false);
+      line(new THREE.Vector2(-w / 2 + 0.004, cy), new THREE.Vector2(w / 2 - 0.004, cy));
+      for (const x of [-0.024, 0, 0.024]) line(new THREE.Vector2(x, cy + h / 2 - 0.003), new THREE.Vector2(x, cy - h / 2 + 0.003));
+      this.mouthAnchor.add(g);
+    }
+    // bleh: a lopsided open mouth with the tongue out (disgusted)
+    {
+      const g = this.mouths.bleh as THREE.Group;
+      const w = 0.078;
+      const pts: THREE.Vector2[] = [];
+      for (let i = 0; i <= 12; i++) { const u = i / 12 - 0.5; pts.push(new THREE.Vector2(u * w, 0.004 - 0.016 * u + 0.004 * Math.sin(u * 6))); }
+      for (let i = 1; i < 24; i++) { const a = (i / 24) * Math.PI; pts.push(new THREE.Vector2((w / 2) * Math.cos(a), -0.004 - 0.008 * Math.cos(a) - 0.02 * Math.sin(a))); }
+      solid(pts, darkMat, 0.0012, g);
+      rim(pts, 0.0052, g);
+      // the tongue hangs out over the lower lip, off-centre
+      const tg = ell(0.012, -0.03, 0.017, 0.019, 32);
+      solid(tg, tongueMat, 0.0048, g);
+      rim(ell(0.012, -0.03, 0.017, 0.019, 24, Math.PI * 1.05, Math.PI * 1.95), 0.0028, g, false);
+      this.mouthAnchor.add(g);
+    }
+    for (const k of ['laugh', 'gasp', 'wavy', 'grit', 'bleh'] as BeanMouth[]) this.mouths[k].visible = false;
+
+    // eye arcs: '^' (happy, closed) and '>' '<' (squeezed shut), on the face where the eye is (the eye hides)
+    for (const e of this.eyes) {
+      const host = e.pivot.parent as THREE.Object3D;
+      const rE = bodyR(1.165);
+      const tube = (pts2: [number, number][], parent: THREE.Group) => {
+        const p3 = pts2.map(([x, y]) => new THREE.Vector3(x, y, -(x * x) / (2 * rE) + 0.006));
+        this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p3), 48, 0.0105, 14, false), browMat, parent);
+        for (const p of [p3[0], p3[p3.length - 1]]) this.add(new THREE.SphereGeometry(0.0105, 16, 12), browMat, parent).position.copy(p);
+      };
+      const happy = new THREE.Group();
+      tube(Array.from({ length: 13 }, (_, i) => { const u = i / 12 - 0.5; return [u * 0.086, -0.004 + 0.024 * (1 - 4 * u * u)] as [number, number]; }), happy);
+      const squeeze = new THREE.Group();
+      const s = -e.side; // points toward the face centre
+      tube([[-0.034 * s, 0.022], [0.0 * s, 0.009], [0.03 * s, 0.0], [0.0 * s, -0.009], [-0.034 * s, -0.02]], squeeze);
+      happy.visible = squeeze.visible = false;
+      host.add(happy, squeeze);
+      this.eyeArcs.push({ happy, squeeze });
+    }
+
+    // tears: a glossy stream under each eye (10 wrapped segments, shown in turn) and a drop that slides
+    const tearMat = new THREE.MeshStandardMaterial({ color: '#8fd3ff', roughness: 0.08, metalness: 0, transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    for (const side of [-1, 1]) {
+      const segs: THREE.Mesh[] = [];
+      const y0 = 1.122, y1 = 0.985, n = 10;
+      for (let i = 0; i < n; i++) {
+        const ya = lerp(y0, y1, i / n), yb = lerp(y0, y1, (i + 1) / n);
+        const wdt = 0.017 + 0.006 * (i / n);
+        const g = new THREE.PlaneGeometry(wdt, ya - yb + 0.002, 2, 2);
+        g.translate(0, (ya + yb) / 2, 0);
+        const m = this.overlay(wrap(g, side * 0.31, 0.003), tearMat, inner);
+        m.visible = false;
+        m.renderOrder = 4;
+        segs.push(m);
+      }
+      this.tearSegs.push(segs);
+      const drop = this.overlay(new THREE.SphereGeometry(0.014, 18, 12), tearMat, inner);
+      drop.scale.set(1, 1.25, 0.6);
+      drop.visible = false;
+      drop.renderOrder = 4;
+      this.tearDrops.push(drop);
+    }
+
+    // flush: a strong red patch on each cheek + three hatch marks (the body material is never touched)
+    this.flushMat = new THREE.MeshStandardMaterial({ color: '#ff2a3a', roughness: 0.8, map: blushTex(), transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+    const hatchMat = new THREE.MeshStandardMaterial({ color: '#b3122a', roughness: 0.6, transparent: true, opacity: 0.9, depthWrite: false });
+    for (const side of [-1, 1]) {
+      const g = new THREE.Group();
+      const pg = new THREE.PlaneGeometry(0.115, 0.08, 16, 12);
+      pg.translate(0, 1.094, 0);
+      const m = this.overlay(wrap(pg, side * 0.36, 0.0022), this.flushMat, g);
+      m.renderOrder = 2;
+      g.visible = false;
+      inner.add(g);
+      this.flushG.push(g);
+      const h = anchor(side * 0.37, 1.095, 0.004);
+      const hg = new THREE.Group();
+      for (let i = -1; i <= 1; i++) {
+        const x = i * 0.017;
+        const tg = new THREE.TubeGeometry(new THREE.LineCurve3(new THREE.Vector3(x + 0.006, 0.011, 0), new THREE.Vector3(x - 0.006, -0.011, 0)), 4, 0.0028, 8, false);
+        const tm = this.overlay(tg, hatchMat, hg);
+        tm.renderOrder = 3;
+      }
+      hg.visible = false;
+      h.add(hg);
+      inner.add(h);
+      this.hatchG.push(hg);
+    }
+
+    // steam: two little clouds of three puffs off the top of the head
+    for (const side of [-1, 1]) {
+      for (let k = 0; k < 3; k++) {
+        const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, transparent: true, opacity: 0, depthWrite: false });
+        const m = this.overlay(new THREE.SphereGeometry(1, 20, 14), mat, inner);
+        m.visible = false;
+        this.steamPuffs.push({ m, side, k });
+      }
+    }
+
+    // '?': a hook tube and a dot, floating beside the head (an object, but casts no shadow)
+    {
+      const g = new THREE.Group();
+      const pts: THREE.Vector3[] = [];
+      const R = 0.032;
+      for (let i = 0; i <= 16; i++) {
+        const a = lerp(Math.PI * 0.95, -Math.PI * 0.42, i / 16);
+        pts.push(new THREE.Vector3(R * Math.cos(a), 0.088 + R * Math.sin(a), 0));
+      }
+      pts.push(new THREE.Vector3(0.004, 0.044, 0), new THREE.Vector3(0.0, 0.03, 0));
+      const qm = clay('#2b1912', { rough: 0.55, sheen: 0.25, bump: 0.05, warm: 0.02 });
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 64, 0.011, 16, false), qm);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.011, 16, 12), qm);
+      cap.position.copy(pts[0]);
+      const end = new THREE.Mesh(new THREE.SphereGeometry(0.011, 16, 12), qm);
+      end.position.copy(pts[pts.length - 1]);
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.0135, 20, 14), qm);
+      dot.position.set(0, 0.002, 0);
+      for (const m of [tube, cap, end, dot]) { m.castShadow = false; m.receiveShadow = false; m.layers.set(2); g.add(m); }
+      g.position.set(0.17, 1.36, 0.28);
+      g.visible = false;
+      inner.add(g);
+      this.questionG = g;
+    }
+
+    // the second sweat drop (other temple), a copy of the first
+    this.sweat2G = this.sweatG.clone();
+    this.sweat2Mat = this.sweatMat.clone(); // its own fade
+    this.sweat2G.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.material === this.sweatMat) m.material = this.sweat2Mat; });
+    this.sweat2G.visible = false;
+    inner.add(this.sweat2G);
+  }
+
+  private drawFX(p: BeanPose) {
+    const t = p.fxT ?? 0;
+    const mode = p.eyeMode ?? 'open';
+    this.eyes.forEach((e, i) => {
+      e.pivot.visible = mode === 'open';
+      this.eyeArcs[i].happy.visible = mode === 'happy';
+      this.eyeArcs[i].squeeze.visible = mode === 'squeeze';
+    });
+    // tears
+    const tr = Math.max(0, Math.min(1, p.tears ?? 0));
+    this.tearSegs.forEach((segs, s) => {
+      const shown = Math.round(Math.min(1, tr * 1.6) * segs.length);
+      segs.forEach((m, i) => (m.visible = i < shown));
+      const d = this.tearDrops[s];
+      d.visible = tr > 0.15;
+      if (d.visible) {
+        const side = s === 0 ? -1 : 1;
+        const ph = pmod(t * 0.9 + s * 0.45, 1);
+        const yEnd = lerp(1.122, 0.985, Math.min(1, tr * 1.6));
+        d.position.copy(surf(side * 0.31, lerp(1.1, Math.max(0.96, yEnd - 0.01), ph), 0.008));
+        const sc = 0.75 + 0.5 * Math.min(1, tr);
+        d.scale.set(sc, sc * 1.3, sc * 0.6);
+      }
+    });
+    // flush
+    const fl = Math.max(0, Math.min(1, p.flush ?? 0));
+    const hue = Math.max(0, Math.min(1, p.flushHue ?? 0));
+    for (const g of this.flushG) g.visible = fl > 0.001;
+    if (fl > 0.001) {
+      this.flushMat.color.copy(FLUSH_PINK).lerp(FLUSH_RED, hue);
+      this.flushMat.opacity = 0.82 * fl;
+    }
+    for (const h of this.hatchG) h.visible = fl > 0.5;
+    // steam: each puff rises and swells on a 0.9 s cycle, offset per puff and side
+    const st = Math.max(0, Math.min(1, p.steam ?? 0));
+    for (const { m, side, k } of this.steamPuffs) {
+      m.visible = st > 0.01;
+      if (!m.visible) continue;
+      const ph = pmod(t / 0.9 + k / 3 + (side > 0 ? 0.5 : 0), 1);
+      const base = surf(side * 0.62, 1.4, 0.02);
+      m.position.set(base.x + side * 0.05 * ph, base.y + 0.17 * ph, base.z - 0.02);
+      m.scale.setScalar((0.018 + 0.034 * ph) * st);
+      (m.material as THREE.MeshStandardMaterial).opacity = 0.95 * Math.sin(Math.PI * Math.min(1, ph * 1.15)) * st;
+    }
+    // '?'
+    const q = Math.max(0, p.question ?? 0);
+    this.questionG.visible = q > 0.01;
+    if (this.questionG.visible) {
+      this.questionG.scale.setScalar(q);
+      this.questionG.position.y = 1.36 + 0.012 * Math.sin(t * 5);
+      this.questionG.rotation.z = -0.18 + 0.08 * Math.sin(t * 3.3);
+    }
   }
 
   /** a see-through overlay (cornea, lid shade, blush): no shadows, layer 2 only (kept out of the ink, normal and AO
@@ -1023,16 +1333,28 @@ export class BeanActor {
       const yy = 1.37 - 0.12 * Math.min(1, sw);
       this.sweatG.position.copy(surf(0.95, yy, 0.012));
       this.sweatG.rotation.set(0, 0.95, 0);
-      const grow = Math.min(1, sw * 4);
+      const grow = Math.min(1, sw * 4) * (p.sweatSize ?? 1.7);
       this.sweatG.scale.set(grow, grow * (1 + 0.25 * Math.min(1, sw)), grow);
       this.sweatMat.opacity = 0.92 * (sw > 0.8 ? Math.max(0, (1 - sw) / 0.2) : 1);
     }
+    const sw2 = p.sweat2 ?? 0;
+    this.sweat2G.visible = sw2 > 0.001;
+    if (this.sweat2G.visible) {
+      const yy = 1.37 - 0.12 * Math.min(1, sw2);
+      this.sweat2G.position.copy(surf(-0.95, yy, 0.012));
+      this.sweat2G.rotation.set(0, -0.95, 0);
+      const grow = Math.min(1, sw2 * 4) * (p.sweatSize ?? 1.7) * 0.85;
+      this.sweat2G.scale.set(grow, grow * (1 + 0.25 * Math.min(1, sw2)), grow);
+      this.sweat2Mat.opacity = 0.92 * (sw2 > 0.8 ? Math.max(0, (1 - sw2) / 0.2) : 1);
+    }
     const talk = p.talk ?? 0;
     // a grin (laughing) stays a grin and opens wider with talk; any other mouth flaps through the 'o'
-    if (talk > 0.5 && mouth !== 'o' && mouth !== 'grin') mouth = 'o';
+    const open = OPEN_MOUTHS.includes(mouth);
+    if (talk > 0.5 && mouth !== 'o' && mouth !== 'grin' && !open) mouth = 'o';
     for (const [name, o] of Object.entries(this.mouths)) o.visible = name === mouth;
     const mo = this.mouths[mouth];
-    mo.scale.set(1, mouth === 'o' && talk > 0 ? 0.6 + 0.6 * talk : mouth === 'grin' && talk > 0 ? 1 + 0.35 * talk : 1, 1);
+    mo.scale.set(1, mouth === 'o' && talk > 0 ? 0.6 + 0.6 * talk : (mouth === 'grin' || STRETCH_MOUTHS.includes(mouth)) && talk > 0 ? 1 + 0.35 * talk : 1, 1);
+    this.drawFX(p);
     this.mouthAnchor.position.copy(surf(L(A.mouthX, B.mouthX) / bodyR(1.075), 1.075, 0));
     const look = p.look ?? [0, 0];
     const blink = p.blink ?? 0;

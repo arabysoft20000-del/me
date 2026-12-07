@@ -1,7 +1,7 @@
-import { BeanMouth, BeanPose, FaceRig } from './beanCast';
-import { blendFace, Expr, EXPRESSIONS, PRESETS, presetFace } from './expressionPresets';
+import { BeanEyeMode, BeanMouth, BeanPose, FaceRig } from './beanCast';
+import { blendFace, Expr, EXPRESSIONS, FaceFX, PRESETS, presetFace } from './expressionPresets';
 import { addDelta, Reaction, REACTIONS, REACT_DUR, reactionAt, loopAt, ReactDelta, ZERO_DELTA } from './reactions';
-import { clamp01, easeInOutCubic, hash1 } from './util';
+import { clamp01, easeInOutCubic, easeOutBack, hash1 } from './util';
 
 /* Expression & reaction system (Bible §24). Every bean in every short draws through a Performer.
  *
@@ -32,6 +32,12 @@ export const PERFORMERS: Performer[] = [];
 const BLINK_LEN = 5;
 const blinkCurve = (t: number) => (t < 0 || t >= BLINK_LEN ? 0 : [0.5, 1, 1, 1, 0.5][t] ?? 0);
 const MAX_HOLD = 90;
+/** squash clamp (expr-v2: wider, for phone-readable reactions) */
+export const SQUASH_MIN = 0.72;
+export const SQUASH_MAX = 1.32;
+/** eye size cap (a double take on top of shocked must not run into the brows) */
+export const EYE_MAX = 1.55;
+const pmod = (x: number, n: number) => ((x % n) + n) % n;
 
 export class Performer {
   readonly fps: number;
@@ -117,6 +123,11 @@ export class Performer {
     let cheek = Math.max(base.cheek ?? 0, base.face ? 0 : PRESETS[baseExpr].cheek);
     let look: [number, number] | undefined = base.look ?? PRESETS[baseExpr].look;
     let loop: ReactDelta = loopAt(base.face ? 'none' : PRESETS[baseExpr].loop, f, 1);
+    // expr-v2 FX: numeric ones blend like the blush; the eye mode switches at the half-way point (like the mouth);
+    // the '?' pops (easeOutBack over 8 frames) from its cue
+    const fx0: FaceFX = base.face ? {} : PRESETS[baseExpr].fx ?? {};
+    const fx = { tears: fx0.tears ?? 0, flush: fx0.flush ?? 0, flushHue: fx0.flushHue ?? 0, steam: fx0.steam ?? 0, question: fx0.question ?? 0, sweat: fx0.sweat ?? 0 };
+    let eyeMode: BeanEyeMode = fx0.eyeMode ?? 'open';
     for (const c of this.list) {
       if (c.kind !== 'expr') continue;
       if (c.frame > f) break;
@@ -134,14 +145,20 @@ export class Performer {
       }
       const lw = loopAt(p.loop, f, w);
       loop = mixLoop(loop, lw, w);
+      const px = p.fx ?? {};
+      for (const k of ['tears', 'flush', 'steam', 'sweat'] as const) fx[k] = fx[k] + ((px[k] ?? 0) - fx[k]) * w;
+      if ((px.flush ?? 0) > 0) fx.flushHue = fx.flushHue + ((px.flushHue ?? 0) - fx.flushHue) * w;
+      const qIn = (px.question ?? 0) * easeOutBack(clamp01(t / 8)) * (1 - easeInOutCubic(clamp01((t - c.hold) / c.ease)));
+      fx.question = fx.question + (qIn - fx.question) * Math.min(1, w * 2);
+      if (w >= 0.5) eyeMode = px.eyeMode ?? 'open';
     }
-    return { face, blush, cheek, look, loop };
+    return { face, blush, cheek, look, loop, fx, eyeMode };
   }
 
   /** the pose to draw at frame f; base is what the shot asked for */
   pose(f: number, base: BeanPose = {}): BeanPose {
     f = Math.round(f);
-    const { face, blush, cheek, look, loop } = this.faceAt(f, base);
+    const { face, blush, cheek, look, loop, fx, eyeMode } = this.faceAt(f, base);
     let d: ReactDelta = { ...loop };
     for (const c of this.list) {
       if (c.kind !== 'react') continue;
@@ -153,20 +170,34 @@ export class Performer {
     delete out.expr;
     delete out.exprFrom;
     delete out.exprK;
-    const fr: FaceRig = { ...face, bRaise: [face.bRaise[0] + d.brow, face.bRaise[1] + d.brow], eyeScale: face.eyeScale + d.eyeScale };
+    const fr: FaceRig = { ...face, bRaise: [face.bRaise[0] + d.brow, face.bRaise[1] + d.brow], eyeScale: Math.min(EYE_MAX, face.eyeScale + d.eyeScale) };
     out.face = fr;
     out.blush = clamp01(blush);
     out.cheek = clamp01(Math.max(cheek, d.cheek));
     const lk = look ?? [0, 0];
     out.look = [Math.max(-1, Math.min(1, lk[0] + d.lookX)), Math.max(-1, Math.min(1, lk[1] + d.lookY))];
     out.blink = clamp01(Math.max(base.blink ?? 0, this.blinkAt(f), d.blink));
-    out.squash = Math.max(0.8, Math.min(1.25, (base.squash ?? 1) * d.squash));
+    out.squash = Math.max(SQUASH_MIN, Math.min(SQUASH_MAX, (base.squash ?? 1) * d.squash));
     out.hop = Math.max(0, (base.hop ?? 0) + d.hop);
     out.bob = (base.bob ?? 0) + d.bob;
     out.lean = (base.lean ?? 0) + d.lean;
     out.tilt = (base.tilt ?? 0) + d.tilt;
     out.turn = (base.turn ?? 0) + d.turn;
     out.sweat = Math.max(base.sweat ?? 0, d.sweat);
+    // expr-v2 FX (Bible §24.5); a field is only written when it is on, so a plain face stays exactly the locked one
+    const fxT = f / this.fps;
+    if (eyeMode !== 'open' && base.eyeMode === undefined) out.eyeMode = eyeMode;
+    if (fx.tears > 0.01) out.tears = Math.max(base.tears ?? 0, fx.tears);
+    if (fx.flush > 0.01) { out.flush = Math.max(base.flush ?? 0, fx.flush); out.flushHue = base.flushHue ?? fx.flushHue; }
+    if (fx.steam > 0.01) out.steam = Math.max(base.steam ?? 0, fx.steam);
+    if (fx.question > 0.01) out.question = Math.max(base.question ?? 0, fx.question);
+    if (fx.sweat > 0.01) {
+      // scared: a drop on each temple, running on a 1.3 s loop (offset), sized by the preset weight
+      const ph = pmod(f, 40) / 40, ph2 = pmod(f + 20, 40) / 40;
+      out.sweat = Math.max(out.sweat, (0.12 + 0.86 * ph) * Math.min(1, fx.sweat * 1.5));
+      out.sweat2 = Math.max(base.sweat2 ?? 0, (0.12 + 0.86 * ph2) * Math.min(1, fx.sweat * 1.5));
+    }
+    if (out.tears !== undefined || out.steam !== undefined || out.question !== undefined || out.sweat2 !== undefined) out.fxT = base.fxT ?? fxT;
     // lip flap: a shot that sets talk > 0 flaps to the voice amplitude (3 levels, max of 2 frames: no flicker)
     if ((base.talk ?? 0) > 0) {
       if (this.amp && this.amp.length) { // (no voice track: the shot's own talk value stays)
