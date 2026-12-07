@@ -27,7 +27,7 @@ export const STORE: Look = {
   clear: '#bfe0f4',
   tint: [1, 1, 1],
   ink: 0.45,
-  bloom: 0.06,
+  bloom: 0, // off: sun glints on tiny shelf products (cans, caps) bloomed into a white haze (rounds 16-17)
   bloomThreshold: 2.6,
   grade: { exposure: 1.06, lift: 0.04, gain: 1.0, sat: 1.12, contrast: 1.04, warm: 0.012 },
   shadow: [0, 0, 14],
@@ -35,8 +35,8 @@ export const STORE: Look = {
   lamp: 0,
 };
 
-/** STORE without bloom: the low hook / loop camera sees a can-top glint at its exact height that bloomed into a haze */
-export const STORE_NB: Look = { ...STORE, bloom: 0 };
+/** kept as an alias (shots 1 and 32); STORE itself has bloom off now */
+export const STORE_NB: Look = STORE;
 
 export const DOCK: Look = {
   hemiSky: '#eef4f8',

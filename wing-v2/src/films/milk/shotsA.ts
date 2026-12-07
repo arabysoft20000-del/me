@@ -96,7 +96,7 @@ export function shotsA(): Shot[] {
     set: 'store',
     look: STORE,
     aperture: 0.03,
-    cam: lerpCam(8.57, 9.68, V(-3, 1.3, 0.2), V(-3, 1.3, 0.6), V(-3, 0.4, -4), V(-3, 0.4, -4), 56),
+    cam: lerpCam(8.57, 9.68, V(-3.2, 1.3, 0.45), V(-3.2, 1.3, 0.75), V(-2.55, 0.45, -4), V(-2.55, 0.45, -4), 48), // milk sign fully out of frame (was cut top-left)
     act: (_t: number, f: Film) => {
       f.put('hero', V(-3, 0, -4), 0, { arms: 'down', expr: 'happy' });
     },

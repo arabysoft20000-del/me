@@ -14,3 +14,8 @@
 | 9 | Ending & loop | 0.75 | type B: hero on same spot/size as frame 0 (facing vs back), held 2.65 s; not measured to ±5% | 32 | measure |
 | 10 | Technical | 0.75 | stripe/moiré on trolley metal (#29) | 16, 17 | |
 | | **Total** | **7.5 / 10** | below gate 9.5; categories 4 and 7 at 0.5 | | |
+
+## Round 17 (2026-12-07, direct edits, no model API)
+Stills: f0000 0125 0270 0477 0700 0750 0880 1100 1130 1165 1345 1533.
+Story 1.0 | Hook 0.75-1.0 | Pacing 1.0 | Framing 0.75 | Lighting 1.0 | Acting 0.75 | Set/props 0.75 | Captions 1.0 | Loop 1.0 (sign bbox delta 0.0000, size 1.0000) | Technical 0.75
+Total ~8.5-8.75 / 10 (gate 9.5). Open: shot 17 cut sign/cone, tiny shelf glints (needs shared envHQ.ts guard), hook strength, bloom off in store.
