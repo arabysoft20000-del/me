@@ -3,6 +3,7 @@ import { Core, DEFAULT_GRADE, Grade } from '../../engine/core';
 import { BEAN_SPECS, BeanActor, BeanPose, BeanRole } from '../../engine/beanCast';
 import { HQ_VIEW } from '../../engine/envHQ';
 import { Stage } from '../../engine/stage';
+import { rng } from '../../engine/util';
 import { Word } from '../../types';
 import { EnvKind, Look, skyLight } from '../wing2/looks';
 import { cueFilm } from './cues';
@@ -266,17 +267,26 @@ export class Film {
     this.look(shot.look);
     this.scene.updateMatrixWorld();
     this.stage.probe(Math.round(t * this.fps), cam, this.scene);
-    this.core.view(this.scene, 1, {
-      clear: new THREE.Color(shot.look.clear),
-      ink: shot.look.ink,
-      inkFar: 60,
-      bloom: shot.look.bloom,
-      bloomThreshold: shot.look.bloomThreshold,
-      focus: c.pos.distanceTo(c.tgt),
-      aperture: shot.aperture ?? HQ_VIEW.aperture,
-      ao: shot.ao ?? HQ_VIEW.ao,
-      aoRadius: HQ_VIEW.aoRadius,
-    });
+    // Determinism (guard check 7): three's GTAOPass builds its denoise noise with new SimplexNoise(), which seeds
+    // from Math.random, so every page load drew a different AO speckle (0.25% of f30 pixels differed run to run,
+    // plain vs plain). The AO pass is built lazily inside core.view(): seed Math.random there, film-local.
+    const sysRandom = Math.random;
+    Math.random = rng(0x6d11c);
+    try {
+      this.core.view(this.scene, 1, {
+        clear: new THREE.Color(shot.look.clear),
+        ink: shot.look.ink,
+        inkFar: 60,
+        bloom: shot.look.bloom,
+        bloomThreshold: shot.look.bloomThreshold,
+        focus: c.pos.distanceTo(c.tgt),
+        aperture: shot.aperture ?? HQ_VIEW.aperture,
+        ao: shot.ao ?? HQ_VIEW.ao,
+        aoRadius: HQ_VIEW.aoRadius,
+      });
+    } finally {
+      Math.random = sysRandom;
+    }
     const grade: Grade = { ...DEFAULT_GRADE, ...shot.look.grade };
     this.core.finish(grade);
   }

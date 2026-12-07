@@ -1,4 +1,4 @@
-# full render 2026-12-08 (Araby OK)
+# full render 2026-12-08 (Araby OK) — retry 2: guard check 7 fix (deterministic GTAO noise)
 name: Milk Render
 
 on:
