@@ -11,7 +11,9 @@ import { buildWorld, SUN_DIR } from '../_template/world';
 // Expression lab (Bible §24): ExprSheet renders one bean per preset (frame i = preset i, a face close-up);
 // ReactTest is a 4.5 s clip of the reactions (blink, double take, surprise jump, angry shake, laugh).
 export const SHEET_BEANS: BeanRole[] = ['boss', 'townB', 'salesman', 'townD', 'girl', 'grocer', 'pilot', 'mechanic', 'baker', 'kidA', 'townA', 'townC'];
-export const REACT_FRAMES = 135;
+export const REACT_FRAMES = 150;
+/** what the ReactTest clip shows, by frame (for the label strip) */
+export const REACT_BEATS: [number, number, string][] = [[0, 18, 'blink'], [18, 44, 'double take'], [44, 76, 'surprise jump'], [76, 106, 'angry shake'], [106, 150, 'sweat drop']];
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 export class Lab {
@@ -50,15 +52,15 @@ export class Lab {
     });
     if (mode === 'react') {
       const p = this.stage.performer('b0');
-      p.react(8, 'blink')
-        .react(18, 'doubleTake')
-        .react(46, 'anticipate', { dur: 6 })
-        .react(52, 'surpriseJump')
-        .expr(52, 'shocked', { hold: 22, ease: 4 })
-        .expr(80, 'angry', { hold: 26, ease: 6 })
-        .react(84, 'angryShake', { dur: 22 })
-        .expr(110, 'laughing', { hold: 40, ease: 6 })
-        .react(112, 'laughBounce');
+      p.react(6, 'blink')
+        .react(20, 'doubleTake')
+        .react(44, 'anticipate', { dur: 6 })
+        .react(50, 'surpriseJump')
+        .expr(50, 'shocked', { hold: 20, ease: 4 })
+        .expr(78, 'angry', { hold: 26, ease: 5 })
+        .react(80, 'angryShake', { dur: 24 })
+        .expr(108, 'embarrassed', { hold: 42, ease: 6 })
+        .react(110, 'sweat', { dur: 40 });
     }
     this.core.collect(s);
   }
@@ -91,7 +93,7 @@ export class Lab {
     } else {
       const a = this.actors[0];
       a.place(0, 0, -0.9, 0.12);
-      this.stage.draw('b0', f, { arms: f >= 80 && f < 106 ? 'hips' : f >= 110 ? 'down' : 'down' });
+      this.stage.draw('b0', f, { arms: f >= 78 && f < 106 ? 'hips' : 'down' });
       cam.fov = 34;
       cam.position.set(0.35, 1.25, 1.55);
       cam.updateProjectionMatrix();

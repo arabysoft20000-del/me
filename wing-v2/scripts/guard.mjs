@@ -58,7 +58,18 @@ const srcFiles = [];
 })(filmDir);
 const staticFails = [];
 if (!legacy) {
-  const all = srcFiles.map((p) => [p, fs.readFileSync(p, 'utf8')]);
+  // A file that declares a frozen LEGACY composition (e.g. lawyer/stills.ts = LawyerStills, which reads its own
+  // `times` prop) is not part of this film's render path and is skipped, provided no scanned file imports it.
+  const declares = (s) => [...s.matchAll(/\bid:\s*['"`]([^'"`]+)['"`]/g)].map((m) => m[1]);
+  const read = srcFiles.map((p) => [p, fs.readFileSync(p, 'utf8')]);
+  const skipped = read.filter(([, s]) => { const ids = declares(s); return ids.length > 0 && !ids.includes(id) && ids.every((x) => LEGACY.has(x)); });
+  const all = read.filter((e) => !skipped.includes(e));
+  for (const [sp] of skipped) {
+    const base = path.basename(sp).replace(/\.(ts|tsx)$/, '');
+    // any string literal naming it (import x from, import './x', import('./x'), require('./x'), with or without extension)
+    for (const [p, s] of all) if (new RegExp(`['"\`](\\./|\\.\\./${slug}/)${base}(\\.[cm]?[jt]sx?)?['"\`]`).test(s)) staticFails.push(`${path.relative('.', p)} imports the legacy file ${path.relative('.', sp)}`);
+    console.log(`guard: skipping legacy file ${path.relative('.', sp)} (${declares(fs.readFileSync(sp, 'utf8')).join(', ')})`);
+  }
   const banned = [
     [/envhq\s*['"]?\s*[:=]\s*false/i, 'switches envHQ off'],
     [/\bisGuard(Ref)?\b|guardRef|getInputProps|\bQUALITY\.|BEAN_DRAWS/i, 'reads guard state / input props'],
@@ -146,7 +157,7 @@ fs.writeFileSync(path.join(out, 'telemetry.json'), JSON.stringify(tele, null, 1)
 fs.writeFileSync(path.join(out, 'times.json'), JSON.stringify(times, null, 1));
 
 // ---- 3. decide
-const py = spawnSync('python3', ['scripts/guard_check.py', '--voice-sec', String(voiceSec), '--plain', path.join(out, 'plain'), '--new', path.join(out, 'new'), '--ref', path.join(out, 'ref'), '--tele', path.join(out, 'telemetry.json'), '--out', out, '--film', id, '--max-de', opt('--max-de', '3.0'), ...(legacy ? ['--legacy'] : [])], { stdio: 'inherit' });
+const py = spawnSync('python3', ['scripts/guard_check.py', '--voice-sec', String(voiceSec), '--plain', path.join(out, 'plain'), '--new', path.join(out, 'new'), '--ref', path.join(out, 'ref'), '--tele', path.join(out, 'telemetry.json'), '--out', out, '--film', id, '--max-de', opt('--max-de', '3.0'), '--sheet-frames', sheetFrames.join(','), ...(legacy ? ['--legacy'] : [])], { stdio: 'inherit' });
 if (staticFails.length) {
   for (const s of staticFails) console.error(`GUARD FAIL (source): ${s}`);
   const rp = path.join(out, 'report.json');

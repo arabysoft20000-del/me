@@ -54,7 +54,7 @@ Every film must build a `Stage` from `src/engine/stage.ts`.
 - `stage.environment({...})`: applies envHQ (PBR micro-detail, bevels, soft 8K shadows, AO, window light shafts via `addLightShaft` from `src/engine/lightShafts.ts`, ACES tone mapping).
 - `stage.cast(who, actor)`: gives each bean a Performer.
 - `stage.draw(who, frame, pose)`: draws a bean.
-- `stage.probe(frame, camera, scene)`: call once per view (guard telemetry).
+- `stage.probe(frame)`: call once per view, before `core.view()` (guard telemetry). It measures with the camera the next render really uses; the camera/scene arguments are ignored.
 
 Do not use AgX. It is banned.
 Do not add any switch that turns envHQ or expressions off.

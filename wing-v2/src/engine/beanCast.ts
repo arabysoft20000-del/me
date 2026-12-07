@@ -1028,10 +1028,11 @@ export class BeanActor {
       this.sweatMat.opacity = 0.92 * (sw > 0.8 ? Math.max(0, (1 - sw) / 0.2) : 1);
     }
     const talk = p.talk ?? 0;
-    if (talk > 0.5 && mouth !== 'o') mouth = 'o';
+    // a grin (laughing) stays a grin and opens wider with talk; any other mouth flaps through the 'o'
+    if (talk > 0.5 && mouth !== 'o' && mouth !== 'grin') mouth = 'o';
     for (const [name, o] of Object.entries(this.mouths)) o.visible = name === mouth;
     const mo = this.mouths[mouth];
-    mo.scale.set(1, mouth === 'o' && talk > 0 ? 0.6 + 0.6 * talk : 1, 1);
+    mo.scale.set(1, mouth === 'o' && talk > 0 ? 0.6 + 0.6 * talk : mouth === 'grin' && talk > 0 ? 1 + 0.35 * talk : 1, 1);
     this.mouthAnchor.position.copy(surf(L(A.mouthX, B.mouthX) / bodyR(1.075), 1.075, 0));
     const look = p.look ?? [0, 0];
     const blink = p.blink ?? 0;

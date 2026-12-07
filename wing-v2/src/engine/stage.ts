@@ -59,6 +59,9 @@ interface CastEntry { who: string; actor: BeanActor; perf: Performer }
 export class Stage {
   private castMap = new Map<string, CastEntry>();
   hq: ReturnType<typeof hqLights> | null = null;
+  /** the main scene (from environment()) and the probe waiting for the next real render of it */
+  private mainScene: THREE.Scene | null = null;
+  private pendingProbe: { frame: number; size?: [number, number] } | null = null;
 
   constructor(film: string, words?: Word[]) {
     QUALITY.film = film;
@@ -69,6 +72,7 @@ export class Stage {
   /** dress + envHQ upgrade + co-planar lint + HQ lights + ACES. Returns the lift log (must be empty, Bible §22.5). */
   environment(o: EnvSetup) {
     if (props().envhq !== undefined) throw new Error('envhq is not an input prop any more: envHQ cannot be switched off (Bible §25)');
+    this.bindRenderer(o.renderer, o.scene);
     if (isGuardRef()) {
       QUALITY.envhq = false;
       return [];
@@ -114,8 +118,37 @@ export class Stage {
 
   /** guard telemetry: one `GUARD {...}` console line per rendered view (only in guard renders). For each visible bean:
    *  a body sample point in pixels, and what (if anything) stands between it and the camera. */
-  probe(frame: number, camera: THREE.PerspectiveCamera, scene: THREE.Scene, size: [number, number] = [1080, 1920]) {
+  probe(frame: number, _camera?: THREE.Camera, _scene?: THREE.Scene, size?: [number, number]) {
+    // The camera and scene arguments are IGNORED (kept for old call sites): the measurement runs on the next
+    // renderer.render() of the main scene, with the camera that call really renders (Haiku red-team #4).
     if (!isGuard()) return;
+    if (!this.mainScene) throw new Error('Stage.probe() before stage.environment()');
+    this.pendingProbe = { frame, size };
+  }
+
+  /** wrap renderer.render once: the first perspective render of the main scene after a probe() is measured */
+  private bindRenderer(r: THREE.WebGLRenderer, scene: THREE.Scene) {
+    this.mainScene = scene;
+    if (!isGuard()) return;
+    const tagged = r as THREE.WebGLRenderer & { __stageBound?: boolean };
+    if (tagged.__stageBound) return;
+    tagged.__stageBound = true;
+    const orig = r.render.bind(r);
+    r.render = (s: THREE.Object3D, c: THREE.Camera) => {
+      const p = this.pendingProbe;
+      if (p && s === this.mainScene && (c as THREE.PerspectiveCamera).isPerspectiveCamera) {
+        this.pendingProbe = null;
+        const cam = c as THREE.PerspectiveCamera;
+        this.measure(p.frame, cam, s as THREE.Scene, p.size ?? [Math.round(1920 * cam.aspect), 1920]);
+      }
+      return orig(s, c);
+    };
+  }
+
+  private measure(frame: number, camera: THREE.PerspectiveCamera, scene: THREE.Scene, size: [number, number]) {
+    camera.updateMatrixWorld();
+    scene.updateMatrixWorld();
+    const camPos = camera.getWorldPosition(new THREE.Vector3());
     const beans: { who: string; x: number; y: number; h: number; blockedBy: string | null; faceBlockedBy: string | null }[] = [];
     const ray = new THREE.Raycaster();
     const occluders: THREE.Object3D[] = [];
@@ -128,7 +161,7 @@ export class Stage {
       if (!a.root.visible) continue;
       const s = a.scale;
       const base = a.root.getWorldPosition(new THREE.Vector3());
-      const toCam = camera.position.clone().sub(base).setY(0);
+      const toCam = camPos.clone().sub(base).setY(0);
       if (toCam.lengthSq() < 1e-6) continue;
       toCam.normalize();
       const top = base.clone().add(new THREE.Vector3(0, 1.5 * s, 0)).project(camera);
@@ -139,9 +172,9 @@ export class Stage {
       const test = (p: THREE.Vector3) => {
         const ndc = p.clone().project(camera);
         if (ndc.z > 1 || Math.abs(ndc.x) > 0.97 || Math.abs(ndc.y) > 0.97) return null;
-        const dir = p.clone().sub(camera.position);
+        const dir = p.clone().sub(camPos);
         const dist = dir.length();
-        ray.set(camera.position, dir.normalize());
+        ray.set(camPos, dir.normalize());
         ray.far = dist - 0.02;
         ray.layers.set(0);
         const hit = ray.intersectObjects(occluders, false).find((h) => !own.has(h.object));

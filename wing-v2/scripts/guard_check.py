@@ -135,6 +135,7 @@ def main():
     ap.add_argument("--max-de", type=float, default=3.0)
     ap.add_argument("--min-cue-rate", type=float, default=0.2)
     ap.add_argument("--legacy", action="store_true")
+    ap.add_argument("--sheet-frames", default="", help="comma list: the frames shown on quality_sheet.jpg (all checked frames still decide)")
     ap.add_argument("--voice-sec", type=float, default=0.0, help="voice length from the film's words.json (source of truth)")
     ap.add_argument("--plain", default="", help="frames rendered without any guard flag: must match NEW")
     args = ap.parse_args()
@@ -298,7 +299,12 @@ def main():
     try:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         from guard_sheet import make_sheet
-        make_sheet(args.out, args.film, passed, frames, args.new, args.ref,
+        sheet = [int(x) for x in args.sheet_frames.split(",") if x.strip()] if args.sheet_frames else []
+        failed = sorted({int(m) for x in failures for m in re.findall(r"(?:frame |\bf)(\d+)", x)})
+        if sheet and not [f for f in sheet if f in frames]:
+            print("WARNING: --sheet-frames matched no checked frame; the sheet shows all frames", file=sys.stderr)
+        sheet = sorted(set([f for f in sheet if f in frames] + [f for f in failed if f in frames])) or frames
+        make_sheet(args.out, args.film, passed, sheet, args.new, args.ref,
                    tele_new, de_rows, args.max_de)
     except Exception as e:  # noqa: BLE001
         print(f"WARNING: sheet generation failed: {e}", file=sys.stderr)

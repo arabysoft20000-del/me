@@ -1,10 +1,26 @@
 #!/usr/bin/env node
 // scripts/new_short.mjs - scaffold a new short from src/films/_template (run from wing-v2/)
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, copyFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, copyFileSync, rmSync } from 'node:fs';
 import { join, extname, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-const die = (msg, code = 1) => { console.error(`error: ${msg}`); process.exit(code); };
+// Everything this script creates is recorded; any failure after the first write rolls it all back (no half-made short).
+const created = [];
+let indexBackup = null;
+function rollback() {
+  for (const p of created.reverse()) {
+    try { rmSync(p, { recursive: true, force: true }); } catch (e) { console.error(`rollback: could not remove ${p}: ${e.message}`); }
+  }
+  if (indexBackup) {
+    try { writeFileSync(indexBackup.path, indexBackup.text); } catch (e) { console.error(`rollback: could not restore ${indexBackup.path}: ${e.message}`); }
+  }
+  if (created.length || indexBackup) console.error('rolled back: no files from this run were left behind');
+  created.length = 0;
+  indexBackup = null;
+}
+const die = (msg, code = 1) => { console.error(`error: ${msg}`); rollback(); process.exit(code); };
+process.on('uncaughtException', (e) => die(`unexpected: ${e?.stack ?? e}`));
+process.on('SIGINT', () => die('interrupted', 130));
 const TEXT_EXT = new Set(['.ts', '.md', '.json']);
 
 // ---- args ----
@@ -44,6 +60,10 @@ for (const f of walk('src/films', p => p.endsWith('index.ts'))) {
   if (readFileSync(f, 'utf8').includes(idNeedle)) die(`CompositionId ${COMP} already used in ${f}`, 2);
 }
 
+if (flags.words && !existsSync(flags.words)) die(`--words file not found: ${flags.words}`, 2);
+if (flags.voice && !existsSync(flags.voice)) die(`--voice file not found: ${flags.voice}`, 2);
+if (flags.words) { try { JSON.parse(readFileSync(flags.words, 'utf8')); } catch (e) { die(`--words is not valid JSON: ${e.message}`, 2); } }
+
 const CAMEL = slug.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 const subst = s => s.split('__SLUG__').join(slug).split('__COMP__').join(COMP).split('__CAMEL__').join(CAMEL);
 
@@ -59,6 +79,7 @@ function copyTree(src, dst) {
     else copyFileSync(s, d);
   }
 }
+created.push(filmDir);
 copyTree(join('src', 'films', '_template'), filmDir);
 
 // ---- 3. words / voice / amp ----
@@ -72,6 +93,8 @@ if (flags.voice) {
   if (!existsSync(flags.voice)) die(`--voice file not found: ${flags.voice}`);
   const dst = join('public', slug, 'voice.wav');
   if (existsSync(dst)) die(`${dst} already exists`, 2);
+  if (!existsSync(dirname(dst))) created.push(dirname(dst));
+  else created.push(dst);
   mkdirSync(dirname(dst), { recursive: true });
   copyFileSync(flags.voice, dst);
   const r = spawnSync('python3', ['scripts/amp.py', dst, join(filmDir, 'amp.json')], { stdio: 'inherit' });
@@ -81,6 +104,7 @@ if (flags.voice) {
 // ---- 4. register in index.ts ----
 const indexPath = join('src', 'films', 'index.ts');
 let idx = readFileSync(indexPath, 'utf8');
+indexBackup = { path: indexPath, text: idx };
 const imports = [...idx.matchAll(/^import .*$/gm)];
 if (!imports.length) die(`no import lines found in ${indexPath}`);
 const lastImp = imports[imports.length - 1];
@@ -108,11 +132,15 @@ const wfTemplate = join('templates', 'render-workflow.yml');
 if (!existsSync(wfTemplate)) die(`${wfTemplate} not found`);
 const wfDst = join('..', '.github', 'workflows', `${slug}-render.yml`);
 if (existsSync(wfDst)) die(`${wfDst} already exists`, 2);
+if (!existsSync(dirname(wfDst))) created.push(dirname(wfDst));
 mkdirSync(dirname(wfDst), { recursive: true });
+created.push(wfDst);
 writeFileSync(wfDst, readFileSync(wfTemplate, 'utf8')
   .split('__SLUG__').join(slug).split('__COMP__').join(COMP).split('__FRAMES__').join(String(frames)));
 
-// ---- 6. next steps ----
+// ---- 6. done: nothing to roll back any more ----
+created.length = 0;
+indexBackup = null;
 console.log(`\nCreated short "${slug}" (composition ${COMP}, ${CAMEL}), ${frames} frames (${duration.toFixed(1)} s).`);
 console.log(`Next steps:
   1. Edit src/films/${slug}/world.ts (sets) and dressing.ts (prop kit).
