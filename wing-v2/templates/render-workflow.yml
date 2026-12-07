@@ -52,6 +52,9 @@ jobs:
       - name: Expression system unit tests
         working-directory: wing-v2
         run: npx esbuild scripts/test_expressions.ts --bundle --platform=node --outfile=/tmp/te.js --log-level=warning && node /tmp/te.js
+      - name: Framing guard (proposal 0002, cannot be skipped)
+        working-directory: wing-v2
+        run: node scripts/framing_check.mjs --film __SLUG__
       - name: Guard (envHQ on, expressions on, lift log 0, bean ΔE ≤ 3, no prop blocking a bean, ≥ 1 cue / 5 s)
         working-directory: wing-v2
         run: node scripts/guard.mjs --id __COMP__

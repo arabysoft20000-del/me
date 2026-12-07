@@ -49,6 +49,9 @@ function shots(): Shot[] {
   return L;
 }
 
+// Framing guard (proposal 0002) reads this. Add a 4th element `move` to each row once shots declare it.
+export const SHOT_STARTS = () => shots().map((s) => [s.id, s.a, s.b] as const);
+
 export class Film {
   core: Core;
   scene = new THREE.Scene();
