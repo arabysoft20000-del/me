@@ -545,7 +545,7 @@ export class Film {
     this.core.collect(s);
   }
 
-  /** env-hq-v3 window light shafts (soft additive volumes, colour pass only; beans keep their BEFORE colour) */
+  /** env-hq-v2 window light shafts (soft additive volumes, colour pass only; beans keep their BEFORE colour) */
   private shafts() {
     const w = this.w;
     addLightShaft(w.home, { center: V(2.0, 1.48, -2.93), inward: V(0, 0, 1), width: 1.55, height: 1.3, dir: V(-0.3, -0.62, 1), length: 3.0, color: '#fff0d2', intensity: 0.045, seed: 1 });

@@ -1,7 +1,7 @@
 ---
 title: "Production Bible v3 — Bean Shorts (Egyptian Arabic)"
 subtitle: "The permanent production standard for every Short on the channel"
-version: "v3.0"
+version: "v3.1"
 date: "2026-12-07"
 owner: "Araby (sole approver of changes)"
 status: "PERMANENT — changes only through §13 Change Control"
@@ -9,7 +9,7 @@ status: "PERMANENT — changes only through §13 Change Control"
 
 # Production Bible v3
 
-**Version v3.0 · 2026-12-07 · Status: PERMANENT.** This file is the single production standard for every Short on the channel. It changes only through §13 (Change Control), and only with Araby's explicit written approval. It replaces the Bible dated 2026-12-07 (v2 lineage). v2 stays on file as a historical record; where the two differ, v3 wins.
+**Version v3.1 · 2026-12-07 · Status: PERMANENT.** This file is the single production standard for every Short on the channel. It changes only through §13 (Change Control), and only with Araby's explicit written approval. It replaces the Bible dated 2026-12-07 (v2 lineage). v2 stays on file as a historical record; where the two differ, v3 wins.
 
 Repo copy: `wing-v2/docs/PRODUCTION_BIBLE_v3.md` (repo `arabysft2-sudo/me`). The automatic checks this Bible cites live in `wing-v2/scripts/` (`guard.mjs`, `guard_check.py`, `short_qa.py`, and `bible_lint.py`, which is new in v3).
 
@@ -807,7 +807,7 @@ Loop-B partner set (if any): which 3 of 5 features change
 - **SE-02** Dressing never covers a character's face or body, the hero prop, or the caption box (y 0.655–0.745 must stay clear; keep busy detail out of y 0.62–0.78). [AUTO: GRD-6 (props blocking beans)] [HUMAN: H-SE-01]
 - **SE-03** **No emissive lamps, no co-planar props.** Lamp meshes: emissive ≤ 0.35, no bloom, a real light does the lighting. Every thin prop (rug, poster, paper, plate, frame) is ≥ 5 mm off its surface (target 8 mm, or real thickness). No z-fighting, floating or intersecting props. The **prop lift log is 0**, with fixes made in code, not by the fixer. [AUTO: GRD-2] [HUMAN: H-SE-03]
 - **SE-04** **Scale:** bean 1.5 m · door 2.1 m · storey 3 m · window sill 0.9 m above *its own* floor, head 2.1 m · a window is always inside one storey · doors on the ground · stairs lead somewhere · things on a roof sit on the roof. Lit windows at night are real rooms. [HUMAN: H-SE-04]
-- **SE-05** **Materials (envHQ v3):** wood = `hq2Wood` (long soft grain following the piece, no "zebra" stripes, floors in 16 cm planks ±5% tone). Plaster = `hq2Plaster` (broad mottling, light vertical streaks, sparse scuffs 25–110 cm above the floor). Painted floors get `wear`. Bump stays subtle (|h| ≤ 0.2). [HUMAN: H-SE-05]
+- **SE-05** **Materials (env-hq-v2):** wood = `hq2Wood` (long soft grain following the piece, no "zebra" stripes, floors in 16 cm planks ±5% tone). Plaster = `hq2Plaster` (broad mottling, light vertical streaks, sparse scuffs 25–110 cm above the floor). Painted floors get `wear`. Bump stays subtle (|h| ≤ 0.2). [HUMAN: H-SE-05]
 - **SE-06** **Render budget:** a full-quality frame costs ≤ 2× the baseline s/frame (the `times.json` of the last approved guard run, id recorded in `SCORECARD.md`) for the same settings (reference ≈ 36 s/frame on Actions). Read `out/guard/<id>/times.json` and record it in `SCORECARD.md`. If over budget, simplify dressing far from the camera, never the hero prop or the beans. [HUMAN: H-SE-06]
 
 ### 7.3 Library: 10 archetypes (starting points; each Short builds its own variation)
@@ -844,7 +844,7 @@ Loop-B partner set (if any): which 3 of 5 features change
 | H-SE-01 | ≥ 12 dressing elements over 3 layers per set, none covering a bean, the hero prop or the caption band? | G3 | Stills per set |
 | H-SE-03 | No emissive lamp, no co-planar or floating prop, lift log 0 (guard)? | G3/G4 | `report.json` + stills |
 | H-SE-04 | Scale and architecture logical (windows inside storeys, doors on the ground)? | G3 | Wide stills |
-| H-SE-05 | Wood/plaster/floor materials per envHQ v3: no zebra grain, no pixel-grid bump? | G3 | Macro and wide stills |
+| H-SE-05 | Wood/plaster/floor materials per env-hq-v2: no zebra grain, no pixel-grid bump? | G3 | Macro and wide stills |
 | H-SE-06 | Render time ≤ 2× baseline, with `times.json` recorded? | G4 | `times.json` + note |
 | H-SE-07 | At least one set built new for this Short, with its Set Spec filled in? | G2 | `STORY.md` Set Spec |
 | H-SE-08 | Hero prop at full spec, with turnaround saved? | G2/G3 | `review/<slug>/props/` |
@@ -1460,8 +1460,9 @@ This Bible is **permanent**. Short-by-short learning goes into the Short's own f
 
 | Version | Date | Approved by | What changed |
 |---|---|---|---|
+| **v3.1** | 2026-12-07 | Araby (instruction relayed via Kamal, 2026-12-07; Cairo time not stated in the relay): "the ACES environment upgrade is approved as the standard (env-hq-v2); AgX stays banned (HR-09)" — unify the version number to env-hq-v2 | **Version label only, no rule change** (MINOR, CC-02). The environment standard is named **env-hq-v2** everywhere (SE-05, H-SE-05, v2-lineage row); the code comments in `envHQ.ts`, `lawyer/dressing.ts`, `lawyer/film.ts` that said env-hq-v1 / env-hq-v3 now say env-hq-v2. No threshold, gate, tag, rendering value, bean colour or shape changed. HR-09 (AgX banned) unchanged. Proposal: `wing-v2/docs/bible_proposals/0001-env-hq-v2-version-label.md`. |
 | **v3.0** | 2026-12-07 | Pending: Araby's review of this draft (branch `bible-v3`) | Rewritten as the permanent standard. Split into a Stable Core, Per-Short Variables (folder contract) and Change Control. Constitution of 14 hard rules. Every rule has an ID and a verification tag (guard / QA / LINT / human item), plus a generated rule → check index (§12.7). New `bible_lint.py` (14 pre-production and audio checks). Story engine with beat clock, retention beats, genre and structure wheels, banned list with detection tests, Story Card template, 20 original premises and a fully worked 168-word example. Character bible for 14 templates with acting grammar and expr-v2 limits. 9:16 shot vocabulary with framing and lens, mix targets, SHOTLIST template with a worked example. Mood lighting presets. Set Spec and 10-archetype library. Sound levels (−16 LUFS via one gain, true peak ≤ −1 dBTP). Caption grouping algorithm. Voice re-record table. Publishing: policy sheet, title, description and cover templates, experiments, metrics with baseline targets, METRICS.md. Independent-review rule and 3-loop escalation. Built multi-model (see the build note). |
-| v2 lineage | 2026-12-05 → 2026-12-07 | Araby (in chat) | 2026-12-05 Ricks 33-short measurement file · 2026-12-06 Bean Cast · 06b gates and 10/10 rubric · 06c identity and protection · 06-final script variety, free names and world, transcript authority, render workflow, Blender-like environments · 2026-12-07 Env HQ v3, expressions and reactions (+ expr-v2), render guard, Agent Quick Start. All binding rules carried into v3. |
+| v2 lineage | 2026-12-05 → 2026-12-07 | Araby (in chat) | 2026-12-05 Ricks 33-short measurement file · 2026-12-06 Bean Cast · 06b gates and 10/10 rubric · 06c identity and protection · 06-final script variety, free names and world, transcript authority, render workflow, Blender-like environments · 2026-12-07 env-hq-v2 (the ACES environment standard; labelled "Env HQ v3" at the time, renamed in v3.1), expressions and reactions (+ expr-v2), render guard, Agent Quick Start. All binding rules carried into v3. |
 
 **Retired in v3 (kept for history):** the fixed hero names and world (§21.3/21.4 of v2; already optional since 06-final) are now examples only · the 150-word script length (superseded by 165–170 words in 06b) · per-film manual envHQ call chains (replaced by `Stage.environment()`).
 
