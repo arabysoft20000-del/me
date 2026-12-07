@@ -114,6 +114,8 @@ function buildPath(): THREE.Group {
   arrowGeo.rotateX(-Math.PI / 2); // shape lies on the floor, tip along +x, 6 mm thick
 
   let idx = 0;
+  let segBase = 0;
+  let lastEnd = -1;
   for (let i = 0; i < PATH.length - 1; i++) {
     const [ax, az] = PATH[i];
     const [bx, bz] = PATH[i + 1];
@@ -124,6 +126,8 @@ function buildPath(): THREE.Group {
     const uz = dz / L;
     const theta = Math.atan2(-uz, ux);
     const limit = L - CORNER_CLEAR;
+    const base = segBase;
+    segBase += L;
 
     for (let k = 0; ; k++) {
       const a = CORNER_CLEAR + k * SLOT_PERIOD; // slot start along segment
@@ -131,6 +135,13 @@ function buildPath(): THREE.Group {
       const c = a + DASH_LEN / 2; // slot centre
 
       const isArrow = idx % 4 === 3;
+      const s0 = base + (isArrow ? c - 0.1 : a);
+      const s1 = base + (isArrow ? c + 0.14 : a + DASH_LEN);
+      if (s0 < lastEnd + 0.05) {
+        idx++;
+        continue;
+      }
+      lastEnd = s1;
       const mesh = new THREE.Mesh(isArrow ? arrowGeo : dashGeo, yellow);
       mesh.position.set(ax + ux * c, isArrow ? 0.008 : 0.011, az + uz * c);
       mesh.rotation.y = theta;

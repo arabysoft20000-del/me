@@ -86,6 +86,20 @@ export function buildWorld(scene: THREE.Scene): World {
   floor.receiveShadow = true;
   store.add(floor);
 
+  // Exterior: sidewalk, curb, street, outside ground
+  const concrete = mat('#bdb6aa', 'plaster', 0.9);
+  const curbMat = mat('#d9d4ca', 'plaster', 0.8);
+  const asphalt = mat('#3b3f45', 'painted', 0.9);
+  const yellow = mat('#f2c230', 'painted', 0.6);
+  const outside = mat('#c9c9c6', 'plaster', 0.95);
+  addBox(store, 24, 0.12, 4.8, 0, -0.06, 12.5, concrete);
+  addBox(store, 24, 0.24, 0.1, 0, -0.12, 15.0, curbMat);
+  addBox(store, 60, 0.12, 10.8, 0, -0.18, 20.6, asphalt);
+  addBox(store, 120, 0.12, 33.95, 0, -0.18, 43.025, outside);
+  for (let x = -24; x <= 24; x += 6) {
+    addBox(store, 2, 0.008, 0.15, x, -0.116, 20.6, yellow);
+  }
+
   // Walls
   const plaster = mat('#f3ead8', 'plaster', 0.8, 0);
   const band = mat('#c8302a', 'plaster', 0.6, 0);

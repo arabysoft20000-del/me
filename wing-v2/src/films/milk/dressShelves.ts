@@ -113,7 +113,7 @@ export function dressShelves(store: THREE.Group): void {
         const it = cands[Math.floor(rnd() * cands.length)] as Item;
         if (z + it.w > Z1) break;
         const zc = z + it.w / 2;
-        const x = gx + s * 0.14;
+        const x = gx + s * 0.15;
         put(it.k, x, base + it.h / 2, zc, rnd() * 0.06 - 0.03);
         if (it.neck) put('bottleCap', x, base + it.h + 0.025, zc);
         z += it.w + 0.004 + rnd() * 0.03;
@@ -125,7 +125,7 @@ export function dressShelves(store: THREE.Group): void {
   for (const [gx, s] of FACES) {
     for (let lv = 0; lv < 4; lv++) {
       for (let z = Z0 + 0.25; z < Z1; z += 0.5) {
-        put('tag', gx + s * 0.27, BOARD_Y(lv) - 0.0405, z);
+        put('tag', gx + s * 0.272, BOARD_Y(lv) - 0.0405, z);
       }
     }
   }

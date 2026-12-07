@@ -38,14 +38,14 @@ function gondola(p: Parent, x: number, z0: number, z1: number) {
   const cap = mat('#d8452e', 'painted', 0.5);
   for (const sx of [-1, 1]) {
     // double-sided: each side has its own back panel and boards
-    const bx = x + sx * (depth / 2 - 0.005);
+    const bx = x + sx * 0.03;
     add(g, new THREE.BoxGeometry(0.01, H, len), board, bx, H / 2, zc); // back panel
     // kick plate
     rbox(g, 0.44, 0.1, len - 0.04, kick, x + sx * 0.02, 0.05, zc, 0.006);
     // four boards, 3 cm thick, 8 mm clear of each other
     for (let i = 0; i < 4; i++) {
       const y = 0.22 + i * 0.42;
-      add(g, new THREE.BoxGeometry(depth - 0.02, 0.03, len - 0.02), board, x + sx * 0.02, y, zc);
+      add(g, new THREE.BoxGeometry(0.22, 0.03, len - 0.02), board, x + sx * 0.154, y, zc);
     }
     // bracket uprights
     for (const dz of [-len / 2 + 0.03, len / 2 - 0.03]) {
@@ -125,7 +125,7 @@ function storeroomDoors(p: Parent) {
     leaf.rotation.y = sx * 0.05;
     // porthole window: 8 mm proud of the leaf face (leaf front at zb + 0.02)
     const PORT_T = 0.02;
-    const portZ = zb + 0.02 + 0.008 + PORT_T / 2;
+    const portZ = zb + 0.02 + 0.03 + PORT_T / 2;
     // bezel ring wraps the glass rim at the same depth
     const ring = add(g, new THREE.TorusGeometry(0.1, 0.012, 8, 24), kickM, lx, 1.45, portZ);
     ring.rotation.y = 0;
