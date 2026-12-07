@@ -125,7 +125,7 @@ export function shotsD(): Shot[] {
     cam: () => ({ pos: HOOK_CAM.pos.clone(), tgt: HOOK_CAM.tgt.clone(), fov: HOOK_CAM.fov }),
     act: (t, f: Film) => {
       const k = kOf(t, 48.5, 49.75);
-      const p = heroAt(t, 48.5, 49.75, [-6.8, 0, -0.6], [-6.8, 0, 3.5]);
+      const p = heroAt(t, 48.5, 49.75, [-6.6, 0, -2.6], [-6.6, 0, 1.0]); // round 18: stops 6.6 m out so the armload stays above the caption box under the raised HOOK_CAM
       const walking = t < 49.75;
       f.put('hero', p, 0, {
         expr: t < 49.85 ? 'neutral' : 'worried', arms: 'carry', hand: 'R',

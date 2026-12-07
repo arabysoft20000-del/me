@@ -211,3 +211,34 @@ export function armload(n: number): THREE.Group {
 }
 
 export { milkCarton as default };
+
+/** round 18: a milk crate the driver carries off the truck (shot 16). Origin = bottom centre. Blue plastic crate with a
+ *  lighter rim, hand slots, a white label strip and four gable-top cartons inside. */
+export function milkCrate(): THREE.Group {
+  const g = new THREE.Group();
+  const body = mat('#2f78d0', 'ceramic', 0.6);
+  const rim = mat('#5a9be6', 'ceramic', 0.6);
+  const slot = mat('#163c6e', 'ceramic', 0.7);
+  const white = mat('#ffffff', 'painted', 0.5);
+  const cap = mat('#1f6fd1', 'painted', 0.5);
+  g.add(sh(new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.22, 0.32, 3, 0.025), body)).translateY(0.11));
+  g.add(sh(new THREE.Mesh(new RoundedBoxGeometry(0.48, 0.035, 0.34, 3, 0.012), rim)).translateY(0.225));
+  for (const sx of [-1, 1]) {
+    const s = sh(new THREE.Mesh(new RoundedBoxGeometry(0.03, 0.04, 0.12, 2, 0.01), slot));
+    s.position.set(sx * 0.232, 0.17, 0);
+    g.add(s);
+  }
+  const strip = sh(new THREE.Mesh(new RoundedBoxGeometry(0.2, 0.05, 0.03, 2, 0.01), white));
+  strip.position.set(0, 0.11, 0.155);
+  g.add(strip);
+  for (let i = 0; i < 4; i++) {
+    const cx = -0.11 + (i % 2) * 0.22, cz = -0.07 + Math.floor(i / 2) * 0.14;
+    const c = sh(new THREE.Mesh(new RoundedBoxGeometry(0.1, 0.16, 0.1, 2, 0.01), white));
+    c.position.set(cx, 0.23 + 0.08 - 0.04, cz);
+    g.add(c);
+    const top = sh(new THREE.Mesh(new RoundedBoxGeometry(0.1, 0.03, 0.1, 2, 0.008), cap));
+    top.position.set(cx, 0.23 + 0.16 - 0.04 + 0.023, cz);
+    g.add(top);
+  }
+  return g;
+}

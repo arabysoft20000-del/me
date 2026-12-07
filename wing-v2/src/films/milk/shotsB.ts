@@ -153,22 +153,30 @@ export function shotsB(): Shot[] {
     });
   }
 
-  // 16 ground_track: the driver pushes a crate trolley off the truck toward the storeroom door (dock).
-  // Seen 3/4 front from the right, low: trolley leads screen-left (toward the door), driver behind it, both above the caption box.
+  // 16 ground_track: the driver carries a milk crate off the truck ramp toward the open storeroom door (dock).
+  // Round 18: seen 3/4 FRONT from just inside the door (camera backs up as he comes), so his face and the effort read;
+  // the crate rides at his belly, above the caption box; the truck fills the background.
   {
     const a = 22.98, b = 24.4;
-    const cam = camPath(a, b,
-      { pos: V(67.4, 1.2, -2.6), tgt: V(60.7, 0.66, -1.9), fov: 34 },
-      { pos: V(67.4, 1.2, -2.6), tgt: V(60.7, 0.66, -1.1), fov: 34 });
     shots.push({
-      id: '16 ground_track: driver pushes the crate trolley from the truck to the storeroom',
+      id: '16 ground_track: driver carries a milk crate from the truck to the storeroom',
       a: S(57), b: 0, move: 'ground_track', set: 'dock', look: DOCK, aperture: 0.2,
-      cam,
+      cam: (t: number) => {
+        const k = kOf(t, a, b);
+        const zd = -2.6 + 0.9 * k;
+        return { pos: V(60.1, 1.25, 0.9 + 0.3 * k), tgt: V(60.9, 0.56, zd), fov: 40 };
+      },
       act: (t: number, f: Film) => {
-        const zt = -1.6 + 0.85 * kOf(t, a, b); // trolley centre z (world): from the ramp foot toward the door at z 0
+        const k = kOf(t, a, b);
+        const zd = -2.6 + 0.9 * k; // x 60.9: beside the ramp (x 59.45..60.55), never on it
         const tr = f.w.dock.getObjectByName('trolley');
-        if (tr) tr.position.set(1.05, 0, zt); // x 61.05: clear of the ramp and the truck chassis
-        f.put('driver', V(DOCK_X + 1.05, 0, zt - 0.72), 0.4, { arms: 'carry', walk: (t - a) * 1.6, expr: 'happy' });
+        if (tr) tr.position.set(-0.95, 0, -1.5); // parked left of the ramp, out of his way (same spot in shot 17)
+        const yaw = -0.12; // a touch toward the camera
+        f.put('driver', V(60.9, 0, zd), yaw, {
+          arms: 'carry', walk: (t - a) * 1.5, expr: 'angry', exprFrom: 'happy', exprK: 0.55, mouth: 'grit',
+          sweat: 0.75, squash: 0.97, lean: -0.05, look: [0.15, 0.1],
+        });
+        f.prop('crate', V(60.9 + Math.sin(yaw) * 0.4, 0.5, zd + Math.cos(yaw) * 0.4), yaw); // rim at mitt height
       },
     });
   }

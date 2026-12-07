@@ -6,11 +6,16 @@ export function shotsC(): Shot[] {
     {
       id: '17 wide_establish: loading dock, truck backing in, crates filling the fridge back',
       a: S(61), b: 0, move: 'wide_establish', set: 'dock', look: DOCK,
-      cam: () => ({ pos: V(66.0, 2.2, -7.0), tgt: V(60, 1.3, -2.0), fov: 46 }),
+      // round 18: high behind-right of the reversed truck, looking over it at the storeroom door; the brief's (62,2.5,-12)
+      // candidate was measured first: the truck box hid the door and the driver, so it was not used
+      cam: () => ({ pos: V(64.0, 8.5, -10), tgt: V(60.4, 1.6, -1.3), fov: 46 }), // high over the truck: المخزن sign faces camera (22 deg), whole; truck box ~24% of frame
       act: (t: number, f: Film) => {
         const tr = f.w.dock.getObjectByName('trolley');
-        if (tr) tr.position.set(0.6, 0, -1.6); // DOCK_LOCAL.trolley
-        f.put('driver', V(59.0, 0, -1.2), 0, { arms: 'down' });
+        if (tr) tr.position.set(-0.95, 0, -1.5); // parked left of the ramp, as in shot 16
+        // continuity with 16: the driver carries the crate on into the storeroom door
+        const zd = -1.55 + 0.9 * kOf(t, 24.4, 25.63);
+        f.put('driver', V(60.9, 0, zd), 0, { arms: 'carry', walk: (t - 24.4) * 1.5, expr: 'happy', mouth: 'grit' });
+        f.prop('crate', V(60.9, 0.5, zd + 0.4), 0);
       },
     },
     {
@@ -44,15 +49,17 @@ export function shotsC(): Shot[] {
       // and the belt items sit above the caption box; the door sign stays out of frame.
       id: '20 static: store worker at the checkout watches a shopper unload a pile',
       a: S(70), b: 0, move: 'static', set: 'store', look: STORE,
-      cam: () => ({ pos: V(2.6, 0.95, 1.0), tgt: V(4.28, 0.88, 7.47), fov: 38 }),
+      // round 18: camera over the shopper's right shoulder (from the end of the biscuit aisle, past the shelf run), the
+      // worker faces it across the counter on a 25 cm cashier step, so his smug face sits clear above the till and pile.
+      cam: () => ({ pos: V(2.9, 1.55, 3.3), tgt: V(4.75, 1.1, 7.6), fov: 40 }),
       act: (t: number, f: Film) => {
-        const sp = V(3.6, 0, 7.0);
-        f.put('shopperA', sp, Math.PI / 2 + 0.7, { arms: 'point', hand: 'R', expr: 'happy', look: [0.2, -0.3] });
-        const wp = V(5.3, 0.16, 7.95); // stands on a low cashier step behind the counter
+        const sp = V(3.65, 0, 6.3); // at the belt end, a shoulder in frame (OTS), not a wall of orange
+        const wp = V(5.0, 0.25, 8.0); // behind the counter (z 6.5..7.5), feet hidden by it
+        f.put('shopperA', sp, Math.atan2(wp.x - sp.x, wp.z - sp.z), { arms: 'point', hand: 'R', expr: 'happy', look: [0.3, 0.1] });
         const toShopper = Math.atan2(sp.x - wp.x, sp.z - wp.z);
-        const toCam = Math.atan2(2.6 - wp.x, 1.0 - wp.z);
+        const toCam = Math.atan2(2.9 - wp.x, 3.3 - wp.z);
         const dYaw = Math.atan2(Math.sin(toCam - toShopper), Math.cos(toCam - toShopper));
-        f.put('worker', wp, toShopper + 0.45 * dYaw, { expr: 'smug', arms: 'hips', look: [-0.55, -0.1] });
+        f.put('worker', wp, toShopper + 0.5 * dYaw, { expr: 'smug', arms: 'hips', look: [0.35, -0.45] });
         // the shopper's pile on the belt (belt top y 0.95; each item rests 8 mm above it)
         const k = kOf(t, 28.03, 28.6);
         f.prop('chips', V(4.2, 0.958 + 0.16, 6.78), -0.5);

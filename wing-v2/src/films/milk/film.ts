@@ -7,7 +7,7 @@ import { Word } from '../../types';
 import { EnvKind, Look, skyLight } from '../wing2/looks';
 import { cueFilm } from './cues';
 import { dressDock, dressStore } from './dressing';
-import { armload, biscuitBox, candyBar, chipsBag, juiceBottle, milkCarton, sticker5 } from './props';
+import { armload, biscuitBox, candyBar, chipsBag, juiceBottle, milkCarton, milkCrate, sticker5 } from './props';
 import { buildWorld, World } from './world';
 import { DURATION, Shot, shots } from './shots';
 import amp from './amp.json';
@@ -23,7 +23,7 @@ const WORDS = words as Word[];
 /** armload placement: bottom at belly height between the carry mitts, set forward of the bean root */
 export const ARMLOAD = { y: 0.34, fwd: 0.42, scale: 0.8 };
 
-export type PropKind = 'chips' | 'biscuits' | 'milk' | 'juice' | 'candy';
+export type PropKind = 'chips' | 'biscuits' | 'milk' | 'juice' | 'candy' | 'crate';
 
 const CAST: [string, BeanRole][] = [
   ['hero', 'townB'],
@@ -49,6 +49,34 @@ function matteMetals(root: THREE.Object3D) {
     // no mirror-sharp sun glints either: a rough-0.2 bottle threw a highlight hundreds of times white that bloomed
     if (!m.transparent) m.roughness = Math.max(m.roughness, 0.45);
   });
+}
+
+/** Round 18 glint guard (film-local; the shared envHQ is untouched). Thin parts (any side < 2.5 cm: shelf boards and
+ *  lips, tags, rails, door slats, crate ribs) seen edge-on from a shelf-height camera feed envHQ's screen-space bump a
+ *  near-zero slope and come out as hot / NaN pixels; the depth-of-field gather then copies each one into a row of tiny
+ *  white dots (even over a bean in front). Those parts keep plain PBR (no micro-surface: it is sub-pixel on them anyway)
+ *  but still cast and take shadows. Planes (floors, decals, sign faces) are left alone. */
+function guardThin(roots: THREE.Object3D[]) {
+  const size = new THREE.Vector3();
+  const ws = new THREE.Vector3();
+  for (const root of roots) {
+    root.updateMatrixWorld(true);
+    root.traverse((o) => {
+      const me = o as THREE.Mesh;
+      if (!me.isMesh || me.userData.noHQ) return;
+      const g = me.geometry;
+      if (g.type === 'PlaneGeometry' || g.type === 'ShapeGeometry') return;
+      if (!g.boundingBox) g.computeBoundingBox();
+      g.boundingBox!.getSize(size);
+      me.getWorldScale(ws);
+      const e = [size.x * Math.abs(ws.x), size.y * Math.abs(ws.y), size.z * Math.abs(ws.z)];
+      if (Math.min(...e) < 0.025 && Math.max(...e) < 6) {
+        me.userData.noHQ = true;
+        me.castShadow = true;
+        me.receiveShadow = true;
+      }
+    });
+  }
 }
 
 export class Film {
@@ -90,7 +118,7 @@ export class Film {
       key: this.key,
       finalMat: this.core.finalMat,
       sets: [w.store, w.dock],
-      dress: [() => dressStore(w), () => dressDock(w)],
+      dress: [() => dressStore(w), () => dressDock(w), () => guardThin([w.store, w.dock, w.path, w.whatIf])],
     });
     matteMetals(s); // after the dressing, so shelf products are covered too
     this.key.shadow.radius = 6;
@@ -138,6 +166,7 @@ export class Film {
       case 'milk': return milkCarton();
       case 'juice': return juiceBottle();
       case 'candy': return candyBar();
+      case 'crate': return milkCrate();
     }
   }
 

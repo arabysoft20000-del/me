@@ -180,7 +180,8 @@ export function buildDock(dock: THREE.Group): void {
   add(tr, new THREE.CylinderGeometry(0.02, 0.02, 1.0, 8), mat('#5a5a5a', 'ceramic', 0.5, 0.6), 0.4, 0.9, -0.3).rotation.z = 0.15;
 
   // cones
-  for (const [x, z] of [[-2.4, -1.5], [-2.4, 1.2], [2.9, -5.2]]) {
+  // round 18: placed so each is either fully in or fully out of the dock shots 16 / 17 (no cut cones)
+  for (const [x, z] of [[-2.5, -2.2], [-2.4, 1.2], [1.9, -4.2]]) {
     add(dock, new THREE.ConeGeometry(0.18, 0.7, 16), mat('#f2612a', 'painted', 0.6), x, 0.35, z);
     add(dock, new THREE.BoxGeometry(0.4, 0.04, 0.4), mat('#222222', 'painted', 0.6), x, 0.02, z);
   }
@@ -201,8 +202,8 @@ export function buildDock(dock: THREE.Group): void {
     new THREE.PlaneGeometry(2.3, 0.42),
     new THREE.MeshStandardMaterial({ map: signTex(1024, 180, 'المخزن', '#1f3f6a', '#ffffff'), roughness: 0.6 }),
   );
-  face.position.set(0, 0, -0.028);
+  face.position.set(0, 0, -0.028); // on the board's outer face (8 mm proud)
   face.rotation.y = Math.PI;
-  dock.add(face);
+  sg.add(face); // round 18: was added to the dock root, which left the board blank and the word lying at the door foot
   sg.updateMatrixWorld();
 }

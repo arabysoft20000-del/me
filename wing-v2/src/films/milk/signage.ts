@@ -101,10 +101,27 @@ const DASH_LEN = 0.4;
 const SLOT_PERIOD = 0.7;
 const CORNER_CLEAR = 0.2;
 
+/** round 18 hook: the long way to the milk. A zigzag branch of the same painted path runs the whole left aisle from the
+ *  front cross segment to the dairy fridges, so frame 0 (HOOK_CAM, low in this aisle) opens on a winding road to a tiny
+ *  far milk sign. Permanent (not per-shot), so every store shot that sees the left aisle shows the same floor. */
+const HOOK_PATH: [number, number][] = [
+  [-6.2, 6.4], [-5.65, 4.8], [-6.75, 3.2], [-5.65, 1.6], [-6.75, 0.0], [-5.65, -1.6], [-6.75, -3.2], [-5.65, -4.8], [-6.75, -6.4], [-6.2, -8.0],
+];
+/** the hook branch is painted denser (short dashes, small gaps) so each zig reads as a line from the raised hook camera */
+const HOOK_DASH = { len: 0.26, period: 0.4, clear: 0.08, minGap: 0.25 };
+
 function buildPath(): THREE.Group {
   const g = new THREE.Group();
+  const placed: [number, number][] = [];
+  addDashes(g, PATH, placed);
+  addDashes(g, HOOK_PATH, placed, HOOK_DASH);
+  return g;
+}
+
+function addDashes(g: THREE.Group, PATH: [number, number][], placed: [number, number][], o = { len: DASH_LEN, period: SLOT_PERIOD, clear: CORNER_CLEAR, minGap: 0.5 }) {
+  const DL = o.len, SP = o.period, CC = o.clear;
   const yellow = mat('#f2c40f', 'painted', 0.5, 0);
-  const dashGeo = new THREE.BoxGeometry(DASH_LEN, 0.006, 0.12);
+  const dashGeo = new THREE.BoxGeometry(DL, 0.006, 0.12);
   const arrowShape = new THREE.Shape();
   arrowShape.moveTo(0.14, 0);
   arrowShape.lineTo(-0.1, 0.12);
@@ -115,7 +132,6 @@ function buildPath(): THREE.Group {
 
   let idx = 0;
   let segBase = 0;
-  const placed: [number, number][] = [];
   for (let i = 0; i < PATH.length - 1; i++) {
     const [ax, az] = PATH[i];
     const [bx, bz] = PATH[i + 1];
@@ -125,22 +141,22 @@ function buildPath(): THREE.Group {
     const ux = dx / L;
     const uz = dz / L;
     const theta = Math.atan2(-uz, ux);
-    const limit = L - CORNER_CLEAR;
+    const limit = L - CC;
     const base = segBase;
     segBase += L;
 
     for (let k = 0; ; k++) {
-      const a = CORNER_CLEAR + k * SLOT_PERIOD; // slot start along segment
-      if (a + DASH_LEN > limit) break;
-      const c = a + DASH_LEN / 2; // slot centre
+      const a = CC + k * SP; // slot start along segment
+      if (a + DL > limit) break;
+      const c = a + DL / 2; // slot centre
 
       const isArrow = idx % 4 === 3;
       const s0 = base + (isArrow ? c - 0.1 : a);
-      const s1 = base + (isArrow ? c + 0.14 : a + DASH_LEN);
+      const s1 = base + (isArrow ? c + 0.14 : a + DL);
       const px = ax + ux * c;
       const pz = az + uz * c;
       void s0;
-      if (placed.some(([x, z]) => Math.hypot(x - px, z - pz) < 0.5)) {
+      if (placed.some(([x, z]) => Math.hypot(x - px, z - pz) < o.minGap)) {
         idx++;
         continue;
       }
@@ -155,7 +171,6 @@ function buildPath(): THREE.Group {
       idx++;
     }
   }
-  return g;
 }
 
 function buildWhatIf(w: World): void {

@@ -3,7 +3,8 @@ import { Shot, V, S, kOf, lerpV, STORE, STORE_NB } from './shotKit';
 import type { Film } from './film';
 
 /** the opening (and loop) camera: low in the left aisle, looking 16 m down to the milk fridge wall */
-export const HOOK_CAM = { pos: V(-6.35, 0.6, 6.6), tgt: V(-6.5, 0.7, -9.3), fov: 52 };
+// round 18: raised to 1.8 m and tilted down so the zigzag floor path reads as one long winding road to the milk
+export const HOOK_CAM = { pos: V(-6.2, 1.8, 7.6), tgt: V(-6.2, 0.3, -5), fov: 48 };
 
 // Camera interpolation helper: eased move between two fixed poses over [a, b].
 const lerpCam =
@@ -28,7 +29,7 @@ export function shotsA(): Shot[] {
     aperture: 0.25,
     cam: (t: number) => {
       const k = kOf(t, 0, 1.15);
-      return { pos: lerpV(HOOK_CAM.pos, V(-6.37, 0.64, 4.3), k), tgt: HOOK_CAM.tgt.clone(), fov: HOOK_CAM.fov - 6 * k };
+      return { pos: lerpV(HOOK_CAM.pos, V(-6.2, 1.55, 5.4), k), tgt: HOOK_CAM.tgt.clone(), fov: HOOK_CAM.fov - 6 * k };
     },
   });
 
@@ -55,9 +56,9 @@ export function shotsA(): Shot[] {
     move: 'dolly_push_in',
     set: 'store',
     look: STORE,
-    cam: lerpCam(3.38, 5.01, V(1.8, 1.4, 5.0), V(1.7, 1.38, 5.25), V(-0.55, 0.7, 7.7), V(-0.55, 0.7, 7.7), 38),
+    cam: lerpCam(3.38, 5.01, V(1.8, 1.4, 5.0), V(1.7, 1.38, 5.25), V(-0.6, 0.7, 7.7), V(-0.6, 0.7, 7.7), 42), // round 18: whole hero in frame (was cut at the left edge)
     act: (_t: number, f: Film) => {
-      f.put('hero', V(0, 0, 7.5), Math.PI, { arms: 'down', expr: 'shocked', look: [-0.6, 0] });
+      f.put('hero', V(-0.3, 0, 7.5), Math.PI, { arms: 'down', expr: 'shocked', look: [-0.6, 0] });
     },
   });
 
