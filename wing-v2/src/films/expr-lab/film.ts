@@ -9,11 +9,11 @@ import { dressRoom } from '../_template/dressing';
 import { buildWorld, SUN_DIR } from '../_template/world';
 
 // Expression lab (Bible §24): ExprSheet renders one bean per preset (frame i = preset i, a face close-up);
-// ReactTest is a 4.5 s clip of the reactions (blink, double take, surprise jump, angry shake, laugh).
+// ReactTest is a 5 s clip of the exaggerated faces + reactions (laugh, surprise jump, angry shake + steam, scared, tears).
 export const SHEET_BEANS: BeanRole[] = ['boss', 'townB', 'salesman', 'townD', 'girl', 'grocer', 'pilot', 'mechanic', 'baker', 'kidA', 'townA', 'townC'];
 export const REACT_FRAMES = 150;
 /** what the ReactTest clip shows, by frame (for the label strip) */
-export const REACT_BEATS: [number, number, string][] = [[0, 18, 'blink'], [18, 44, 'double take'], [44, 76, 'surprise jump'], [76, 106, 'angry shake'], [106, 150, 'sweat drop']];
+export const REACT_BEATS: [number, number, string][] = [[0, 30, 'laughing + laughBounce'], [30, 62, 'anticipate + surpriseJump + shocked'], [62, 94, 'angry + angryShake (steam)'], [94, 122, 'scared + tremble (sweat)'], [122, 150, 'sad (tears)']];
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 export class Lab {
@@ -52,15 +52,17 @@ export class Lab {
     });
     if (mode === 'react') {
       const p = this.stage.performer('b0');
-      p.react(6, 'blink')
-        .react(20, 'doubleTake')
-        .react(44, 'anticipate', { dur: 6 })
-        .react(50, 'surpriseJump')
-        .expr(50, 'shocked', { hold: 20, ease: 4 })
-        .expr(78, 'angry', { hold: 26, ease: 5 })
-        .react(80, 'angryShake', { dur: 24 })
-        .expr(108, 'embarrassed', { hold: 42, ease: 6 })
-        .react(110, 'sweat', { dur: 40 });
+      // expr-v2 (Bible §24.5): one exaggerated beat per second
+      p.expr(0, 'laughing', { hold: 26, ease: 4 })
+        .react(2, 'laughBounce', { dur: 26 })
+        .react(26, 'anticipate', { dur: 6 })
+        .react(32, 'surpriseJump')
+        .expr(32, 'shocked', { hold: 26, ease: 3 })
+        .expr(62, 'angry', { hold: 28, ease: 4 })
+        .react(64, 'angryShake', { dur: 26 })
+        .expr(94, 'scared', { hold: 24, ease: 4 })
+        .react(95, 'tremble', { dur: 27 })
+        .expr(122, 'sad', { hold: 40, ease: 5 });
     }
     this.core.collect(s);
   }
@@ -84,7 +86,7 @@ export class Lab {
       const a = this.actors[i];
       const sc2 = a.scale;
       a.place(0, 0, -0.8, 0);
-      this.stage.draw(`b${i}`, i, { look: [0, 0] });
+      this.stage.draw(`b${i}`, i, {}); // expr-v2: the preset's own look (averted eyes etc.)
       // the auto blink must not catch a tile mid-blink
       cam.fov = 26;
       cam.position.set(0.1, 1.18 * sc2, -0.8 + 2.25 * sc2);
@@ -93,7 +95,7 @@ export class Lab {
     } else {
       const a = this.actors[0];
       a.place(0, 0, -0.9, 0.12);
-      this.stage.draw('b0', f, { arms: f >= 78 && f < 106 ? 'hips' : 'down' });
+      this.stage.draw('b0', f, { arms: f >= 62 && f < 94 ? 'hips' : 'down' });
       cam.fov = 34;
       cam.position.set(0.35, 1.25, 1.55);
       cam.updateProjectionMatrix();

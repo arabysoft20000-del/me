@@ -71,7 +71,10 @@ for (const e of E) {
       const a: any = faceVals(p.pose(f)), b: any = faceVals(p.pose(f + 1));
       for (const k of Object.keys(lim)) {
         if (typeof a[k] !== 'number' || typeof b[k] !== 'number') continue;
-        if (Math.abs(b[k] - a[k]) >= lim[k]) { worst = `${k} at ${f}`; break; }
+        // expr-v2: the bigger ranges ease over 7 frames, so a frame may move up to 55% of the preset's full swing
+        // (a snap moves 100% in one frame and still fails)
+        const swing = Math.abs((faceVals(p.pose(50)) as any)[k] - (faceVals(p.pose(0)) as any)[k]);
+        if (Math.abs(b[k] - a[k]) >= Math.max(lim[k], 0.55 * swing)) { worst = `${k} at ${f}`; break; }
       }
     }
     check('continuity ' + e, worst === '', 'jump ' + worst);
@@ -96,7 +99,7 @@ run('reactions in range', () => {
     for (let t = 0; t < dur; t += step) {
       const o: any = reactionAt(r as never, t, dur, 1);
       const good =
-        o.squash >= 0.8 && o.squash <= 1.25 && Math.abs(o.tilt) < 0.12 && Math.abs(o.turn) < 0.25 &&
+        o.squash >= 0.72 && o.squash <= 1.32 && Math.abs(o.tilt) < 0.12 && Math.abs(o.turn) < 0.25 &&
         o.hop >= 0 && o.hop <= 0.2 && o.blink >= 0 && o.blink <= 1 && o.sweat >= 0 && o.sweat <= 1 &&
         Object.values(o).every(v => typeof v !== 'number' || Number.isFinite(v));
       if (!good) { check('reactions in range', false, `${r} at t=${t.toFixed(3)} ${JSON.stringify(o)}`); return; }
@@ -113,12 +116,38 @@ run('pose clamps', () => {
   let bad = '';
   for (let f = 0; f <= 200 && !bad; f++) {
     const o: any = p.pose(f, { squash: 1.2 } as any);
-    if (!(o.squash >= 0.8 && o.squash <= 1.25)) bad = `squash ${o.squash} @${f}`;
+    if (!(o.squash >= 0.72 && o.squash <= 1.32)) bad = `squash ${o.squash} @${f}`;
     else if (!(o.hop >= 0)) bad = `hop ${o.hop} @${f}`;
     else if (!(o.blink >= 0 && o.blink <= 1)) bad = `blink ${o.blink} @${f}`;
     else if (!(o.look?.every((v: number) => v >= -1 && v <= 1))) bad = `look @${f}`;
   }
   check('pose clamps', bad === '', bad);
+});
+
+
+// 7. expr-v2 FX (Bible §24.5)
+run('fx off by default', () => {
+  const p = new Performer();
+  const o: any = p.pose(40);
+  const keys = ['eyeMode', 'tears', 'flush', 'steam', 'question', 'sweat2', 'fxT'];
+  check('fx off by default', keys.every(k => o[k] === undefined), JSON.stringify(keys.filter(k => o[k] !== undefined)));
+});
+run('fx on with presets', () => {
+  const at = (e: string, f = 40) => { const p = new Performer(); p.expr(20, e as never, { hold: 60, ease: 6 } as any); return p.pose(f) as any; };
+  const l = at('laughing'), a = at('angry'), s = at('sad'), c = at('confused'), sc = at('scared'), em = at('embarrassed');
+  check('laughing eyes happy', l.eyeMode === 'happy', String(l.eyeMode));
+  check('angry steam + red flush', a.steam > 0.9 && a.flush > 0.5 && a.flushHue > 0.9, JSON.stringify([a.steam, a.flush, a.flushHue]));
+  check('sad tears', s.tears > 0.9, String(s.tears));
+  check('confused question', c.question > 0.9, String(c.question));
+  check('scared sweat both temples', sc.sweat > 0 && sc.sweat2 > 0, JSON.stringify([sc.sweat, sc.sweat2]));
+  check('embarrassed flush pink', em.flush > 0.9 && em.flushHue < 0.1, JSON.stringify([em.flush, em.flushHue]));
+  const after = at('laughing', 20 + 60 + 6 + 2);
+  check('fx fade out after hold', after.eyeMode === undefined && after.flush === undefined, JSON.stringify(after));
+});
+run('mouths distinct', () => {
+  const m = EXPRESSIONS.map(e => (PRESETS as any)[e].rig.mouth);
+  const dup = m.filter((x, i) => m.indexOf(x) !== i && x !== 'smile');
+  check('mouths distinct', dup.length === 0, JSON.stringify(m));
 });
 
 // 6. unknown names throw

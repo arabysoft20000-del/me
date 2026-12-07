@@ -39,57 +39,57 @@ export function reactionAt(r: Reaction, t: number, d: number, s: number): ReactD
       break;
     case 'doubleTake': {
       if (t < 5) {
-        o.lookX = 0.6 * s * (t / 5);
-        o.turn = -0.12 * s * (t / 5);
+        o.lookX = 0.75 * s * (t / 5);
+        o.turn = -0.18 * s * (t / 5);
       } else if (t < 9) {
-        o.lookX = 0.6 * s;
-        o.turn = -0.12 * s;
+        o.lookX = 0.75 * s;
+        o.turn = -0.18 * s;
       } else if (t < 14) {
         const p = (t - 9) / 5;
-        o.turn = -0.12 * s * (1 - easeOutBack(p));
-        o.lookX = 0.6 * s * (1 - clamp01(p));
+        o.turn = -0.18 * s * (1 - easeOutBack(p));
+        o.lookX = 0.75 * s * (1 - clamp01(p));
       }
       if (t >= 9) {
         const k = 1 - (t - 9) / Math.max(1, d - 9);
-        o.eyeScale = 0.2 * s * k;
-        o.brow = 0.03 * s * k;
+        o.eyeScale = 0.34 * s * k;
+        o.brow = 0.045 * s * k;
       }
-      if (t >= 10 && t <= 12) o.squash = 1 + 0.08 * s * Math.sin((Math.PI * (t - 10)) / 2);
+      if (t >= 10 && t <= 12) o.squash = 1 + 0.14 * s * Math.sin((Math.PI * (t - 10)) / 2);
       break;
     }
     case 'surpriseJump': {
       if (t < 3) {
-        o.squash = 1 - 0.16 * s * smooth(t / 3);
+        o.squash = 1 - 0.26 * s * smooth(t / 3);
       } else if (t < 13) {
         const v = (t - 3) / 10;
-        o.hop = 0.14 * s * 4 * v * (1 - v);
-        o.squash = v < 0.5 ? 1 + 0.14 * s * (1 - 2 * v) : 1 + 0.05 * s * (2 * v - 1);
+        o.hop = 0.19 * s * 4 * v * (1 - v);
+        o.squash = v < 0.5 ? 1 + 0.28 * s * (1 - 2 * v) : 1 + 0.06 * s * (2 * v - 1);
       } else if (t < 15) {
-        o.squash = 1 - 0.12 * s;
+        o.squash = 1 - 0.22 * s;
       } else {
-        o.squash = 1 - 0.12 * s * (1 - (t - 15) / 3);
+        o.squash = 1 - 0.22 * s * (1 - (t - 15) / 3);
       }
       if (t >= 3 && t < 15) {
-        o.eyeScale = 0.18 * s;
-        o.brow = 0.03 * s;
+        o.eyeScale = 0.32 * s;
+        o.brow = 0.045 * s;
       }
       break;
     }
     case 'angryShake': {
       const decay = 1 - u;
       const env = clamp01(Math.min((t + 1) / 3, (d - t) / 3));
-      o.tilt = 0.07 * s * Math.sin(t * 1.9) * decay;
-      o.turn = 0.05 * s * Math.sin(t * 2.3) * decay;
-      o.squash = 1 - 0.04 * s * env;
-      o.brow = -0.006 * s;
+      o.tilt = 0.105 * s * Math.sin(t * 1.9) * decay;
+      o.turn = 0.09 * s * Math.sin(t * 2.3) * decay;
+      o.squash = 1 - 0.09 * s * env;
+      o.brow = -0.012 * s;
       break;
     }
     case 'tremble': {
       const f = clamp01(Math.min((t + 1) / 4, (d - t) / 4));
-      o.tilt = 0.012 * s * Math.sin(t * 2.9) * f;
-      o.bob = 0.004 * s * Math.sin(t * 3.7) * f;
-      o.lookX = 0.05 * s * Math.sin(t * 5.3) * f;
-      o.lookY = 0.04 * s * Math.sin(t * 4.1) * f;
+      o.tilt = 0.03 * s * Math.sin(t * 2.9) * f;
+      o.bob = 0.008 * s * Math.sin(t * 3.7) * f;
+      o.lookX = 0.1 * s * Math.sin(t * 5.3) * f;
+      o.lookY = 0.08 * s * Math.sin(t * 4.1) * f;
       break;
     }
     case 'sweat':
@@ -98,22 +98,22 @@ export function reactionAt(r: Reaction, t: number, d: number, s: number): ReactD
       break;
     case 'anticipate':
       if (u < 0.6) {
-        o.lean = -0.12 * s * Math.sin(Math.PI * Math.min(1, u / 0.6));
+        o.lean = -0.16 * s * Math.sin(Math.PI * Math.min(1, u / 0.6));
       } else {
         o.lean = 0.06 * s * ((u - 0.6) / 0.4);
       }
-      o.squash = 1 - 0.08 * s * Math.sin(Math.PI * u);
+      o.squash = 1 - 0.15 * s * Math.sin(Math.PI * u);
       break;
     case 'nod':
-      o.lean = 0.09 * s * Math.sin((2 * Math.PI * t) / 7) * (1 - u * 0.5);
+      o.lean = 0.13 * s * Math.sin((2 * Math.PI * t) / 7) * (1 - u * 0.5);
       break;
     case 'headShake':
-      o.turn = 0.16 * s * Math.sin((2 * Math.PI * t) / 9) * (1 - u);
+      o.turn = 0.22 * s * Math.sin((2 * Math.PI * t) / 9) * (1 - u);
       break;
     case 'laughBounce': {
       const fade = clamp01((d - t) / 4);
-      o.bob = 0.02 * s * Math.abs(Math.sin((Math.PI * t) / 6)) * fade;
-      o.squash = 1 + 0.04 * s * Math.sin((Math.PI * t) / 3) * fade;
+      o.bob = 0.035 * s * Math.abs(Math.sin((Math.PI * t) / 6)) * fade;
+      o.squash = 1 + 0.09 * s * Math.sin((Math.PI * t) / 3) * fade;
       o.talk = 0.7 * s * fade;
       o.cheek = s * fade;
       break;
@@ -127,17 +127,19 @@ export function loopAt(loop: 'laugh' | 'tremble' | 'seethe' | 'none', f: number,
   const o = base();
   switch (loop) {
     case 'laugh':
-      o.bob = 0.012 * Math.abs(Math.sin((2 * Math.PI * f) / 9)) * w;
+      o.bob = 0.022 * Math.abs(Math.sin((2 * Math.PI * f) / 9)) * w;
+      o.squash = 1 + 0.05 * Math.sin((2 * Math.PI * f) / 9) * w;
       o.talk = (0.55 + 0.25 * Math.sin((2 * Math.PI * f) / 9)) * w;
-      o.tilt = 0.03 * Math.sin((2 * Math.PI * f) / 18) * w;
+      o.tilt = 0.05 * Math.sin((2 * Math.PI * f) / 18) * w;
       o.cheek = w;
       break;
     case 'tremble':
-      o.tilt = 0.012 * Math.sin(f * 2.7) * w;
-      o.hop = 0.003 * Math.abs(Math.sin(f * 3.1)) * w;
+      o.tilt = 0.024 * Math.sin(f * 2.7) * w;
+      o.hop = 0.006 * Math.abs(Math.sin(f * 3.1)) * w;
+      o.lookX = 0.06 * Math.sin(f * 4.7) * w;
       break;
     case 'seethe':
-      o.squash = 1 - 0.015 * (0.5 + 0.5 * Math.sin((2 * Math.PI * f) / 24)) * w;
+      o.squash = 1 - 0.035 * (0.5 + 0.5 * Math.sin((2 * Math.PI * f) / 24)) * w;
       break;
     case 'none':
       break;
