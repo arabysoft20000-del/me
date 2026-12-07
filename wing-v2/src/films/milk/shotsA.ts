@@ -1,6 +1,9 @@
 import * as THREE from 'three';
-import { Shot, V, S, kOf, lerpV, STORE } from './shotKit';
+import { Shot, V, S, kOf, lerpV, STORE, STORE_NB } from './shotKit';
 import type { Film } from './film';
+
+/** the opening (and loop) camera: low in the left aisle, looking 16 m down to the milk fridge wall */
+export const HOOK_CAM = { pos: V(-6.35, 0.6, 6.6), tgt: V(-6.5, 0.7, -9.3), fov: 52 };
 
 // Camera interpolation helper: eased move between two fixed poses over [a, b].
 const lerpCam =
@@ -13,18 +16,19 @@ const lerpCam =
 export function shotsA(): Shot[] {
   const sh: Shot[] = [];
 
-  // 01 - hero pushes through the entrance (0.00 - 1.15 s)
+  // 01 - hook: the milk sits far away at the very back of the store; low push down the long left aisle (0.00 - 1.15 s)
+  // Frame 0 is the loop target: shot 32 ends on exactly this camera (HOOK_CAM).
   sh.push({
-    id: '01 dolly_push_in: hero pushes through entrance',
+    id: '01 dolly_push_in: the milk far away at the back of the store',
     a: 0,
     b: 0,
     move: 'dolly_push_in',
     set: 'store',
-    look: STORE,
-    cam: lerpCam(0, 1.15, V(0, 1.5, 15.5), V(0, 1.5, 14.5), V(0, 0.55, 9.5), V(0, 0.55, 9.5), 40),
-    act: (t: number, f: Film) => {
-      const z = 10.8 + (9.6 - 10.8) * kOf(t, 0, 1.15);
-      f.put('hero', V(0, 0, z), Math.PI, { arms: 'down', walk: t * 1.7 });
+    look: STORE_NB,
+    aperture: 0.25,
+    cam: (t: number) => {
+      const k = kOf(t, 0, 1.15);
+      return { pos: lerpV(HOOK_CAM.pos, V(-6.37, 0.64, 4.3), k), tgt: HOOK_CAM.tgt.clone(), fov: HOOK_CAM.fov - 6 * k };
     },
   });
 
@@ -51,7 +55,7 @@ export function shotsA(): Shot[] {
     move: 'dolly_push_in',
     set: 'store',
     look: STORE,
-    cam: lerpCam(3.38, 5.01, V(1.6, 1.25, 5.0), V(1.45, 1.22, 5.3), V(-0.55, 0.85, 7.7), V(-0.55, 0.85, 7.7), 50),
+    cam: lerpCam(3.38, 5.01, V(1.8, 1.4, 5.0), V(1.7, 1.38, 5.25), V(-0.55, 0.7, 7.7), V(-0.55, 0.7, 7.7), 38),
     act: (_t: number, f: Film) => {
       f.put('hero', V(0, 0, 7.5), Math.PI, { arms: 'down', expr: 'shocked', look: [-0.6, 0] });
     },

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { Shot, V, S, kOf, lerpV, STORE, DOCK } from './shotKit';
+import { Shot, V, S, kOf, lerpV, STORE, STORE_NB, DOCK } from './shotKit';
 import type { Film } from './film';
+import { HOOK_CAM } from './shotsA';
 import { STORE_X, DOOR, TRUCK_REAR, AISLE_X, SHELF_X } from './world';
 
 type P3 = [number, number, number];
@@ -32,22 +33,22 @@ export function shotsD(): Shot[] {
   const s25: Shot = {
     id: '25 wide_establish: hero points at the bread corner back right',
     a: S(93), b: 0, move: 'wide_establish', set: 'store', look: STORE,
-    cam: () => ({ pos: V(5.5, 1.6, -4), tgt: V(6, 0.69, -6.5), fov: 60 }),
+    cam: () => ({ pos: V(5.5, 1.5, -2.0), tgt: V(6.05, 0.5, -6.8), fov: 48 }), // sign, rack, corner and hero above the caption box
     act: (_t, f: Film) => {
       f.put('hero', V(6, 0, -6.5), -0.3, { expr: 'happy', arms: 'carry', hand: 'R' });
       f.carry('hero', 5);
     },
   };
 
-  // 26 — OTS, eggs front-left corner, hero looks across the store
+  // 26 — corner #3: the eggs in the front-left corner; hero has walked all the way here, 3/4 to camera, eyes on the eggs
   const s26: Shot = {
-    id: '26 ots: eggs in the front-left corner, hero looks across the store',
-    a: S(97), b: 0, move: 'ots', set: 'store', look: STORE,
+    id: '26 wide_establish: the eggs corner, front left, hero arrives',
+    a: S(97), b: 0, move: 'wide_establish', set: 'store', look: STORE,
     cam: (t) => lerpCam(t, 38.2, 39.62,
-      [-5.42, 1.5, 4.2], [-7, 0.8, 8],
-      [-5.42, 1.5, 4.2], [-7, 0.8, 8], 50, 50),
+      [-5.0, 1.4, 2.6], [-6.8, 0.5, 8.8],
+      [-5.0, 1.4, 2.75], [-6.8, 0.5, 8.8], 56, 55),
     act: (_t, f: Film) => {
-      f.put('hero', V(-5.6, 0, 5.6), -0.53, { expr: 'shocked', arms: 'carry', hand: 'R' });
+      f.put('hero', V(-5.6, 0, 7.2), -2.16, { expr: 'shocked', arms: 'carry', hand: 'R', look: [0.5, -0.1] });
       f.carry('hero', 5);
     },
   };
@@ -116,13 +117,21 @@ export function shotsD(): Shot[] {
     },
   };
 
-  // 32 — final loop: exact shot-1 start framing, hero at the door, arms full
+  // 32 — final loop: hero walks out of the back toward camera, arms full, and stops in the left third looking down at
+  // the armload; the camera is HOOK_CAM (frame 0), so the far milk sign sits on the same spot / size as frame 0.
   const s32: Shot = {
-    id: '32 static: hero just inside the door, arms full, facing camera (loop)',
-    a: S(124), b: 0, move: 'static', set: 'store', look: STORE,
-    cam: (t) => lerpCam(t, 124, 127, [0, 1.5, 15.5], [0, 0.55, 9.5], [0, 1.505, 15.49], [0, 0.555, 9.51], 40, 40),
-    act: (_t, f: Film) => {
-      f.put('hero', V(0, 0, 10.8), 0, { expr: 'worried', arms: 'carry', hand: 'R' });
+    id: '32 static: hero walks out of the aisle, arms full, far milk behind (loop to frame 0)',
+    a: S(124), b: 0, move: 'static', set: 'store', look: STORE_NB, aperture: 0.25,
+    cam: () => ({ pos: HOOK_CAM.pos.clone(), tgt: HOOK_CAM.tgt.clone(), fov: HOOK_CAM.fov }),
+    act: (t, f: Film) => {
+      const k = kOf(t, 48.5, 49.75);
+      const p = heroAt(t, 48.5, 49.75, [-6.8, 0, -0.6], [-6.8, 0, 3.5]);
+      const walking = t < 49.75;
+      f.put('hero', p, 0, {
+        expr: t < 49.85 ? 'neutral' : 'worried', arms: 'carry', hand: 'R',
+        walk: walking ? t * 1.7 : undefined, look: t < 49.85 ? [0.15, 0] : [0, -0.6],
+      });
+      void k;
       f.carry('hero', 5);
     },
   };

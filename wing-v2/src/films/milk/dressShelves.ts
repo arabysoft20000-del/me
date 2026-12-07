@@ -30,10 +30,10 @@ const SPEC: Record<Key, Spec> = {
   biscPurple: { geo: () => rb(0.07, 0.16, 0.24, 0.008), color: '#6a3fa0', surf: 'painted', rough: 0.5, metal: 0 },
   biscBlue: { geo: () => rb(0.07, 0.16, 0.24, 0.008), color: '#2a6fd6', surf: 'painted', rough: 0.5, metal: 0 },
   biscBrown: { geo: () => rb(0.07, 0.16, 0.24, 0.008), color: '#7a4a24', surf: 'painted', rough: 0.5, metal: 0 },
-  canRed: { geo: () => cyl(0.033, 0.11), color: '#c62828', surf: 'metal', rough: 0.35, metal: 0.6 },
-  canSilver: { geo: () => cyl(0.033, 0.11), color: '#cfd6de', surf: 'metal', rough: 0.3, metal: 0.8 },
+  canRed: { geo: () => cyl(0.033, 0.11), color: '#c62828', surf: 'ceramic', rough: 0.35, metal: 0.6 },
+  canSilver: { geo: () => cyl(0.033, 0.11), color: '#cfd6de', surf: 'ceramic', rough: 0.3, metal: 0.8 },
   bottle: { geo: () => cyl(0.035, 0.16), color: '#3a8f5c', surf: 'painted', rough: 0.2, metal: 0 },
-  bottleCap: { geo: () => cyl(0.012, 0.05), color: '#2a2f36', surf: 'metal', rough: 0.4, metal: 0.5 },
+  bottleCap: { geo: () => cyl(0.012, 0.05), color: '#2a2f36', surf: 'ceramic', rough: 0.4, metal: 0.5 },
   cereal: { geo: () => rb(0.1, 0.3, 0.16, 0.01), color: '#f0b72a', surf: 'painted', rough: 0.5, metal: 0 },
   jug: { geo: () => rb(0.12, 0.24, 0.16, 0.02), color: '#f5f7fa', surf: 'painted', rough: 0.5, metal: 0 },
   tag: { geo: () => new THREE.BoxGeometry(0.004, 0.035, 0.06), color: '#fffdf5', surf: 'painted', rough: 0.5, metal: 0 },
@@ -168,6 +168,9 @@ export function dressShelves(store: THREE.Group): void {
     if (!merged) throw new Error('dressShelves: mergeGeometries failed (attribute mismatch)');
 
     const mesh = new THREE.Mesh(merged, k.m);
+    // small cylinders (cans, caps, yogurts, bottles) and the 4 mm tags: seen edge-on (a cap at camera height) envHQ's
+    // screen-space bump divides by ~0 and throws a hot pixel that the bloom smears into a white haze. Plain PBR for them.
+    if (k.geo.type === 'CylinderGeometry' || (k.geo.type === 'BoxGeometry' && (k.geo as THREE.BoxGeometry).parameters.width < 0.01)) mesh.userData.noHQ = true;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     store.add(mesh);

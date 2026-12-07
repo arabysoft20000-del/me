@@ -20,8 +20,8 @@ function rbox(p: Parent, w: number, h: number, d: number, m: THREE.Material, x: 
   return add(p, new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 3, h / 3, d / 3)), m, x, y, z);
 }
 
-const METAL = () => mat('#c9ced4', 'metal', 0.4, 0.7);
-const STEEL = () => mat('#a9b0b8', 'metal', 0.45, 0.6);
+const METAL = () => mat('#c9ced4', 'ceramic', 0.4, 0.7);
+const STEEL = () => mat('#a9b0b8', 'ceramic', 0.45, 0.6);
 const WOOD = (c = '#8a5a34') => mat(c, 'wood', 0.7);
 
 // ---------------------------------------------------------------- gondola shelf runs
@@ -32,9 +32,9 @@ function gondola(p: Parent, x: number, z0: number, z1: number) {
   const zc = (z0 + z1) / 2;
   const depth = 0.5;
   const H = 1.7;
-  const frame = mat('#e9edf1', 'metal', 0.5, 0.3);
+  const frame = mat('#e3e7ec', 'ceramic', 0.8, 0); // matte: the glossy frame flared at grazing angles
   const board = mat('#f4f5f7', 'painted', 0.6);
-  const kick = mat('#2a2f36', 'metal', 0.5, 0.4);
+  const kick = mat('#2a2f36', 'ceramic', 0.5, 0.4);
   const cap = mat('#d8452e', 'painted', 0.5);
   for (const sx of [-1, 1]) {
     // double-sided: each side has its own back panel and boards
@@ -69,8 +69,8 @@ function dairyFridges(p: Parent) {
   p.add(g);
   const x0 = -8, x1 = -3, z = -9.5, H = 2.0, D = 0.8;
   const w = x1 - x0;
-  const body = mat('#eef2f5', 'metal', 0.4, 0.4);
-  const trim = mat('#3a4048', 'metal', 0.45, 0.5);
+  const body = mat('#eef2f5', 'ceramic', 0.4, 0.4);
+  const trim = mat('#3a4048', 'ceramic', 0.45, 0.5);
   // carcass
   rbox(g, w, H, 0.04, body, (x0 + x1) / 2, H / 2, z - D / 2 + 0.02, 0.01);
   rbox(g, 0.04, H, D, body, x0 + 0.02, H / 2, z, 0.01);
@@ -99,7 +99,7 @@ function dairyFridges(p: Parent) {
     add(g, new THREE.CylinderGeometry(0.012, 0.012, 0.9, 10), METAL(), cx + dw / 2 - 0.09, 1.1, z + D / 2 + 0.085);
   }
   // inner shelves (5 levels), visible through glass
-  const sh = mat('#d4dae0', 'metal', 0.5, 0.3);
+  const sh = mat('#d4dae0', 'ceramic', 0.5, 0.3);
   for (let i = 0; i < 5; i++) {
     const y = 0.3 + i * 0.38;
     add(g, new THREE.BoxGeometry(w - 0.06, 0.02, D - 0.1), sh, (x0 + x1) / 2, y, z - 0.02);
@@ -113,11 +113,11 @@ function storeroomDoors(p: Parent) {
   p.add(g);
   const cx = -1.5, zb = -9.95, H = 2.1;
   const steel = STEEL();
-  const kickM = mat('#7a8088', 'metal', 0.5, 0.6);
+  const kickM = mat('#7a8088', 'ceramic', 0.5, 0.6);
   // door frame
-  rbox(g, 1.6, 0.06, 0.1, mat('#5a6068', 'metal', 0.5, 0.5), cx, H + 0.03, zb, 0.01);
+  rbox(g, 1.6, 0.06, 0.1, mat('#5a6068', 'ceramic', 0.5, 0.5), cx, H + 0.03, zb, 0.01);
   for (const sx of [-1, 1]) {
-    add(g, new THREE.BoxGeometry(0.05, H, 0.1), mat('#5a6068', 'metal', 0.5, 0.5), cx + sx * 0.79, H / 2, zb);
+    add(g, new THREE.BoxGeometry(0.05, H, 0.1), mat('#5a6068', 'ceramic', 0.5, 0.5), cx + sx * 0.79, H / 2, zb);
   }
   for (const sx of [-1, 1]) {
     const lx = cx + sx * 0.39;
@@ -143,9 +143,9 @@ function checkout(p: Parent) {
   p.add(g);
   const x0 = 4, x1 = 6, z0 = 6.5, z1 = 7.5;
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0;
-  const body = mat('#2f6aa8', 'painted', 0.6);
+  const body = mat('#2f6aa8', 'ceramic', 0.6); // clean flat finish (painted micro-bump read as stucco on this big face)
   const top = mat('#e6e1d6', 'wood', 0.5);
-  const belt = mat('#2a2f36', 'fabric', 0.9);
+  const belt = mat('#2a2f36', 'ceramic', 0.9);
   // counter body
   rbox(g, w, 0.9, d, body, cx, 0.45, cz, 0.02);
   // top
@@ -153,8 +153,8 @@ function checkout(p: Parent) {
   // conveyor belt
   add(g, new THREE.BoxGeometry(w * 0.9, 0.01, 0.6), belt, cx - 0.1, 0.945, cz - 0.05);
   // till with small screen
-  rbox(g, 0.4, 0.2, 0.3, mat('#1f2328', 'metal', 0.5, 0.2), x0 + 0.5, 1.05, z1 - 0.2, 0.01);
-  add(g, new THREE.BoxGeometry(0.3, 0.16, 0.01), mat('#14181c', 'metal', 0.3, 0.1), x0 + 0.5, 1.2, z1 - 0.34);
+  rbox(g, 0.4, 0.2, 0.3, mat('#1f2328', 'ceramic', 0.5, 0.2), x1 - 0.35, 1.05, z1 - 0.2, 0.01);
+  add(g, new THREE.BoxGeometry(0.3, 0.16, 0.01), mat('#14181c', 'ceramic', 0.3, 0.1), x1 - 0.35, 1.2, z1 - 0.34);
   // bag hook on the side
   add(g, new THREE.CylinderGeometry(0.008, 0.008, 0.2, 8), METAL(), x1 + 0.1, 1.0, cz + 0.1).rotation.z = Math.PI / 2;
   return g;

@@ -35,6 +35,9 @@ export const STORE: Look = {
   lamp: 0,
 };
 
+/** STORE without bloom: the low hook / loop camera sees a can-top glint at its exact height that bloomed into a haze */
+export const STORE_NB: Look = { ...STORE, bloom: 0 };
+
 export const DOCK: Look = {
   hemiSky: '#eef4f8',
   hemiGround: '#a89a84',
@@ -69,4 +72,6 @@ export interface Shot {
   cam: (t: number) => Cam;
   act?: (t: number, f: Film) => void;
   aperture?: number;
+  /** ambient-occlusion strength override (default HQ_VIEW.ao) */
+  ao?: number;
 }

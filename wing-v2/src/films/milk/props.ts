@@ -159,7 +159,7 @@ export function candyBar(): THREE.Group {
   const g = new THREE.Group();
   const wrapM = mat('#c2185b', 'painted', 0.45);
   g.add(sh(new THREE.Mesh(new RoundedBoxGeometry(0.1, 0.2, 0.025, 4, 0.008), wrapM)));
-  const foil = sh(new THREE.Mesh(new RoundedBoxGeometry(0.104, 0.07, 0.022, 3, 0.006), mat('#d8d8d8', 'metal', 0.3, 0.6)));
+  const foil = sh(new THREE.Mesh(new RoundedBoxGeometry(0.104, 0.07, 0.022, 3, 0.006), mat('#d8d8d8', 'ceramic', 0.3, 0.6)));
   foil.position.y = 0.06;
   g.add(foil);
   facePlane(g, 0.08, 0.04, label('شوكولا', '#ffd23f', '#c2185b', 60, 256, 128), 0.0125 + 0.008);

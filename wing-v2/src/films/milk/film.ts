@@ -35,6 +35,22 @@ const CAST: [string, BeanRole][] = [
 
 export const SHOT_STARTS = () => shots().map((s) => [s.id, s.a, s.b, s.move] as const);
 
+/** Clean flat finish for every former metal part (Araby 2026-12-07: no striped/brushed metal). Former metals use the
+ *  near-clean 'ceramic' micro-surface (not 'none': envHQ's bump with zero detail can normalize a zero vector to NaN on
+ *  sub-pixel faces, which blooms into a white haze), and stay matte so no sun hotspot blooms either. */
+function matteMetals(root: THREE.Object3D) {
+  root.traverse((o) => {
+    const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+    if (!m || !(m as THREE.MeshStandardMaterial).isMeshStandardMaterial) return;
+    if (m.metalness > 0.15) {
+      m.metalness = 0.15;
+      m.roughness = Math.max(m.roughness, 0.6);
+    }
+    // no mirror-sharp sun glints either: a rough-0.2 bottle threw a highlight hundreds of times white that bloomed
+    if (!m.transparent) m.roughness = Math.max(m.roughness, 0.45);
+  });
+}
+
 export class Film {
   core: Core;
   scene = new THREE.Scene();
@@ -76,6 +92,7 @@ export class Film {
       sets: [w.store, w.dock],
       dress: [() => dressStore(w), () => dressDock(w)],
     });
+    matteMetals(s); // after the dressing, so shelf products are covered too
     this.key.shadow.radius = 6;
     this.key.shadow.blurSamples = 16;
     for (const [who, role] of CAST) {
@@ -106,6 +123,7 @@ export class Film {
     let o = this.cache.get(key);
     if (!o) {
       o = make();
+      matteMetals(o);
       this.scene.add(o);
       this.cache.set(key, o);
     }
@@ -199,7 +217,11 @@ export class Film {
     this.yaws.clear();
     for (const o of this.cache.values()) o.visible = false;
     this.w.whatIf.visible = false;
-    this.w.ceiling.visible = true;
+    this.w.ceiling.visible = shot.set === 'store';
+    // only the set this shot plays in is drawn: the other one sits 60 m away and its far, sub-pixel faces fed hot
+    // pixels into the AO / bloom (a white haze over the dock shots)
+    this.w.store.visible = this.w.path.visible = shot.set === 'store';
+    this.w.dock.visible = shot.set === 'dock';
 
     this.core.begin();
     shot.act?.(t, this);
@@ -223,7 +245,7 @@ export class Film {
       bloomThreshold: shot.look.bloomThreshold,
       focus: c.pos.distanceTo(c.tgt),
       aperture: shot.aperture ?? HQ_VIEW.aperture,
-      ao: HQ_VIEW.ao,
+      ao: shot.ao ?? HQ_VIEW.ao,
       aoRadius: HQ_VIEW.aoRadius,
     });
     const grade: Grade = { ...DEFAULT_GRADE, ...shot.look.grade };

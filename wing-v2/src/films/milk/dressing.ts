@@ -76,7 +76,7 @@ function eggTable(p: THREE.Object3D, c: V2) {
   const wood = mat('#c9a06a', 'wood', 0.7);
   put(p, new THREE.BoxGeometry(1.2, 0.04, 0.7), wood, c.x, top - 0.02, c.z);
   for (const [dx, dz] of [[-0.55, -0.3], [0.55, -0.3], [-0.55, 0.3], [0.55, 0.3]]) {
-    put(p, new THREE.CylinderGeometry(0.025, 0.025, 0.76, 10), mat('#2a2a2a', 'metal', 0.5, 0.6), c.x + dx, 0.38, c.z + dz);
+    put(p, new THREE.CylinderGeometry(0.025, 0.025, 0.76, 10), mat('#2a2a2a', 'ceramic', 0.5, 0.6), c.x + dx, 0.38, c.z + dz);
   }
   const trayM = mat('#b8643a', 'painted', 0.8);
   const eggG = new THREE.SphereGeometry(0.03, 10, 8);
@@ -100,7 +100,7 @@ function checkout(p: THREE.Object3D, c: V2) {
   packs.forEach((m, i) => put(p, new RoundedBoxGeometry(0.12, 0.04, 0.08, 2, 0.01), m, c.x - 0.3 + i * 0.14, y + 0.02, c.z));
   put(p, new THREE.CylinderGeometry(0.03, 0.03, 0.16, 12), mat('#3f8a3c', 'ceramic', 0.3), c.x - 0.1, y + 0.08, c.z + 0.2);
   // gum rack
-  put(p, new THREE.BoxGeometry(0.3, 0.02, 0.14), mat('#d8d8d0', 'metal', 0.4, 0.5), c.x + 0.6, y + 0.01, c.z);
+  put(p, new THREE.BoxGeometry(0.3, 0.02, 0.14), mat('#d8d8d0', 'ceramic', 0.4, 0.5), c.x + 0.6, y + 0.01, c.z);
   for (let i = 0; i < 3; i++) {
     put(p, new THREE.BoxGeometry(0.05, 0.07, 0.1), packs[i], c.x + 0.52 + i * 0.08, y + 0.02 + 0.035 + 0.008, c.z);
   }
@@ -117,8 +117,8 @@ function cart(p: THREE.Object3D, x: number, z: number, yaw: number) {
   g.position.set(x, 0, z);
   g.rotation.y = yaw;
   p.add(g);
-  const wire = mat('#9aa0a8', 'metal', 0.4, 0.7);
-  const wheelM = mat('#2a2a2a', 'metal', 0.6, 0.4);
+  const wire = mat('#9aa0a8', 'ceramic', 0.4, 0.7);
+  const wheelM = mat('#2a2a2a', 'ceramic', 0.6, 0.4);
 
   // rail along x at depth zz, height y
   const xBar = (len: number, y: number, zz: number) =>
@@ -165,9 +165,9 @@ function wetFloorSign(p: THREE.Object3D, x: number, z: number) {
 }
 
 function bin(p: THREE.Object3D, x: number, z: number) {
-  const m = mat('#2f6aa8', 'metal', 0.5, 0.2);
+  const m = mat('#2f6aa8', 'ceramic', 0.5, 0.2);
   put(p, new THREE.CylinderGeometry(0.25, 0.22, 0.8, 20), m, x, 0.4, z);
-  put(p, new RoundedBoxGeometry(0.52, 0.04, 0.52, 2, 0.01), mat('#1f4f80', 'metal', 0.5, 0.2), x, 0.828, z);
+  put(p, new RoundedBoxGeometry(0.52, 0.04, 0.52, 2, 0.01), mat('#1f4f80', 'ceramic', 0.5, 0.2), x, 0.828, z);
 }
 
 export function dressStore(w: World): void {
@@ -178,9 +178,9 @@ export function dressStore(w: World): void {
   checkout(w.store, CHECKOUT as V2);
 
   cart(w.store, 6.6, 8.6, 0.2);
-  cart(w.store, -6.4, 3, -0.1);
+  cart(w.store, -5.35, -1.6, 0.12); // left aisle, beside the shelf run: depth for the hook / loop camera
   redBaskets(w.store, 3.4, 9.3);
-  wetFloorSign(w.store, 6.2, -3);
+  wetFloorSign(w.store, 7.3, 3.0); // out of the bread-corner camera's path
   bin(w.store, 7.4, 9.4);
 
   kit.plant(w.store, -3.4, 9.2, 1.2);

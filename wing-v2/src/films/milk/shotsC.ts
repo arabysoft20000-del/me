@@ -8,6 +8,8 @@ export function shotsC(): Shot[] {
       a: S(61), b: 0, move: 'wide_establish', set: 'dock', look: DOCK,
       cam: () => ({ pos: V(66.0, 2.2, -7.0), tgt: V(60, 1.3, -2.0), fov: 46 }),
       act: (t: number, f: Film) => {
+        const tr = f.w.dock.getObjectByName('trolley');
+        if (tr) tr.position.set(0.6, 0, -1.6); // DOCK_LOCAL.trolley
         f.put('driver', V(59.0, 0, -1.2), 0, { arms: 'down' });
       },
     },
@@ -37,11 +39,26 @@ export function shotsC(): Shot[] {
       },
     },
     {
-      id: '20 static: store worker with clipboard at checkout watching a shopper',
+      // 20: at the till a shopper (townA) unloads a pile of things onto the belt; the worker behind the counter
+      // looks straight at the shopper and the pile, smug. Low camera from inside the biscuit aisle so both faces
+      // and the belt items sit above the caption box; the door sign stays out of frame.
+      id: '20 static: store worker at the checkout watches a shopper unload a pile',
       a: S(70), b: 0, move: 'static', set: 'store', look: STORE,
-      cam: () => ({ pos: V(3.2, 1.5, 3.6), tgt: V(5, 0.69, 7.6), fov: 36 }),
-      act: (_t: number, f: Film) => {
-        f.put('worker', V(5, 0, 7.9), Math.PI, { expr: 'neutral', arms: 'hold' });
+      cam: () => ({ pos: V(2.6, 0.95, 1.0), tgt: V(4.28, 0.88, 7.47), fov: 38 }),
+      act: (t: number, f: Film) => {
+        const sp = V(3.6, 0, 7.0);
+        f.put('shopperA', sp, Math.PI / 2 + 0.7, { arms: 'point', hand: 'R', expr: 'happy', look: [0.2, -0.3] });
+        const wp = V(5.3, 0.16, 7.95); // stands on a low cashier step behind the counter
+        const toShopper = Math.atan2(sp.x - wp.x, sp.z - wp.z);
+        const toCam = Math.atan2(2.6 - wp.x, 1.0 - wp.z);
+        const dYaw = Math.atan2(Math.sin(toCam - toShopper), Math.cos(toCam - toShopper));
+        f.put('worker', wp, toShopper + 0.45 * dYaw, { expr: 'smug', arms: 'hips', look: [-0.55, -0.1] });
+        // the shopper's pile on the belt (belt top y 0.95; each item rests 8 mm above it)
+        const k = kOf(t, 28.03, 28.6);
+        f.prop('chips', V(4.2, 0.958 + 0.16, 6.78), -0.5);
+        f.prop('biscuits', V(4.45, 0.958 + 0.09, 6.72), 0.35);
+        f.prop('juice', V(4.18, 0.958 + 0.085 + 0.12 * (1 - k), 7.05), 0);
+        f.prop('candy', V(4.62, 0.958 + 0.1, 6.75), -0.3);
       },
     },
     {
@@ -93,18 +110,12 @@ export function shotsC(): Shot[] {
       },
     },
     {
-      id: '24 macro_insert: milk carton tucked in the far corner',
-      a: S(90), b: 0, move: 'macro_insert', set: 'store', look: STORE, aperture: 0.03,
+      // 24: corner #1 — the milk lives in the back-left corner: both walls meet behind the fridge wall, sign on top
+      id: '24 wide_establish: the milk corner, back left',
+      a: S(90), b: 0, move: 'dolly_push_in', set: 'store', look: STORE,
       cam: (t: number) => {
         const k = kOf(t, 36.15, 37.09);
-        return {
-          pos: lerpV(V(-6, 1.25, -8.25), V(-6, 1.25, -8.35), k),
-          tgt: V(-6, 1.16, -9.25),
-          fov: 40,
-        };
-      },
-      act: (_t: number, f: Film) => {
-        f.prop('milk', V(-6, 1.218, -9.25), 0);
+        return { pos: lerpV(V(-6.3, 1.7, -2.2), V(-6.3, 1.66, -2.6), k), tgt: V(-6.4, 1.15, -9.6), fov: 60 };
       },
     },
   ];

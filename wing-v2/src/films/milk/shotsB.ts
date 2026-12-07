@@ -153,21 +153,22 @@ export function shotsB(): Shot[] {
     });
   }
 
-  // 16 ground_track: driver rolls crates from truck into fridges (dock)
+  // 16 ground_track: the driver pushes a crate trolley off the truck toward the storeroom door (dock).
+  // Seen 3/4 front from the right, low: trolley leads screen-left (toward the door), driver behind it, both above the caption box.
   {
     const a = 22.98, b = 24.4;
     const cam = camPath(a, b,
-      { pos: V(62.6, 1.4, -4.2), tgt: V(60.2, 0.8, -1.4), fov: 44 },
-      { pos: V(62.4, 1.4, -3.7), tgt: V(60.2, 0.8, -1.4), fov: 44 });
-    
+      { pos: V(67.4, 1.2, -2.6), tgt: V(60.7, 0.66, -1.9), fov: 34 },
+      { pos: V(67.4, 1.2, -2.6), tgt: V(60.7, 0.66, -1.1), fov: 34 });
     shots.push({
-      id: '16 ground_track: driver rolls crates from truck through storeroom',
-      a: S(57), b: 0, move: 'ground_track', set: 'dock', look: DOCK,
+      id: '16 ground_track: driver pushes the crate trolley from the truck to the storeroom',
+      a: S(57), b: 0, move: 'ground_track', set: 'dock', look: DOCK, aperture: 0.2,
       cam,
       act: (t: number, f: Film) => {
-        const yaw = Math.PI; // travelling toward +z, facing store/camera side
-        f.put('driver', V(60.75, 0, -2.35), 0, { arms: 'hold' });
-        
+        const zt = -1.6 + 0.85 * kOf(t, a, b); // trolley centre z (world): from the ramp foot toward the door at z 0
+        const tr = f.w.dock.getObjectByName('trolley');
+        if (tr) tr.position.set(1.05, 0, zt); // x 61.05: clear of the ramp and the truck chassis
+        f.put('driver', V(DOCK_X + 1.05, 0, zt - 0.72), 0.4, { arms: 'carry', walk: (t - a) * 1.6, expr: 'happy' });
       },
     });
   }

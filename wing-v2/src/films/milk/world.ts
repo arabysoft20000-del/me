@@ -134,7 +134,7 @@ export function buildWorld(scene: THREE.Scene): World {
   noCast(addBox(store, 6.8, 0.3, 0.02, 4.6, bandY, 9.882, band)); // front right
 
   // Sliding glass entrance: two panels slightly open, metal frames
-  const frameMat = mat('#8a9098', 'metal', 0.35, 0.8);
+  const frameMat = mat('#8a9098', 'ceramic', 0.35, 0.8);
   const panelX = [-1.75, 1.75];
   const panelRot = [0, 0];
   panelX.forEach((px, i) => {
@@ -150,7 +150,7 @@ export function buildWorld(scene: THREE.Scene): World {
 
   // Ceiling beams (open top): 5 beams at y=4.4, spanning x -8..8
   const ceiling = new THREE.Group();
-  const beamMat = mat('#b9b2a4', 'metal', 0.5, 0.3);
+  const beamMat = mat('#b9b2a4', 'ceramic', 0.5, 0.3);
   for (const z of [-8, -4, 0, 4, 8]) {
     noCast(addBox(ceiling, 16, 0.3, 0.25, 0, 4.4, z, beamMat, 0.02));
   }
