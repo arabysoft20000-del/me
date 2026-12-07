@@ -1,0 +1,33 @@
+{
+ "id": "chatcmpl-40fe8281c7fea14d10f7f53177149184",
+ "object": "chat.completion",
+ "created": 1796666598,
+ "model": "claude-haiku-5.5",
+ "choices": [
+  {
+   "index": 0,
+   "message": {
+    "role": "assistant",
+    "content": ""
+   },
+   "finish_reason": "client_cut_wall"
+  }
+ ],
+ "usage": null,
+ "_request": {
+  "model": "claude-haiku-5.5",
+  "endpoint": "https://freemodel.in/v1/chat/completions",
+  "max_tokens": 9000,
+  "prompt_summary": "Task 1/5 (retry 3, thinking disabled): design SHOTLIST.md for milk short",
+  "messages_count": 1,
+  "extra_params": {
+   "thinking": {
+    "type": "disabled"
+   }
+  },
+  "prompt_chars": 35451
+ },
+ "_attempt": 1,
+ "_saved_at": "2026-12-07 20:05:07 EET",
+ "_elapsed_s": 110.0
+}

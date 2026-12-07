@@ -1,0 +1,148 @@
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { mat } from '../../engine/envHQ';
+import { paint } from '../../engine/paint';
+import { buildFixtures } from './fixtures';
+import { buildSignage } from './signage';
+import { buildDock } from './dock';
+
+export const STORE_X = 0;
+export const DOCK_X = 60;
+export const SUN_DIR = new THREE.Vector3(0.35, 0.9, 0.25).normalize();
+
+export function canvasTex(
+  w: number,
+  h: number,
+  draw: (g: CanvasRenderingContext2D, w: number, h: number) => void,
+): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d');
+  if (!g) throw new Error('canvasTex: no 2d context');
+  draw(g, w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+export const DOOR = new THREE.Vector3(0, 0, 10);
+export const CHECKOUT = new THREE.Vector3(5, 0, 7);
+export const DAIRY = new THREE.Vector3(-5.5, 0, -9.1);
+export const STOREROOM_DOOR = new THREE.Vector3(-1.5, 0, -10);
+export const BREAD = new THREE.Vector3(6.5, 0, -8.5);
+export const EGGS = new THREE.Vector3(-7, 0, 8);
+export const FRUIT = new THREE.Vector3(-2, 0, 8.5);
+export const TRUCK_REAR = new THREE.Vector3(60, 0, -3.5);
+
+export const AISLE_X = { left: -6, chips: -3, centre: 0, biscuits: 3, right: 6 } as const;
+export const SHELF_X = [-4.5, -1.5, 1.5, 4.5] as const;
+
+export interface World {
+  store: THREE.Group;
+  dock: THREE.Group;
+  whatIf: THREE.Group;
+  path: THREE.Group;
+}
+
+function addBox(
+  parent: THREE.Object3D,
+  w: number,
+  h: number,
+  d: number,
+  x: number,
+  y: number,
+  z: number,
+  material: THREE.Material,
+  radius = 0,
+): THREE.Mesh {
+  const geo = radius > 0
+    ? new RoundedBoxGeometry(w, h, d, 3, radius)
+    : new THREE.BoxGeometry(w, h, d);
+  const m = new THREE.Mesh(geo, material);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+
+export function buildWorld(scene: THREE.Scene): World {
+  const store = new THREE.Group();
+  store.name = 'store';
+  const dock = new THREE.Group();
+  dock.name = 'dock';
+  dock.position.set(DOCK_X, 0, 0);
+  const whatIf = new THREE.Group();
+  whatIf.name = 'whatIf';
+  whatIf.visible = false;
+  const path = new THREE.Group();
+  path.name = 'path';
+
+  // Floor: light tiles, 16 x 20 m
+  const floorMat = paint('tiles', { base: '#e8e2d4' });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(16, 20), floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  store.add(floor);
+
+  // Walls
+  const plaster = mat('#f3ead8', 'plaster', 0.8, 0);
+  const band = mat('#c8302a', 'plaster', 0.6, 0);
+  const H = 4.2;
+  const T = 0.2;
+
+  addBox(store, T, H, 20, -8.1, H / 2, 0, plaster); // left
+  addBox(store, T, H, 20, 8.1, H / 2, 0, plaster); // right
+  addBox(store, 16.4, H, T, 0, H / 2, -10.1, plaster); // back
+
+  // Front wall with 2.4 x 2.1 door opening centred at x=0
+  addBox(store, 6.8, H, T, -4.6, H / 2, 10, plaster); // left segment
+  addBox(store, 6.8, H, T, 4.6, H / 2, 10, plaster); // right segment
+  addBox(store, 2.4, H - 2.1, T, 0, 2.1 + (H - 2.1) / 2, 10, plaster); // lintel
+
+  // Red band strips, 8 mm off the inside faces
+  const bandY = 2.5;
+  addBox(store, 0.02, 0.3, 20, -7.882, bandY, 0, band); // left inside
+  addBox(store, 0.02, 0.3, 20, 7.882, bandY, 0, band); // right inside
+  addBox(store, 16, 0.3, 0.02, 0, bandY, -9.882, band); // back inside
+  addBox(store, 6.8, 0.3, 0.02, -4.6, bandY, 9.882, band); // front left
+  addBox(store, 6.8, 0.3, 0.02, 4.6, bandY, 9.882, band); // front right
+
+  // Sliding glass entrance: two panels slightly open, metal frames
+  const frameMat = mat('#8a9098', 'metal', 0.35, 0.8);
+  const panelX = [-0.6, 0.6];
+  const panelRot = [0.05, -0.05];
+  panelX.forEach((px, i) => {
+    const g = new THREE.Group();
+    g.position.set(px, 0, 10);
+    g.rotation.y = panelRot[i];
+    addBox(g, 1.2, 0.06, 0.06, 0, 0.03, 0, frameMat, 0.01); // bottom rail
+    addBox(g, 1.2, 0.06, 0.06, 0, 2.08, 0, frameMat, 0.01); // top rail
+    addBox(g, 0.05, 2.1, 0.06, -0.575, 1.05, 0, frameMat, 0.01); // outer stile
+    addBox(g, 0.05, 2.1, 0.06, 0.575, 1.05, 0, frameMat, 0.01); // inner stile
+    store.add(g);
+  });
+
+  // Ceiling beams (open top): 5 beams at y=4.4, spanning x -8..8
+  const beamMat = mat('#b9b2a4', 'metal', 0.5, 0.3);
+  for (const z of [-8, -4, 0, 4, 8]) {
+    addBox(store, 16, 0.3, 0.25, 0, 4.4, z, beamMat, 0.02);
+  }
+
+  store.traverse((o) => {
+    if (o instanceof THREE.Mesh) {
+      o.castShadow = true;
+      o.receiveShadow = true;
+    }
+  });
+
+  buildFixtures(store);
+
+  const world: World = { store, dock, whatIf, path };
+  buildSignage(world);
+  buildDock(dock);
+
+  scene.add(store, dock, whatIf, path);
+  return world;
+}

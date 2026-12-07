@@ -1,0 +1,42 @@
+{
+ "id": "chatcmpl-38d35d0d32dcf67b284df7da0ad9cbff",
+ "object": "chat.completion",
+ "created": 1796671520,
+ "model": "claude-haiku-5.5",
+ "system_fingerprint": null,
+ "choices": [
+  {
+   "index": 0,
+   "message": {
+    "role": "assistant",
+    "content": "```json\n[\n  {\"file\": \"shotsC.ts\", \"old\": \"          tgt: V(-3.2, 0.2, -5.6),\", \"new\": \"          tgt: V(-3, 0.55, -7.02),\"},\n  {\"file\": \"shotsC.ts\", \"old\": \"        f.prop('basket', V(-3.2, 0.2, -5.6), 0);\", \"new\": \"        f.put('hero', V(-3, 0, -6.6), Math.PI, { arms: 'carry' });\\n        f.carry('hero', 5);\"},\n  {\"file\": \"fixtures.ts\", \"old\": \"const GLASS = () =>\\n  new THREE.MeshPhysicalMaterial({ color: '#dff3f7', transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0 });\\n\", \"new\": \"\"},\n  {\"file\": \"fixtures.ts\", \"old\": \"  const glass = GLASS();\\n\", \"new\": \"\"},\n  {\"file\": \"fixtures.ts\", \"old\": \"  rbox(g, w, H, D, body, (x0 + x1) / 2, H / 2, z, 0.02);\", \"new\": \"  rbox(g, w, H, 0.04, body, (x0 + x1) / 2, H / 2, z - D / 2 + 0.02, 0.01);\\n  rbox(g, 0.04, H, D, body, x0 + 0.02, H / 2, z, 0.01);\\n  rbox(g, 0.04, H, D, body, x1 - 0.02, H / 2, z, 0.01);\\n  rbox(g, w, 0.04, D, body, (x0 + x1) / 2, H - 0.02, z, 0.01);\"},\n  {\"file\": \"fixtures.ts\", \"old\": \"    rbox(g, dw - 0.03, H - 0.16, FRAME_T, trim, cx, 0.12 + (H - 0.16) / 2, frameZ, 0.008);\", \"new\": \"    const fy = 0.12 + (H - 0.16) / 2, fw = dw - 0.03, fh = H - 0.16, B = 0.05;\\n    rbox(g, fw, B, FRAME_T, trim, cx, fy - fh / 2 + B / 2, frameZ, 0.008);\\n    rbox(g, fw, B, FRAME_T, trim, cx, fy + fh / 2 - B / 2, frameZ, 0.008);\\n    rbox(g, B, fh, FRAME_T, trim, cx - fw / 2 + B / 2, fy, frameZ, 0.008);\\n    rbox(g, B, fh, FRAME_T, trim, cx + fw / 2 - B / 2, fy, frameZ, 0.008);\"},\n  {\"file\": \"fixtures.ts\", \"old\": \"    const glassZ = frameFront + GAP + GLASS_T / 2;\\n    add(g, new THREE.BoxGeometry(dw - 0.07, H - 0.26, GLASS_T), glass, cx, 0.16 + (H - 0.26) / 2, glassZ);\", \"new\": \"\"},\n  {\"file\": \"fixtures.ts\", \"old\": \"    const port = add(g, new THREE.CylinderGeometry(0.1, 0.1, PORT_T, 24), GLASS(), lx + sx * 0.04, 1.45, portZ);\\n    port.rotation.x = Math.PI / 2;\\n\", \"new\": \"\"},\n  {\"file\": \"world.ts\", \"old\": \"  const glassMat = new THREE.MeshPhysicalMaterial({\\n    color: '#dff4ff',\\n    transparent: true,\\n    opacity: 0.25,\\n    roughness: 0.05,\\n    metalness: 0,\\n    clearcoat: 1,\\n  });\\n\", \"new\": \"\"},\n  {\"file\": \"world.ts\", \"old\": \"    const glass = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.02, 0.02), glassMat);\\n    glass.position.set(0, 1.04, 0);\\n    glass.castShadow = false;\\n    glass.receiveShadow = true;\\n    g.add(glass);\\n\", \"new\": \"\"},\n  {\"file\": \"signage.ts\", \"old\": \"  const glass = new THREE.Mesh(\\n    new THREE.BoxGeometry(0.88, 1.86, 0.012),\\n    new THREE.MeshStandardMaterial({ color: '#9fc8dd', transparent: true, opacity: 0.35, roughness: 0.1 }),\\n  );\\n  glass.position.set(0, 1.0, 0.4);\\n  f.add(glass);\\n\", \"new\": \"\"}\n]\n```",
+    "refusal": null
+   },
+   "logprobs": null,
+   "finish_reason": "stop"
+  }
+ ],
+ "usage": {
+  "prompt_tokens": 17222,
+  "completion_tokens": 5869,
+  "total_tokens": 23091,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 2150
+  }
+ },
+ "_request": {
+  "model": "claude-haiku-5.5",
+  "endpoint": "https://freemodel.in/v1/chat/completions",
+  "max_tokens": 14000,
+  "prompt_summary": "Fix round 5: remove glass panes (opaque in engine), shot 22 basket prop",
+  "messages_count": 1,
+  "extra_params": {},
+  "prompt_chars": 27206
+ },
+ "_attempt": 4,
+ "_saved_at": "2026-12-07 21:25:43 EET",
+ "_elapsed_s": 116.8
+}
