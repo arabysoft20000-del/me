@@ -105,8 +105,8 @@ export function shotsB(): Shot[] {
   {
     const a = 17.75, b = 19.87;
     const cam = camPath(a, b,
-      { pos: V(-0.5, 1.6, 4.5), tgt: V(1.2, 0.75, 9.0), fov: 46 },
-      { pos: V(-0.5, 1.6, 4.5), tgt: V(1.2, 0.75, 9.0), fov: 46 });
+      { pos: V(-0.5, 1.6, 4.5), tgt: V(1.2, 0.45, 9.0), fov: 46 },
+      { pos: V(-0.5, 1.6, 4.5), tgt: V(1.2, 0.45, 9.0), fov: 46 });
     shots.push({
       id: '13 wide_establish: what-if milk fridge next to the entrance',
       a: S(43), b: 0, move: 'wide_establish', set: 'store', look: STORE,

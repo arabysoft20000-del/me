@@ -91,7 +91,8 @@ export function shotsA(): Shot[] {
     move: 'wide_establish',
     set: 'store',
     look: STORE,
-    cam: lerpCam(8.57, 9.68, V(-2.8, 1.3, 0.2), V(-2.8, 1.3, 0.6), V(-3, 0.4, -4), V(-3, 0.4, -4), 56),
+    aperture: 0.03,
+    cam: lerpCam(8.57, 9.68, V(-3, 1.3, 0.2), V(-3, 1.3, 0.6), V(-3, 0.4, -4), V(-3, 0.4, -4), 56),
     act: (_t: number, f: Film) => {
       f.put('hero', V(-3, 0, -4), 0, { arms: 'down', expr: 'happy' });
     },

@@ -104,7 +104,7 @@ export function shotsC(): Shot[] {
         };
       },
       act: (_t: number, f: Film) => {
-        f.prop('milk', V(-6, 1.088, -9.25), 0);
+        f.prop('milk', V(-6, 1.218, -9.25), 0);
       },
     },
   ];

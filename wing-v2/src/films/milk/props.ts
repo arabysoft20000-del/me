@@ -127,8 +127,10 @@ export function milkCarton(): THREE.Group {
   const band = sh(new THREE.Mesh(new RoundedBoxGeometry(w + 0.002, 0.03, w + 0.002, 2, 0.003), bandM));
   band.position.y = 0.035;
   g.add(band);
-  facePlane(g, 0.07, 0.07, label('لبن', '#ffffff', '#1f5fb0', 120, 256, 256), w / 2 + 0.008);
-  facePlane(g, 0.07, 0.07, label('لبن', '#ffffff', '#1f5fb0', 120, 256, 256), -w / 2 - 0.008, Math.PI);
+  const labelFront = facePlane(g, 0.07, 0.07, label('لبن', '#ffffff', '#1f5fb0', 120, 256, 256), w / 2 + 0.008);
+  labelFront.position.y = bodyH * 0.5;
+  const labelBack = facePlane(g, 0.07, 0.07, label('لبن', '#ffffff', '#1f5fb0', 120, 256, 256), -w / 2 - 0.008, Math.PI);
+  labelBack.position.y = bodyH * 0.5;
   // drop-shadow-safe offsets: centre the carton on its origin
   body.position.y = bodyH / 2 - 0.0; // keep carton body centred around y 0.095 below
   g.position.y = 0;

@@ -81,7 +81,7 @@ export function buildWorld(scene: THREE.Scene): World {
   path.name = 'path';
 
   // Floor: light tiles, 16 x 20 m
-  const floorMat = paint('tiles', { base: '#e8e2d4' });
+  const floorMat = mat('#ebe6da', 'tile', 0.55);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(16, 20), floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
