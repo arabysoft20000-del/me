@@ -16,10 +16,10 @@ export const kOf = (t: number, a: number, b: number) => sm(clamp((t - a) / (b - 
 export const STORE: Look = {
   hemiSky: '#eef4f8',
   hemiGround: '#c9b89a',
-  hemi: 1.3,
+  hemi: 1.75,
   envKind: 'day',
   env: 1.0,
-  key: 2.6,
+  key: 2.1,
   keyColor: '#fff3e0',
   keyDir: SUN_DIR,
   fog: '#dfe9ef',

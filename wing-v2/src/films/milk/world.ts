@@ -97,7 +97,15 @@ export function buildWorld(scene: THREE.Scene): World {
   addBox(store, 60, 0.12, 10.8, 0, -0.18, 20.6, asphalt);
   addBox(store, 120, 0.12, 33.95, 0, -0.18, 43.025, outside);
   for (let x = -24; x <= 24; x += 6) {
-    addBox(store, 2, 0.008, 0.15, x, -0.116, 20.6, yellow);
+    addBox(store, 2, 0.02, 0.15, x, -0.125, 20.6, yellow);
+  }
+  addBox(store, 2.0, 0.02, 1.0, 0, 0.01, 10.9, mat('#3a3d42', 'painted'));
+  for (const sx of [-2.2, 2.2]) {
+    addBox(store, 0.9, 0.6, 0.9, sx, 0.3, 11.2, mat('#9a948a', 'plaster'));
+    const shrub = new THREE.Mesh(new THREE.SphereGeometry(0.38, 24, 16), mat('#3f7a3a', 'painted'));
+    shrub.position.set(sx, 0.9, 11.2);
+    shrub.castShadow = true;
+    store.add(shrub);
   }
 
   // Walls

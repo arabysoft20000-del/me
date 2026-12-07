@@ -115,7 +115,7 @@ function buildPath(): THREE.Group {
 
   let idx = 0;
   let segBase = 0;
-  let lastEnd = -1;
+  const placed: [number, number][] = [];
   for (let i = 0; i < PATH.length - 1; i++) {
     const [ax, az] = PATH[i];
     const [bx, bz] = PATH[i + 1];
@@ -137,11 +137,15 @@ function buildPath(): THREE.Group {
       const isArrow = idx % 4 === 3;
       const s0 = base + (isArrow ? c - 0.1 : a);
       const s1 = base + (isArrow ? c + 0.14 : a + DASH_LEN);
-      if (s0 < lastEnd + 0.05) {
+      const px = ax + ux * c;
+      const pz = az + uz * c;
+      void s0;
+      if (placed.some(([x, z]) => Math.hypot(x - px, z - pz) < 0.5)) {
         idx++;
         continue;
       }
-      lastEnd = s1;
+      void s1;
+      placed.push([px, pz]);
       const mesh = new THREE.Mesh(isArrow ? arrowGeo : dashGeo, yellow);
       mesh.position.set(ax + ux * c, isArrow ? 0.008 : 0.011, az + uz * c);
       mesh.rotation.y = theta;

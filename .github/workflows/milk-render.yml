@@ -2,7 +2,7 @@ name: Milk Render
 
 on:
   push:
-    branches: [milk]
+    branches: [milk-v1]
     paths: ['.github/workflows/milk-render.yml']
   workflow_dispatch:
     inputs:

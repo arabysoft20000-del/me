@@ -69,8 +69,8 @@ export function shotsB(): Shot[] {
   {
     const a = 14.83, b = 16.94;
     const cam = camPath(a, b,
-      { pos: V(-2.76, 0.955, -4.27), tgt: V(-3.48, 0.955, -6.6), fov: 32 },
-      { pos: V(-2.7, 0.955, -4.2), tgt: V(-3.48, 0.955, -6.6), fov: 32 });
+      { pos: V(-3.15, 0.55, -5.55), tgt: V(-3.476, 0.52, -6.6), fov: 40 },
+      { pos: V(-3.17, 0.55, -5.62), tgt: V(-3.476, 0.52, -6.6), fov: 40 });
     shots.push({
       id: '11 macro_insert: five items in both mitts, big sticker 5',
       a: S(35), b: 0, move: 'macro_insert', set: 'store', look: STORE,
@@ -79,8 +79,7 @@ export function shotsB(): Shot[] {
       act: (t: number, f: Film) => {
         f.put('hero', V(-3.6, 0, -7), 0.3, { arms: 'carry', expr: 'shocked', hand: 'L' });
         f.carry('hero', 5);
-        f.hold('hero', 'milk', 'L');
-        f.sticker(V(-3.42, 0.9, -6.41), 0.3);
+        f.sticker(V(-3.15, 0.66, -6.70), 0.3);
       },
     });
   }
