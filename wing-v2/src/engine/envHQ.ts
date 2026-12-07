@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-/* Environment Quality module (env-hq-v1): pushes a three.js set toward a Blender (Cycles/Eevee) look.
+/* Environment Quality module (env-hq-v2): pushes a three.js set toward a Blender (Cycles/Eevee) look.
  * Reusable for every short. Characters are NEVER touched: pass only the set groups.
  *   upgradeEnvironment(sets)  bevels boxes, adds world-space PBR micro-detail (wood grain, plaster, fabric weave,
  *                             tile grout, brushed metal) to albedo / roughness / normal, caps emissive (no lamp flashes)
@@ -60,7 +60,7 @@ float hqN(vec3 x){ vec3 i = floor(x); vec3 f = fract(x); f = f*f*(3.0-2.0*f);
              mix(mix(hqH(i+vec3(0,0,1)), hqH(i+vec3(1,0,1)), f.x), mix(hqH(i+vec3(0,1,1)), hqH(i+vec3(1,1,1)), f.x), f.y), f.z); }
 float hqAA(vec3 p, float freq){ return 1.0 - smoothstep(0.25, 0.5, length(fwidth(p)) * freq); }
 float hqF(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++){ s += a * hqN(p); p = p * 2.03 + 17.1; a *= 0.5; } return s; }
-// env-hq-v3 surfaces (Haiku-drafted, reviewed): subtle realistic wood (no stripes), worn plaster, floor wear
+// env-hq-v2 surfaces (Haiku-drafted, reviewed): subtle realistic wood (no stripes), worn plaster, floor wear
 vec3 hq2Wood(vec3 p, vec3 n) {
     bool horiz = abs(n.y) > 0.5;
 
@@ -301,7 +301,7 @@ export function upgradeEnvironment(roots: THREE.Object3D[], o: UpgradeOpts = {})
       const ws = me.getWorldScale(new THREE.Vector3());
       const big = Math.max(ext.x * ws.x, ext.y * ws.y, ext.z * ws.z) > 2.4;
       let kind = guess(m2, big);
-      // env-hq-v3: a big painted floor / ground (its own texture map) gets gentle wear on top: tone patches, traffic polish
+      // env-hq-v2: a big painted floor / ground (its own texture map) gets gentle wear on top: tone patches, traffic polish
       if (kind === 'none' && m2.map && big && !m2.userData.surface && !m2.transparent) {
         const up = new THREE.Vector3(0, 0, 1).applyQuaternion(me.getWorldQuaternion(new THREE.Quaternion()));
         if (g.type === 'PlaneGeometry' && up.y > 0.95) kind = 'wear';

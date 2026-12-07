@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { kit, mat } from '../../engine/envHQ';
 import { CAFE_X, OFFICE_X, STREET_X, World } from './world';
 
-// env-hq-v1 set dressing for the lawyer sets: density without blocking characters, hero props or the caption band.
+// env-hq-v2 set dressing for the lawyer sets: density without blocking characters, hero props or the caption band.
 // Every prop stands on the floor / a shelf or hangs >= 5 mm proud of a wall (no flush, co-planar pieces).
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 export function dressLawyer(w: World) {
