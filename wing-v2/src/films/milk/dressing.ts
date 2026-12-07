@@ -179,7 +179,7 @@ export function dressStore(w: World): void {
 
   cart(w.store, 6.6, 8.6, 0.2);
   cart(w.store, -6.4, 3, -0.1);
-  redBaskets(w.store, 1.8, 8.8);
+  redBaskets(w.store, 3.4, 9.3);
   wetFloorSign(w.store, 6.2, -3);
   bin(w.store, 7.4, 9.4);
 

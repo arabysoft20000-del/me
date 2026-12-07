@@ -44,10 +44,10 @@ export function shotsD(): Shot[] {
     id: '26 ots: eggs in the front-left corner, hero looks across the store',
     a: S(97), b: 0, move: 'ots', set: 'store', look: STORE,
     cam: (t) => lerpCam(t, 38.2, 39.62,
-      [-5.3, 1.6, 3.41], [-6, 0.91, 5.5],
-      [-5.3, 1.6, 3.41], [-6, 0.91, 5.5], 40, 40),
+      [-5.42, 1.5, 4.2], [-7, 0.8, 8],
+      [-5.42, 1.5, 4.2], [-7, 0.8, 8], 50, 50),
     act: (_t, f: Film) => {
-      f.put('hero', V(-6, 0, 5.5), -0.7, { expr: 'shocked', arms: 'carry', hand: 'R' });
+      f.put('hero', V(-5.6, 0, 5.6), -0.53, { expr: 'shocked', arms: 'carry', hand: 'R' });
       f.carry('hero', 5);
     },
   };
@@ -84,7 +84,7 @@ export function shotsD(): Shot[] {
     cam: (t) => lerpCam(t, 43.89, 45.78,
       [0, 11, 0.5], [0, 0, 0.49],
       [0, 19, 0.5], [0, 0, 0.49], 62, 62),
-    act: () => { /* path is environment; no hero */ },
+    act: (_t, f: Film) => { f.ceiling(false); },
   };
 
   // 30 — OTS, hero looks down at the painted path arrows
@@ -122,7 +122,7 @@ export function shotsD(): Shot[] {
     a: S(124), b: 0, move: 'static', set: 'store', look: STORE,
     cam: (t) => lerpCam(t, 124, 127, [0, 1.5, 15.5], [0, 0.55, 9.5], [0, 1.505, 15.49], [0, 0.555, 9.51], 40, 40),
     act: (_t, f: Film) => {
-      f.put('hero', V(0, 0, 9.5), 0, { expr: 'worried', arms: 'carry', hand: 'R' });
+      f.put('hero', V(0, 0, 10.8), 0, { expr: 'worried', arms: 'carry', hand: 'R' });
       f.carry('hero', 5);
     },
   };

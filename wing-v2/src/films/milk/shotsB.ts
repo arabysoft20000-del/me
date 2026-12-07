@@ -105,8 +105,8 @@ export function shotsB(): Shot[] {
   {
     const a = 17.75, b = 19.87;
     const cam = camPath(a, b,
-      { pos: V(-0.5, 1.6, 4.5), tgt: V(1.2, 1.0, 9.0), fov: 50 },
-      { pos: V(-0.5, 1.6, 4.5), tgt: V(1.2, 1.0, 9.0), fov: 50 });
+      { pos: V(-0.5, 1.6, 4.5), tgt: V(1.2, 0.75, 9.0), fov: 46 },
+      { pos: V(-0.5, 1.6, 4.5), tgt: V(1.2, 0.75, 9.0), fov: 46 });
     shots.push({
       id: '13 wide_establish: what-if milk fridge next to the entrance',
       a: S(43), b: 0, move: 'wide_establish', set: 'store', look: STORE,
@@ -157,17 +157,17 @@ export function shotsB(): Shot[] {
   {
     const a = 22.98, b = 24.4;
     const cam = camPath(a, b,
-      { pos: V(63.5, 1.3, -0.5), tgt: V(60.5, 0.2, -2), fov: 42 },
-      { pos: V(63.2, 1.3, 0.5), tgt: V(60.4, 0.2, -1), fov: 42 });
-    const dp = heroPath(a, b, V(60.6, 0, -3), V(60.3, 0, -0.8));
+      { pos: V(62.6, 1.4, -4.2), tgt: V(60.2, 0.8, -1.4), fov: 44 },
+      { pos: V(62.4, 1.4, -3.7), tgt: V(60.2, 0.8, -1.4), fov: 44 });
+    
     shots.push({
       id: '16 ground_track: driver rolls crates from truck through storeroom',
       a: S(57), b: 0, move: 'ground_track', set: 'dock', look: DOCK,
       cam,
       act: (t: number, f: Film) => {
         const yaw = Math.PI; // travelling toward +z, facing store/camera side
-        f.put('driver', dp(t), 0, { arms: 'carry', walk: (t - a) * 1.7 });
-        f.carry('driver', 0);
+        f.put('driver', V(60.75, 0, -2.35), 0, { arms: 'hold' });
+        
       },
     });
   }

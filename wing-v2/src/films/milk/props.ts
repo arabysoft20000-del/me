@@ -38,7 +38,7 @@ function label(text: string, bg: string, fg: string, px = 150, w = 512, h = 256)
 
 // plane 8 mm in front of a face; face normal +z in local space
 function facePlane(g: THREE.Group, w: number, h: number, tex: THREE.Texture, z: number, rotY = 0) {
-  const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 });
+  const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5, transparent: true, alphaTest: 0.02 });
   const p = sh(new THREE.Mesh(new THREE.PlaneGeometry(w, h), m));
   p.position.set(0, 0, z);
   p.rotation.y = rotY;

@@ -56,8 +56,8 @@ const ZONE_ITEMS: Record<Zone, Item[]> = {
   ],
   centre: [
     { k: 'bottle', w: 0.07, h: 0.16, neck: true },
-    { k: 'jug', w: 0.16, h: 0.24 },
-    { k: 'canSilver', w: 0.066, h: 0.11 },
+    { k: 'cereal', w: 0.16, h: 0.3 },
+    { k: 'canRed', w: 0.066, h: 0.11 },
   ],
   outer: [
     { k: 'canRed', w: 0.066, h: 0.11 },

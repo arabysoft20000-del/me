@@ -16,7 +16,7 @@ export const kOf = (t: number, a: number, b: number) => sm(clamp((t - a) / (b - 
 export const STORE: Look = {
   hemiSky: '#eef4f8',
   hemiGround: '#c9b89a',
-  hemi: 1.75,
+  hemi: 1.5,
   envKind: 'day',
   env: 1.0,
   key: 2.1,
@@ -28,7 +28,7 @@ export const STORE: Look = {
   tint: [1, 1, 1],
   ink: 0.45,
   bloom: 0.06,
-  bloomThreshold: 2.0,
+  bloomThreshold: 2.6,
   grade: { exposure: 1.06, lift: 0.04, gain: 1.0, sat: 1.12, contrast: 1.04, warm: 0.012 },
   shadow: [0, 0, 14],
   sky: { top: '#1f78d8', horizon: '#b8e2f6', bottom: '#c4e2f2', clouds: 0.4, cloudCol: '#ffffff', stars: 0, moon: 0, bands: 0 },

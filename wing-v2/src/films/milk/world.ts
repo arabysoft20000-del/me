@@ -43,6 +43,7 @@ export interface World {
   dock: THREE.Group;
   whatIf: THREE.Group;
   path: THREE.Group;
+  ceiling: THREE.Group;
 }
 
 function addBox(
@@ -112,32 +113,33 @@ export function buildWorld(scene: THREE.Scene): World {
   const plaster = mat('#f3ead8', 'plaster', 0.8, 0);
   const band = mat('#c8302a', 'plaster', 0.6, 0);
   const H = 4.2;
+  const noCast = (m: THREE.Object3D) => { m.userData.noCast = true; return m; };
   const T = 0.2;
 
-  addBox(store, T, H, 20, -8.1, H / 2, 0, plaster); // left
-  addBox(store, T, H, 20, 8.1, H / 2, 0, plaster); // right
-  addBox(store, 16.4, H, T, 0, H / 2, -10.1, plaster); // back
+  noCast(addBox(store, T, H, 20, -8.1, H / 2, 0, plaster)); // left
+  noCast(addBox(store, T, H, 20, 8.1, H / 2, 0, plaster)); // right
+  noCast(addBox(store, 16.4, H, T, 0, H / 2, -10.1, plaster)); // back
 
   // Front wall with 2.4 x 2.1 door opening centred at x=0
-  addBox(store, 6.8, H, T, -4.6, H / 2, 10, plaster); // left segment
-  addBox(store, 6.8, H, T, 4.6, H / 2, 10, plaster); // right segment
-  addBox(store, 2.4, H - 2.1, T, 0, 2.1 + (H - 2.1) / 2, 10, plaster); // lintel
+  noCast(addBox(store, 6.8, H, T, -4.6, H / 2, 10, plaster)); // left segment
+  noCast(addBox(store, 6.8, H, T, 4.6, H / 2, 10, plaster)); // right segment
+  noCast(addBox(store, 2.4, H - 2.1, T, 0, 2.1 + (H - 2.1) / 2, 10, plaster)); // lintel
 
   // Red band strips, 8 mm off the inside faces
   const bandY = 2.5;
-  addBox(store, 0.02, 0.3, 20, -7.882, bandY, 0, band); // left inside
-  addBox(store, 0.02, 0.3, 20, 7.882, bandY, 0, band); // right inside
-  addBox(store, 16, 0.3, 0.02, 0, bandY, -9.882, band); // back inside
-  addBox(store, 6.8, 0.3, 0.02, -4.6, bandY, 9.882, band); // front left
-  addBox(store, 6.8, 0.3, 0.02, 4.6, bandY, 9.882, band); // front right
+  noCast(addBox(store, 0.02, 0.3, 20, -7.882, bandY, 0, band)); // left inside
+  noCast(addBox(store, 0.02, 0.3, 20, 7.882, bandY, 0, band)); // right inside
+  noCast(addBox(store, 16, 0.3, 0.02, 0, bandY, -9.882, band)); // back inside
+  noCast(addBox(store, 6.8, 0.3, 0.02, -4.6, bandY, 9.882, band)); // front left
+  noCast(addBox(store, 6.8, 0.3, 0.02, 4.6, bandY, 9.882, band)); // front right
 
   // Sliding glass entrance: two panels slightly open, metal frames
   const frameMat = mat('#8a9098', 'metal', 0.35, 0.8);
-  const panelX = [-0.6, 0.6];
-  const panelRot = [0.05, -0.05];
+  const panelX = [-1.75, 1.75];
+  const panelRot = [0, 0];
   panelX.forEach((px, i) => {
     const g = new THREE.Group();
-    g.position.set(px, 0, 10);
+    g.position.set(px, 0, 10.17);
     g.rotation.y = panelRot[i];
     addBox(g, 1.2, 0.06, 0.06, 0, 0.03, 0, frameMat, 0.01); // bottom rail
     addBox(g, 1.2, 0.06, 0.06, 0, 2.08, 0, frameMat, 0.01); // top rail
@@ -147,9 +149,10 @@ export function buildWorld(scene: THREE.Scene): World {
   });
 
   // Ceiling beams (open top): 5 beams at y=4.4, spanning x -8..8
+  const ceiling = new THREE.Group();
   const beamMat = mat('#b9b2a4', 'metal', 0.5, 0.3);
   for (const z of [-8, -4, 0, 4, 8]) {
-    addBox(store, 16, 0.3, 0.25, 0, 4.4, z, beamMat, 0.02);
+    noCast(addBox(ceiling, 16, 0.3, 0.25, 0, 4.4, z, beamMat, 0.02));
   }
 
   store.traverse((o) => {
@@ -161,10 +164,12 @@ export function buildWorld(scene: THREE.Scene): World {
 
   buildFixtures(store);
 
-  const world: World = { store, dock, whatIf, path };
+  const world: World = { store, dock, whatIf, path, ceiling };
   buildSignage(world);
   buildDock(dock);
 
-  scene.add(store, dock, whatIf, path);
+  scene.add(store, dock, whatIf, path, ceiling);
+  // re-apply shadow flags after all traversals so roofless-only meshes stay non-casting
+  store.traverse((o) => { if (o instanceof THREE.Mesh) o.castShadow = !o.userData.noCast; });
   return world;
 }

@@ -92,7 +92,7 @@ export function buildDock(dock: THREE.Group): void {
 
   // roll-up door: shutter slats slightly proud of the storeroom back, drum on top
   const shutter = mat('#d8d4c8', 'metal', 0.5, 0.4);
-  for (let i = 0; i < 12; i++) add(dock, new THREE.BoxGeometry(2.96, 0.2, 0.02), shutter, 0, 0.1 + i * 0.2, -0.22);
+  for (const y of [2.6, 2.81]) add(dock, new THREE.BoxGeometry(2.96, 0.2, 0.02), shutter, 0, y, -0.22);
   add(dock, new THREE.CylinderGeometry(0.22, 0.22, 3.1, 16), mat('#8a8a8a', 'metal', 0.4, 0.6), 0, 3.25, -0.2).rotation.z = Math.PI / 2;
   // door frame posts
   add(dock, new THREE.BoxGeometry(0.12, 3.2, 0.12), mat('#4a4a4a', 'metal', 0.5, 0.6), -1.56, 1.6, -0.22);
@@ -172,10 +172,10 @@ export function buildDock(dock: THREE.Group): void {
   dock.add(tr);
   add(tr, new THREE.BoxGeometry(0.8, 0.04, 0.6), mat('#9a9a9a', 'metal', 0.5, 0.6), 0, 0.42, 0);
   for (const [x, z] of [[-0.36, -0.26], [0.36, -0.26], [-0.36, 0.26], [0.36, 0.26]]) {
-    add(tr, new THREE.CylinderGeometry(0.035, 0.035, 0.42, 8), mat('#7a7a7a', 'metal', 0.5, 0.6), x, 0.21, z);
+    add(tr, new THREE.CylinderGeometry(0.035, 0.035, 0.29, 8), mat('#7a7a7a', 'metal', 0.5, 0.6), x, 0.275, z);
   }
-  for (const [x, z] of [[-0.36, -0.26], [0.36, -0.26], [-0.36, 0.26], [0.36, 0.26]]) wheel(tr, x, 0.06, z);
-  for (let i = 0; i < 3; i++) crate(tr, -0.2 + i * 0.2, 0.44, 0, crateCols[i]);
+  for (const [x, z] of [[-0.36, -0.26], [0.36, -0.26], [-0.36, 0.26], [0.36, 0.26]]) add(tr, new THREE.CylinderGeometry(0.06, 0.06, 0.04, 14), mat('#2a2a2a', 'metal', 0.5, 0.6), x, 0.06, z).rotation.z = Math.PI / 2;
+  crate(tr, 0, 0.44 + 0.008, 0, crateCols[0]);
   add(tr, new THREE.CylinderGeometry(0.02, 0.02, 1.0, 8), mat('#5a5a5a', 'metal', 0.5, 0.6), 0.4, 0.9, -0.3).rotation.z = 0.15;
 
   // cones

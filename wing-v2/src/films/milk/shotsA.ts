@@ -51,7 +51,7 @@ export function shotsA(): Shot[] {
     move: 'dolly_push_in',
     set: 'store',
     look: STORE,
-    cam: lerpCam(3.38, 5.01, V(1.6, 1.25, 5.0), V(1.45, 1.22, 5.3), V(-0.9, 0.85, 7.9), V(-0.9, 0.85, 7.9), 46),
+    cam: lerpCam(3.38, 5.01, V(1.6, 1.25, 5.0), V(1.45, 1.22, 5.3), V(-0.55, 0.85, 7.7), V(-0.55, 0.85, 7.7), 50),
     act: (_t: number, f: Film) => {
       f.put('hero', V(0, 0, 7.5), Math.PI, { arms: 'down', expr: 'shocked', look: [-0.6, 0] });
     },

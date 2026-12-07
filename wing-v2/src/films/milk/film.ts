@@ -165,6 +165,11 @@ export class Film {
     this.w.whatIf.visible = on;
   }
 
+  /** shows or hides the ceiling beams (e.g. top-down shots), this frame only */
+  ceiling(on: boolean) {
+    this.w.ceiling.visible = on;
+  }
+
   private look(l: Look) {
     this.hemi.color.set(l.hemiSky);
     this.hemi.groundColor.set(l.hemiGround);
@@ -194,6 +199,7 @@ export class Film {
     this.yaws.clear();
     for (const o of this.cache.values()) o.visible = false;
     this.w.whatIf.visible = false;
+    this.w.ceiling.visible = true;
 
     this.core.begin();
     shot.act?.(t, this);

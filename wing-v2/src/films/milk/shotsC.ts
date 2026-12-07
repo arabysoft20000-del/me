@@ -6,9 +6,9 @@ export function shotsC(): Shot[] {
     {
       id: '17 wide_establish: loading dock, truck backing in, crates filling the fridge back',
       a: S(61), b: 0, move: 'wide_establish', set: 'dock', look: DOCK,
-      cam: () => ({ pos: V(65, 2.6, 4), tgt: V(60, 1.2, -3), fov: 46 }),
+      cam: () => ({ pos: V(66.0, 2.2, -7.0), tgt: V(60, 1.3, -2.0), fov: 46 }),
       act: (t: number, f: Film) => {
-        f.put('driver', V(61.5, 0, -3), 0, { arms: 'carry', walk: t * 1.7 });
+        f.put('driver', V(59.0, 0, -1.2), 0, { arms: 'down' });
       },
     },
     {
@@ -98,13 +98,13 @@ export function shotsC(): Shot[] {
       cam: (t: number) => {
         const k = kOf(t, 36.15, 37.09);
         return {
-          pos: lerpV(V(-6, 1.3, -8.1), V(-6, 1.3, -8.2), k),
-          tgt: V(-6, 1.3, -9.1),
-          fov: 34,
+          pos: lerpV(V(-6, 1.25, -8.25), V(-6, 1.25, -8.35), k),
+          tgt: V(-6, 1.16, -9.25),
+          fov: 40,
         };
       },
       act: (_t: number, f: Film) => {
-        f.prop('milk', V(-6, 1.3, -9.1), 0);
+        f.prop('milk', V(-6, 1.088, -9.25), 0);
       },
     },
   ];
