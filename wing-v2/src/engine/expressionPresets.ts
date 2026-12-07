@@ -30,8 +30,8 @@ export interface FacePreset {
 }
 
 /* expr-v2 (Bible §24.5): every preset must read in half a second on a phone and differ from the other eleven by at
- * least two strong cues (mouth shape, eye shape, an FX). Ranges: brow raise -0.022..0.05 m, brow angle -0.8..0.65 rad,
- * eyeScale 1..1.42, pupil 0.42..1.1. Body shape and colour are never touched (flush/tears/steam are overlays). */
+ * least two strong cues (mouth shape, eye shape, an FX). Ranges: brow raise -0.022..0.05 m, brow angle -0.78..0.62 rad,
+ * eyeScale 1..1.42, pupil 0.42..1.12 (flush > 0.5 adds the /// hatch marks). Body shape and colour are never touched (flush/tears/steam are overlays). */
 export const PRESETS: Record<Expr, FacePreset> = {
   neutral: { rig: { ...FACES.neutral }, blush: 0, cheek: 0, loop: 'none' },
   happy: {

@@ -96,10 +96,10 @@ export class Lab {
       const a = this.actors[0];
       a.place(0, 0, -0.9, 0.12);
       this.stage.draw('b0', f, { arms: f >= 62 && f < 94 ? 'hips' : 'down' });
-      cam.fov = 34;
-      cam.position.set(0.35, 1.25, 1.55);
+      cam.fov = 38; // expr-v2: room above the head for the bigger surprise jump + steam
+      cam.position.set(0.35, 1.3, 1.55);
       cam.updateProjectionMatrix();
-      cam.lookAt(0, 0.95, -0.9);
+      cam.lookAt(0, 1.05, -0.9);
     }
     cam.updateMatrixWorld();
     s.updateMatrixWorld();

@@ -829,7 +829,7 @@ export class BeanActor {
       const dot = new THREE.Mesh(new THREE.SphereGeometry(0.0135, 20, 14), qm);
       dot.position.set(0, 0.002, 0);
       for (const m of [tube, cap, end, dot]) { m.castShadow = false; m.receiveShadow = false; m.layers.set(2); g.add(m); }
-      g.position.set(0.25, 1.29, 0.22);
+      g.position.set(0.17, 1.36, 0.28);
       g.visible = false;
       inner.add(g);
       this.questionG = g;
@@ -892,7 +892,7 @@ export class BeanActor {
     this.questionG.visible = q > 0.01;
     if (this.questionG.visible) {
       this.questionG.scale.setScalar(q);
-      this.questionG.position.y = 1.29 + 0.012 * Math.sin(t * 5);
+      this.questionG.position.y = 1.36 + 0.012 * Math.sin(t * 5);
       this.questionG.rotation.z = -0.18 + 0.08 * Math.sin(t * 3.3);
     }
   }
