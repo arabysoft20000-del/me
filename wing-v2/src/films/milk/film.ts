@@ -64,8 +64,6 @@ export class Film {
     this.key.castShadow = true;
     this.key.shadow.bias = -0.0003;
     this.key.shadow.normalBias = 0.02;
-    this.key.shadow.radius = 8;
-    this.key.shadow.blurSamples = 16;
     this.key.shadow.camera.near = 1;
     this.key.shadow.camera.far = 140;
     this.w = buildWorld(s);
@@ -78,6 +76,8 @@ export class Film {
       sets: [w.store, w.dock],
       dress: [() => dressStore(w), () => dressDock(w)],
     });
+    this.key.shadow.radius = 6;
+    this.key.shadow.blurSamples = 16;
     for (const [who, role] of CAST) {
       const a = new BeanActor(BEAN_SPECS[role]);
       this.actors.set(who, a);
