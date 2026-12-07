@@ -1,0 +1,16 @@
+# Milk v1 — §19.2 stills score (round 16, commit after 76916c3)
+12 key stills: f0015 f0125 f0270 f0477 f0565 f0710 f0750 f0870 f1100 f1165 f1345 f1533. framing_check: PASS (32 shots, mean 1.60 s, 25 under 2 s, longest 3.31 s). co-planar lifts: 0. Voice sha256 4ccaf885… unchanged. ACES (no AgX).
+
+| # | Category | Score | Item failing / note | Shot | Fix |
+|---|---|---|---|---|---|
+| 1 | Story & logic | 0.75 | shot 20 "worker watching a shopper": no shopper in frame; bread corner (shot 25) not in this still set | 20 | add hero/shopper passing in foreground |
+| 2 | Hook 0–3 s | 0.75 | frame 1 is hero's back entering a store, not a strange act; reads but low pull | 1 | start on the far-away milk / a stronger first image |
+| 3 | Pacing & cuts | 1.0 | guard pass; "5" has its macro (11) | — | — |
+| 4 | Framing & staging | 0.5 | shot 16 driver from behind dominates frame, trolley push not readable (§19.1 #6) | 16 | reframe 3/4 front, trolley in front of driver |
+| 5 | Lighting & legibility | 1.0 | day frames bright, readable | — | — |
+| 6 | Characters & acting | 0.75 | worker's eyeline goes nowhere (#17) | 20 | |
+| 7 | Set/props/env §22.6 | 0.5 | partial red sign top-left shot 3 (#21); trolley handle/pole + driver tray show stripe noise texture | 3, 16 | crop sign out; matte metal on trolley parts |
+| 8 | Captions & FX | 0.75 | shot 32 caption "خارج" touches bottom of the armful | 32 | raise cam target / move hero 0.3 m back |
+| 9 | Ending & loop | 0.75 | type B: hero on same spot/size as frame 0 (facing vs back), held 2.65 s; not measured to ±5% | 32 | measure |
+| 10 | Technical | 0.75 | stripe/moiré on trolley metal (#29) | 16, 17 | |
+| | **Total** | **7.5 / 10** | below gate 9.5; categories 4 and 7 at 0.5 | | |
