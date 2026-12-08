@@ -2,6 +2,7 @@
 // npx esbuild scripts/test_framing_guard.ts --bundle --platform=node --outfile=/tmp/tfg.js --log-level=warning && node /tmp/tfg.js
 import { checkShots, inferMoveFromLabel, LIMITS, ShotRow } from '../src/pacing/framing_guard';
 import RICKS33 from '../src/pacing/ricks33_stats.json';
+import RICKS10 from '../src/pacing/ricks10_stats.json';
 import { ANGLE_PLANS, coverBeat, MOVE_NAMES, MoveName } from '../src/pacing/angle_presets';
 
 let fails = 0;
@@ -35,7 +36,11 @@ function pad(prefix: number[]): number[] {
 check('LIMITS come from ricks33_stats.json', LIMITS.cpmLo === RICKS33.rules['SH-01_cuts_per_min'].lo && LIMITS.under2Min === RICKS33.rules['SH-02_share_under2_min'] && LIMITS.over4Max === RICKS33.rules.share_over4_max);
 check('data block is the 33 shorts / 981 shots', RICKS33.n_shorts === 33 && RICKS33.n_shots === 981);
 check('bands match the measured p10/p90', Math.abs(LIMITS.cpmLo - 23.47) < 0.01 && Math.abs(LIMITS.cpmHi - 36.2) < 0.01 && Math.abs(LIMITS.meanLo - 1.66) < 0.01 && Math.abs(LIMITS.meanHi - 2.56) < 0.01 && LIMITS.medianMax === 2.17 && Math.abs(LIMITS.under2Min - 0.45) < 0.01 && Math.abs(LIMITS.over3Max - 0.309) < 0.001 && Math.abs(LIMITS.over4Max - 0.169) < 0.001 && LIMITS.shortestMin === 0.4 && LIMITS.shortestFloor === 0.3);
-check('one camera max 5.0 s, move over 4.0 s (Araby 2026-12-08 correction)', LIMITS.oneCameraMax === 5 && LIMITS.moveOver === 4);
+check('v4.0 limits come from ricks10_stats.json', LIMITS.movingOneCameraMax === RICKS10.rules.moving_one_camera_max_s && LIMITS.eventLo === RICKS10.rules.event_interval_s.lo && LIMITS.hardCutsMax === RICKS10.rules.hard_cuts_warn_max);
+check('v4.0 numbers: moving hold 6.5 s, static 0.6 s, push 3–9%, events 1.18–2.06 s, motion ≥ 54%, dissolve 6–9 f, cuts ≤ 11', LIMITS.movingOneCameraMax === 6.5 && LIMITS.staticNoPushMax === 0.6 && LIMITS.microPushLo === 0.03 && LIMITS.microPushHi === 0.09 && LIMITS.eventLo === 1.18 && LIMITS.eventHi === 2.06 && LIMITS.motionMin === 0.54 && LIMITS.dissolveLo === 6 && LIMITS.dissolveHi === 9 && LIMITS.hardCutsMax === 11);
+check('the 5.0 s one-camera cap is gone from both data blocks', !('one_camera_max' in RICKS33.rules) && !('oneCameraMax' in LIMITS));
+check('ricks10 keeps both Spike hard-cut counts', RICKS10.videos[0].hard_cuts === 11 && RICKS10.spike_effect_detail.hard_cuts === '4-5');
+check('ricks10 table reproduces the channel means', Math.abs(RICKS10.recomputed_from_table.event_interval_s - 1.59) < 0.01 && Math.abs(RICKS10.recomputed_from_table.motion_pct - 71.3) < 0.1 && RICKS10.recomputed_from_table.hard_cuts === 4.7 && RICKS10.recomputed_from_table.dissolves === 6 && RICKS10.recomputed_from_table.fly_throughs === 10.1);
 
 // a valid 30-shot list (33.1 cuts/min, mean 1.81 s), all declared moves
 const valid = () => rows(Array(30).fill(D / 30), mix);
@@ -80,24 +85,35 @@ check('range at D=54.37 is 22..32, target 29', (() => { const s = checkShots(val
   check('share over 4 s 20% fails (max 16.9%)', has(r.failures, /20\.0% of shots over 4 s/), r.failures.join(' | '));
   check('that fixture fails only the over-4 share', r.failures.length === 1, r.failures.join(' | '));
 }
-// one camera <= 5.0 s, no exceptions
+// v4.0: a moving camera holds up to 6.5 s (the 5.0 s cap is retired)
 {
-  const r = checkShots(rows(pad([5.5]), (i) => (i === 0 ? { move: 'crane_up', mechanism: 'ceiling slides' } : mix(i))), D);
-  check('5.5 s moving shot with a named mechanism still fails (one camera max 5.0 s)', has(r.failures, /s0 is 5\.50 s; one camera holds at most 5\.0 s/), r.failures.join(' | '));
-  const ok = checkShots(rows(pad([5.0]), (i) => (i === 0 ? { move: 'crane_up' } : mix(i))), D);
-  check('5.0 s moving shot passes', ok.ok, ok.failures.join(' | '));
-  const old = checkShots(rows(pad([8.37]), (i) => (i === 0 ? { move: 'crane_up', mechanism: 'm' } : mix(i))), D);
-  check('the old 8.37 s mechanism allowance is gone', has(old.failures, /one camera holds at most 5\.0 s/), old.failures.join(' | '));
+  const ok = checkShots(rows(pad([6.47]), (i) => (i === 0 ? { move: 'dolly_push_in' } : mix(i))), D);
+  check('6.47 s moving shot passes (Spike counter push-in)', !has(ok.failures, /s0 is/), ok.failures.join(' | '));
+  const r = checkShots(rows(pad([6.8]), (i) => (i === 0 ? { move: 'crane_up', mechanism: 'ceiling slides' } : mix(i))), D);
+  check('6.8 s moving shot fails (moving camera max 6.5 s), mechanism grants nothing', has(r.failures, /s0 is 6\.80 s; a moving camera holds at most 6\.5 s/), r.failures.join(' | '));
+  const five = checkShots(rows(pad([5.5]), (i) => (i === 0 ? { move: 'crane_up' } : mix(i))), D);
+  check('5.5 s moving shot no longer fails a one-camera cap', !has(five.failures, /s0 is 5\.50/), five.failures.join(' | '));
 }
-// over 4 s needs a camera move
+// over 3 s needs a camera move
 {
-  const r = checkShots(rows(pad([4.5]), (i) => (i === 0 ? { move: 'static' } : mix(i))), D);
-  check('4.5 s static shot fails (over 4.0 s needs a move)', has(r.failures, /s0 is 4\.50 s; over 4\.0 s needs a camera move/), r.failures.join(' | '));
+  const r = checkShots(rows(pad([4.5]), (i) => (i === 0 ? { move: 'static', microPush: 0.06 } : mix(i))), D);
+  check('4.5 s static shot fails even with a micro push (over 3 s needs a move)', has(r.failures, /s0 is 4\.50 s; over 3\.0 s needs a camera move/), r.failures.join(' | '));
+  const u = checkShots(rows(pad([3.5]), (i) => (i === 0 ? {} : mix(i))), D);
+  check('3.5 s shot with undeclared move fails', has(u.failures, /s0 is 3\.50 s; over 3\.0 s needs a camera move/), u.failures.join(' | '));
 }
-// over 3 s needs a move
+// static camera over 0.6 s needs a 3–9% micro push
 {
-  const r = checkShots(rows(pad([3.5]), (i) => (i === 0 ? {} : mix(i))), D);
-  check('3+ s shot with undeclared move fails', has(r.failures, /is over 3 s and has no camera move/), r.failures.join(' | '));
+  const d = pad([1.2]);
+  const none = checkShots(rows(d, (i) => (i === 0 ? { move: 'static', microPush: 0 } : mix(i))), D);
+  check('1.2 s static shot with 0% push fails', has(none.failures, /s0 is a 1\.20 s static shot; micro push 0\.0% outside 3\.0%–9\.0%/), none.failures.join(' | '));
+  const big = checkShots(rows(d, (i) => (i === 0 ? { move: 'static', microPush: 0.12 } : mix(i))), D);
+  check('static shot with 12% push fails', has(big.failures, /micro push 12\.0% outside/), big.failures.join(' | '));
+  const good = checkShots(rows(d, (i) => (i === 0 ? { move: 'static', microPush: 0.06 } : mix(i))), D);
+  check('static shot with 6% push passes', !has(good.failures, /s0/), good.failures.join(' | '));
+  const miss = checkShots(rows(d, (i) => (i === 0 ? { move: 'static' } : mix(i))), D);
+  check('static shot with no microPush: data-missing warning, not a failure', !has(miss.failures, /s0/) && has(miss.warnings, /data missing: s0 is a 1\.20 s static shot with no microPush/), miss.failures.join(' | ') + ' / ' + miss.warnings.join(' | '));
+  const short = checkShots(rows(pad([0.5]), (i) => (i === 0 ? { move: 'static' } : mix(i))), D);
+  check('0.5 s static shot needs no push', !has(short.warnings, /s0 is a/) && !has(short.failures, /s0/));
 }
 // shortest shot
 {
@@ -146,7 +162,7 @@ check('range at D=54.37 is 22..32, target 29', (() => { const s = checkShots(val
 {
   const run = rows(Array(30).fill(D / 30), (i) => ({ move: i < 4 ? 'dolly_push_in' : MIX[i % MIX.length] }));
   const r = checkShots(run, D);
-  check('3+ moving run warns (not fails)', r.ok && has(r.warnings, /consecutive moving/), r.warnings.join(' | '));
+  check('v4.0: a run of moving shots no longer warns', r.ok && !has(r.warnings, /consecutive moving/) && r.stats.movingRunMax >= 4, r.warnings.join(' | '));
 }
 {
   const und = checkShots(rows(Array(30).fill(D / 30), () => ({})), D);
@@ -155,6 +171,52 @@ check('range at D=54.37 is 22..32, target 29', (() => { const s = checkShots(val
 {
   const st = checkShots(rows(Array(30).fill(D / 30), (i) => ({ move: i % 2 ? 'static' : 'dolly_push_in' })), D);
   check('static share 50% warns (Ricks p90 39.6%), does not fail', st.ok && has(st.warnings, /static share 50\.0% outside/), st.warnings.join(' | '));
+}
+
+// v4.0 SH-08 camera-event interval
+{
+  // 30 shots over 54.37 s: shot starts alone = 1.81 s per event
+  const full = checkShots(rows(Array(30).fill(D / 30), (i) => ({ ...mix(i), camEvents: i % 2 })), D); // 45 events -> 1.21 s
+  check('events 1.21 s with all camEvents declared passes', !has(full.failures, /SH-08/) && full.stats.eventsComplete && full.stats.events === 45, full.failures.join(' | '));
+  const slow = checkShots(rows(Array(24).fill(D / 24), (i) => ({ ...mix(i), camEvents: 0 })), D); // 2.27 s
+  check('events 2.27 s (complete data) fails over 2.06 s', has(slow.failures, /SH-08: camera event every 2\.27 s .* outside 1\.18–2\.06/), slow.failures.join(' | '));
+  const fast = checkShots(rows(Array(30).fill(D / 30), (i) => ({ ...mix(i), camEvents: 2 })), D); // 90 events -> 0.60 s
+  check('events 0.60 s (complete data) fails under 1.18 s', has(fast.failures, /SH-08: camera event every 0\.60 s/), fast.failures.join(' | '));
+  const miss = checkShots(valid(), D);
+  check('no camEvents: data-missing warning with the upper bound, not a failure', miss.ok && has(miss.warnings, /data missing: camEvents on 0 of 30 shots; camera event interval ≤ 1\.81 s/), miss.warnings.join(' | '));
+  const part = checkShots(rows(Array(30).fill(D / 30), (i) => ({ ...mix(i), camEvents: i < 10 ? 4 : undefined })), D); // 70 events -> 0.78 s
+  check('partial camEvents already under 1.18 s fails', has(part.failures, /SH-08: camera event every 0\.78 s from shot starts \+ declared camEvents alone/), part.failures.join(' | '));
+}
+// motion share
+{
+  const low = checkShots(rows(Array(30).fill(D / 30), (i) => ({ ...mix(i), motion: 0.5 })), D);
+  check('declared motion 50% warns (under 54%), does not fail', low.ok && has(low.warnings, /^motion share 50\.0% under 54\.0%/), low.warnings.join(' | '));
+  const hi = checkShots(rows(Array(30).fill(D / 30), (i) => ({ ...mix(i), motion: 0.72 })), D);
+  check('declared motion 72% does not warn', !has(hi.warnings, /motion share/) && Math.abs(hi.stats.motionShare - 0.72) < 1e-9, hi.warnings.join(' | '));
+  const est = checkShots(valid(), D);
+  check('no motion field: data-missing warning with an estimate (80% = 4 of 5 moves)', has(est.warnings, /data missing: motion on 0 of 30 shots; estimate .* 80\.0%/), est.warnings.join(' | '));
+}
+// transitions
+{
+  const tr = (t: ShotRow['transition'], f?: number) => (i: number) => ({ ...mix(i), transition: t, transitionFrames: f });
+  const cuts = checkShots(rows(Array(30).fill(D / 30), tr('cut')), D);
+  check('29 hard cuts warns (over 11), does not fail', cuts.ok && has(cuts.warnings, /29 hard cuts, over 11/) && cuts.stats.hardCuts === 29, cuts.warnings.join(' | '));
+  const mixT = checkShots(rows(Array(30).fill(D / 30), (i) => ({ ...mix(i), transition: i % 3 === 0 ? 'cut' : i % 3 === 1 ? 'dissolve' : 'fly', transitionFrames: i % 3 === 1 ? 7 : undefined })), D);
+  check('9 cuts + 7-frame dissolves + flys: no transition warning', !has(mixT.warnings, /hard cuts|dissolve of|data missing: transition/) && mixT.stats.hardCuts === 9 && mixT.stats.dissolves === 10 && mixT.stats.flys === 10, mixT.warnings.join(' | '));
+  const longD = checkShots(rows(Array(30).fill(D / 30), tr('dissolve', 15)), D);
+  check('15-frame dissolve warns (6–9)', has(longD.warnings, /dissolve of 15 frames outside 6–9/), longD.warnings.join(' | '));
+  const miss = checkShots(valid(), D);
+  check('no transitions: data-missing warning', has(miss.warnings, /data missing: transition on 0 of 29 cuts/), miss.warnings.join(' | '));
+}
+// framing size
+{
+  const SZ = ['wide', 'mcu', 'ecu', 'medium', 'insert'];
+  const ok = checkShots(rows(Array(30).fill(D / 30), (i) => ({ ...mix(i), size: SZ[i % SZ.length] })), D);
+  check('alternating sizes: no size warning', !has(ok.warnings, /framing size/), ok.warnings.join(' | '));
+  const twice = checkShots(rows(Array(30).fill(D / 30), (i) => ({ ...mix(i), size: i === 4 ? 'wide' : SZ[i % SZ.length] })), D);
+  check('same size twice in a row warns (s4→s5 wide)', twice.ok && has(twice.warnings, /same framing size twice in a row: s4→s5 \(wide\)/), twice.warnings.join(' | '));
+  const miss = checkShots(valid(), D);
+  check('no sizes: data-missing warning', has(miss.warnings, /data missing: framing size on 0 of 30/), miss.warnings.join(' | '));
 }
 
 // angle presets

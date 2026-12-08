@@ -7,7 +7,7 @@ Source: docs/ricks33/RicksClips_33_ShotAnalysis.json (33 Shorts, 981 shots, meas
 Method: each metric is computed per Short, then min / p10 / p50 / p90 / max across the 33 Shorts
 (linear-interpolation percentiles, same as numpy's default). Cuts/min = shots / sum(shot durations) x 60.
 Static share is inferred: a shot counts as static when its camera_note contains "ثابت" (static / almost static);
-the dataset has no explicit static field. Rules (Bible v3.2 SH-01..SH-03): hard band = p10..p90, target = p50.
+the dataset has no explicit static field. Rules (Bible v4.0: shot-length bands of SH-01..SH-03; camera/transition limits are in ricks10_stats.json): hard band = p10..p90, target = p50.
 """
 import hashlib, json, sys
 from pathlib import Path
@@ -72,12 +72,9 @@ def build():
         'SH-02_share_under2_min': b['share_under2']['p10'],
         'share_over3_max': b['share_over3']['p90'],
         'share_over4_max': b['share_over4']['p90'],
-        # Araby correction 2026-12-08 02:43-02:44 EET: the dataset's long tail is inflated (the detector merged soft
-        # cuts / dissolves / big moves; eQR3pgMiUF0 shot 15, logged 10.1 s, changes camera at ~28, ~29 and ~32 s).
-        # So the long-shot limits are policy, not the data p90 (8.0 s): one camera holds at most 5.0 s, no exceptions,
-        # and any shot over 4.0 s needs a camera move.
-        'one_camera_max': 5.0,
-        'move_required_over': 4.0,
+        # Bible v4.0 (2026-12-08): the 33-short set was read from 1 fps storyboards, so it cannot see 6-9 frame
+        # dissolves and its long merged shots are unreliable. Long-shot and camera-motion limits now come from the
+        # 10-video frame-level analysis (src/pacing/ricks10_stats.json); the 5.0 s one-camera cap is retired.
         'data_longest_p90_not_used': b['longest']['p90'],
         'shortest_min': b['shortest']['p10'],
         'shortest_hard_floor': b['shortest']['min'],
@@ -91,9 +88,11 @@ def build():
         'generator': 'wing-v2/scripts/ricks33_stats.py',
         'method': 'per-Short metric, then min/p10/p50/p90/max across the Shorts (linear percentiles). '
                   'cuts_per_min = shots / sum(durations) * 60. static_share inferred from camera_note containing "ثابت".',
-        'long_shot_correction': 'Araby 2026-12-08 02:43-02:44 EET: Ricks never holds one camera for 6 s; dataset entries over 5 s '
-                                'were checked and contain angle changes (eQR3pgMiUF0 shot 15: logged 10.1 s, camera changes at '
-                                '~28, ~29, ~32 s at 1 fps). Hard max for one camera 5.0 s; over 4.0 s needs a camera move.',
+        'long_shot_correction': 'Araby 2026-12-08 02:43-02:44 EET: dataset entries over 5 s contain angle changes the 1 fps '
+                                'detector merged (eQR3pgMiUF0 shot 15). Superseded 2026-12-08 (Bible v4.0): long-shot, motion '
+                                'and transition limits now come from src/pacing/ricks10_stats.json (10-video frame-level analysis).',
+        'scope_v4': 'Bible v4.0: only the shot-length bands (cuts/min, mean, median, shares, shortest) and the camera-mix warnings '
+                    'are taken from this file. Its transition mix (93% hard cuts) and its long-shot tail are not used.',
         'approved': 'Araby 2026-12-08 02:41 EET: "انا عايز بالظبط زي ما كان انت محلل 33 فيديو بتوع ريكس كليبس" / "نحن كل اللي غيرناه الشخصيات بس"',
         'n_shorts': len(data),
         'n_shots': len(all_shots),
