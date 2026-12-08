@@ -42,7 +42,7 @@ jobs:
           TMPDIR: ${{ runner.temp }}/rt
         run: |
           mkdir -p "$RUNNER_TEMP/rt" frames
-          TOTAL=$(python3 -c "import json,math;w=json.load(open('src/films/yellow/words.json'));print(math.ceil((w[-1]['e']+0.45)*30))")
+          TOTAL=$(python3 -c "import json,math;w=json.load(open('src/films/yellow/words.json'));print(round((w[-1]['e']+0.45)*30))")
           END_FRAME=$(( TOTAL - 1 ))
           PER=$(( (TOTAL + SLICES - 1) / SLICES ))
           START=$(( ${{ matrix.slice }} * PER ))
