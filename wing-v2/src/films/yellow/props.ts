@@ -422,7 +422,8 @@ export function coneSensor(col: string) {
   const g = new THREE.Group();
   mesh(new THREE.CylinderGeometry(0.58, 0.64, 0.3, 40), mat('#f3e6ee', 'painted', 0.5), g, 0, 0.15, 0);
   mesh(new THREE.ConeGeometry(0.46, 1.5, 40), mat(col, 'painted', 0.45), g, 0, 0.3 + 0.75, 0);
-  const bulbM = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.0, roughness: 0.25 });
+  const bulbM = new THREE.MeshStandardMaterial({ color: '#4a4650', emissive: col, emissiveIntensity: 0.0, roughness: 0.25 });
+  bulbM.userData.on = col;
   const bulb = mesh(new THREE.SphereGeometry(0.2, 24, 16), bulbM, g, 0, 1.92, 0);
   bulb.castShadow = false;
   mesh(new THREE.TorusGeometry(0.2, 0.025, 8, 32), mat('#ffffff', 'painted', 0.4), g, 0, 1.78, 0).rotation.x = Math.PI / 2;
@@ -431,7 +432,7 @@ export function coneSensor(col: string) {
 
 /** a beam of light: a soft tinted cylinder between two points (unit cylinder, scaled per frame) */
 export function beam(col: string, r = 0.09) {
-  const m = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.35, transparent: true, opacity: 0.55, roughness: 0.4, depthWrite: false });
+  const m = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.35, transparent: true, opacity: 0.78, roughness: 0.4, depthWrite: false });
   const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 20, 1, true), m);
   o.castShadow = false;
   o.receiveShadow = false;

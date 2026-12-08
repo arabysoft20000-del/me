@@ -13,7 +13,7 @@ on:
       total_frames:
         description: 'Total frames (floor(duration x 30)); clamped to composition length'
         required: false
-        default: '1866'
+        default: '1864'
       quality:
         description: '0 = one subframe a frame; 1 = motion blur (slower)'
         required: false

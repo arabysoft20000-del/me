@@ -35,7 +35,7 @@ export const CONE_X = [-1.0, 0, 1.0].map((x) => X.hall + x);
 export const CONE_Z = -1.3;
 export const SLOT = V(X.hall + 2.05, 0, CONE_Z);
 export const BRAIN = V(X.hall, 3.25, -4.3);
-export const HERO_HALL = V(X.hall - 1.15, 0, -0.1);
+export const HERO_HALL = V(X.hall - 1.55, 0, -0.75);
 export const PLANT = V(X.nature, 0, -2.2);
 export const BUNCH = V(X.nature + 0.32, 1.95, -1.95);
 export const HERO_NATURE = V(X.nature - 0.85, 0, -1.45);
@@ -158,8 +158,8 @@ export function buildWorld(scene: THREE.Scene): World {
   const bowl = mixBowl();
   bowl.g.position.copy(BOWL).add(V(0, 0.008, 0));
   R.add(bowl.g);
-  const pourRed = mesh(new THREE.CylinderGeometry(0.035, 0.03, 1, 12), mat('#e0261c', 'painted', 0.25), R, 0, 0, 0, 'pourRed');
-  const pourGreen = mesh(new THREE.CylinderGeometry(0.035, 0.03, 1, 12), mat('#1fae3a', 'painted', 0.25), R, 0, 0, 0, 'pourGreen');
+  const pourRed = mesh(new THREE.CylinderGeometry(0.022, 0.018, 1, 12), mat('#e0261c', 'painted', 0.25), R, 0, 0, 0, 'pourRed');
+  const pourGreen = mesh(new THREE.CylinderGeometry(0.022, 0.018, 1, 12), mat('#1fae3a', 'painted', 0.25), R, 0, 0, 0, 'pourGreen');
   pourRed.visible = pourGreen.visible = false;
   // brushes in a jar
   mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.16, 20), mat('#9ad0e8', 'ceramic', 0.3), R, TABLE.x + 0.62, TABLE.y + 0.088, TABLE.z - 0.25);
@@ -201,7 +201,9 @@ export function buildWorld(scene: THREE.Scene): World {
     for (let i = 0; i < COLS; i++) {
       const k = (j * COLS + i) * 4;
       const r = px[k], g = px[k + 1], b = px[k + 2];
-      const yellow = r > 150 && g > 120 && b < 120;
+      // the banana, zoomed in: a fat crescent band through the middle of the wall (only R + G lit there)
+      const u = (i - COLS / 2 + 0.5) / (COLS / 2), v = (j - ROWS * 0.5 + 0.5) / (ROWS / 2);
+      const yellow = Math.abs(v - 0.35 * u * u + 0.12) < 0.32 && Math.abs(u) < 0.92;
       const L = yellow ? [true, true, false] : [r > 200, g > 110, b > 120];
       lit.push(L);
       L.forEach((on, c) => (on ? counts[c]++ : counts[3]++));
@@ -242,8 +244,8 @@ export function buildWorld(scene: THREE.Scene): World {
   };
   const irisM = new THREE.MeshStandardMaterial({ map: irisTex(), roughness: 0.3 });
   cap(EYE_R + 0.014, 0.52, irisM, 'iris');
-  cap(EYE_R + 0.03, 0.22, new THREE.MeshStandardMaterial({ color: '#06060a', roughness: 0.2 }), 'pupil');
-  const cornea = cap(EYE_R + 0.09, 0.62, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.03, transparent: true, opacity: 0.12, depthWrite: false }), 'cornea');
+  cap(EYE_R + 0.03, 0.22, new THREE.MeshBasicMaterial({ color: '#000000' }), 'pupil');
+  const cornea = cap(EYE_R + 0.09, 0.62, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.03, transparent: true, opacity: 0.04, depthWrite: false }), 'cornea');
   cornea.castShadow = false;
   cornea.userData.noHQ = true;
   // red veins as thin tubes over the white
@@ -278,11 +280,11 @@ export function buildWorld(scene: THREE.Scene): World {
     s.g.scale.setScalar(0.78);
     s.g.position.set(CONE_X[i] - X.hall, 0, CONE_Z);
     HL.add(s.g);
-    const light = new THREE.PointLight(col, 0, 5.5, 1.6);
+    const light = new THREE.PointLight(col, 0, 4.5, 1.4);
     light.position.set(CONE_X[i], 1.9, CONE_Z + 0.45);
     scene.add(light);
     cones.push({ bulbM: s.bulbM, light, tip: V(CONE_X[i], 1.5, CONE_Z) });
-    sign(HL, [names[i]], V(CONE_X[i] - X.hall, 0.12, CONE_Z + 0.53), 0, 0.72, 0.22, col, '#ffffff', { board: '#ffffff' });
+    sign(HL, [names[i]], V(CONE_X[i] - X.hall, 0.82, CONE_Z + 0.24), 0, 0.5, 0.17, col, '#ffffff', { board: '#ffffff' });
   });
   // the empty yellow slot: a bare drum, a dashed ring and a crossed-out sign
   mesh(new THREE.CylinderGeometry(0.45, 0.5, 0.24, 40), mat('#d8c8d4', 'painted', 0.6), HL, SLOT.x - X.hall, 0.12, SLOT.z, 'emptySlot');
@@ -309,13 +311,13 @@ export function buildWorld(scene: THREE.Scene): World {
   mesh(new THREE.CylinderGeometry(0.55, 0.75, 2.5, 40), mat('#f3e6ee', 'painted', 0.5), HL, 0, 1.25, BRAIN.z, 'brainTower');
   const bt = brainTex();
   for (const s of [-1, 1]) {
-    const h = mesh(new THREE.SphereGeometry(0.62, 48, 32), new THREE.MeshStandardMaterial({ map: bt, roughness: 0.55 }), HL, s * 0.3, BRAIN.y, BRAIN.z, 'brain');
+    const h = mesh(new THREE.SphereGeometry(0.42, 48, 32), new THREE.MeshStandardMaterial({ map: bt, roughness: 0.55 }), HL, s * 0.2, BRAIN.y, BRAIN.z, 'brain');
     h.scale.set(0.78, 0.82, 1.15);
   }
   const brainGlow = new THREE.PointLight('#ffe14a', 0, 4, 1.5);
   brainGlow.position.copy(BRAIN).add(V(0, 0.4, 1.2));
   scene.add(brainGlow);
-  const bubble = sign(HL, ['أصفر!'], V(0, 4.55, BRAIN.z + 0.2), 0, 1.5, 0.6, '#ffd21a', '#3a2a00', { board: '#ffffff' });
+  const bubble = sign(HL, ['أصفر!'], V(0, 4.2, BRAIN.z + 0.2), 0, 1.2, 0.5, '#ffd21a', '#3a2a00', { board: '#ffffff' });
   bubble.visible = false;
   const cables: THREE.CatmullRomCurve3[] = [];
   cones.forEach((c, i) => {
@@ -365,8 +367,8 @@ export function buildWorld(scene: THREE.Scene): World {
     b.rotation.set(0, (k - 1) * 0.5 - 1.3, 1.25);
     bunch.add(b);
   }
-  sign(N, [], V(SPECTRUM.x - X.nature, SPECTRUM.y, SPECTRUM.z), -0.32, 1.9, 1.0, '#26263a', '#ffffff', { draw: spectrumDraw });
-  for (const dx of [-0.8, 0.8]) {
+  sign(N, [], V(SPECTRUM.x - X.nature, SPECTRUM.y, SPECTRUM.z), -0.32, 1.45, 1.0, '#26263a', '#ffffff', { draw: spectrumDraw });
+  for (const dx of [-0.62, 0.62]) {
     const post = box(N, 0.07, SPECTRUM.y, 0.07, mat('#6a4a2a', 'wood', 0.7), SPECTRUM.x - X.nature + dx * Math.cos(0.32), SPECTRUM.y / 2 - 0.25, SPECTRUM.z - 0.06 + dx * Math.sin(0.32));
     void post;
   }
@@ -381,7 +383,7 @@ export function buildWorld(scene: THREE.Scene): World {
   // ================================================================ LAB (x = 240)
   const L = sets.lab;
   floor(L, 14, 12, mat('#d6dae0', 'tile', 0.6));
-  box(L, 12, 4.8, 0.2, flat('#f6f6f2', 0.92), 0, 2.4, WALL_Z - 0.1, 'whiteWall');
+  box(L, 12, 4.8, 0.2, flat('#cfcfcc', 0.95), 0, 2.4, WALL_Z - 0.1, 'whiteWall');
   box(L, 0.2, 4.8, 10, flat('#3a4a6a', 0.9), -5.2, 2.4, 0, 'labLeft');
   box(L, 0.2, 4.8, 10, flat('#3a4a6a', 0.9), 5.2, 2.4, 0, 'labRight');
   const lamps: World['lamps'] = [];
@@ -391,13 +393,13 @@ export function buildWorld(scene: THREE.Scene): World {
     s.g.position.set(x - X.lab, 0, LAMP_Z);
     L.add(s.g);
     s.head.lookAt(SPOT_AIM[i].clone().add(V(-X.lab, 0, 0)).add(V(X.lab, 0, 0)));
-    const spot = new THREE.SpotLight(lampCols[i], 0, 14, 0.16, 0.3, 1.2);
+    const spot = new THREE.SpotLight(lampCols[i], 0, 14, 0.16, 0.25, 1.0);
     spot.position.set(x, 1.45, LAMP_Z - 0.2);
     spot.target.position.copy(SPOT_AIM[i]);
     scene.add(spot, spot.target);
     lamps.push({ lensM: s.lensM, spot, head: s.head });
   });
-  sign(L, ['16,000,000', 'لون'], V(-3.2, 2.45, WALL_Z + 0.01), 0, 1.6, 1.3, '#1d1f2a', '#ffffff', { draw: swatchDraw, size: 130 });
+  sign(L, ['16,000,000 لون'], V(3.1, 2.45, WALL_Z + 0.01), 0, 1.6, 1.3, '#1d1f2a', '#ffffff', { draw: swatchDraw, size: 150 });
   // easel with the blueprint
   const easel = new THREE.Group();
   easel.position.set(-2.9 + 0.0, 0, -0.9);
@@ -413,7 +415,7 @@ export function buildWorld(scene: THREE.Scene): World {
   box(L, 0.4, 0.18, 0.3, mat('#d0402a', 'painted', 0.5), 3.7, 1.034, -1.75);
 
   // rays (scene root, aimed per frame)
-  const rays = { yellow: beam('#ffe21a', 0.12), red: beam('#ff2a1a', 0.1), green: beam('#22ff3a', 0.1), sun: beam('#fff3a0', 0.16) };
+  const rays = { yellow: beam('#ffe21a', 0.1), red: beam('#ff2a1a', 0.09), green: beam('#22ff3a', 0.09), sun: beam('#ffe21a', 0.05) };
   for (const r of Object.values(rays)) {
     r.visible = false;
     scene.add(r);

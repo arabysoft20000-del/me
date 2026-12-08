@@ -113,6 +113,9 @@ export class Film implements FilmApi {
     const x = new THREE.Vector3().crossVectors(y, z).normalize();
     g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
     this.w.mag.lensZoom.visible = zoom;
+    // keep the sub-pixel stripes upright in the world whatever the handle's angle
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(g.quaternion.clone().invert());
+    this.w.mag.lensZoom.rotation.z = -Math.atan2(-up.x, up.y);
   }
 
   paint(pour: number, mix: number) {
@@ -138,7 +141,8 @@ export class Film implements FilmApi {
     [r, g, b].forEach((k, i) => {
       const c = this.w.cones[i];
       c.bulbM.emissiveIntensity = 0.35 * k;
-      c.light.intensity = 7 * k;
+      c.bulbM.color.set('#4a4650').lerp(new THREE.Color(c.bulbM.userData.on as string), k);
+      c.light.intensity = 16 * k;
     });
   }
   pulses(r: number | null, g: number | null, b: number | null) {
@@ -162,7 +166,7 @@ export class Film implements FilmApi {
     [r, g, b].forEach((k, i) => {
       const l = this.w.lamps[i];
       l.lensM.emissiveIntensity = 0.35 * k;
-      l.spot.intensity = 38 * k;
+      l.spot.intensity = 60 * k;
     });
   }
   holdBanana(who: Who, side: 'L' | 'R') {
