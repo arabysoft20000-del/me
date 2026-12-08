@@ -176,29 +176,29 @@ const PHONE = F(0, -1.6, 0.25, 2.6, { fov: 46 }); // whole phone on its stand
 const BANANA = F(0, -1.6, 0.92, 1.85, { fov: 40 }); // the banana on the screen
 const MACRO = F(0, -1.45, 1.05, 1.75, { fov: 36 }); // sub-pixel grid
 const TWO_A = F(-0.45, -0.5, -0.05, 2.75, { fov: 50 }); // June + phone
-const JUNE_MCU = F(JUNE_A.x, JUNE_A.z, 0.72, 1.72, { fov: 44, az: 0.15 });
+const JUNE_FULL = (az: number, k = 1, fov = 44) => F(JUNE_A.x, JUNE_A.z, -0.05, 1.72, { fov, az, k });
 const WINDOW = F(3.3, -2.4, 0.85, 3.15, { fov: 44 });
 const REALBAN = F(3.3, -2.4, 0.9, 1.75, { fov: 40, elev: 0.2 });
 // Workshop framings
 const WS_WIDE = F(B.x - 1.2, -1.0, 0.0, 2.95, { fov: 54, az: -0.3 });
-const WS_EASEL = F(B.x - 2.8, -1.0, 0.6, 2.85, { fov: 46, az: 0.1 });
-const RAY_MCU = F(RAY.x, RAY.z, 0.85, 1.85, { fov: 44, az: 0.12 });
+const WS_EASEL = F(B.x - 2.8, -1.0, -0.05, 2.85, { fov: 52, az: 0.1 });
+const RAY_MCU = F(RAY.x, RAY.z, -0.05, 1.85, { fov: 44, az: 0.12 });
 const BENCH_HI = F(B.x, -0.8, 0.95, 2.2, { fov: 46, az: 1.0, elev: 0.55, k: 1.3 });
 const VAT_TOP = F(B.x, -0.7, 1.3, 1.78, { fov: 40, az: 0.25, elev: 0.95, k: 1.5 });
-const JUNE_VAT = F(B.x + 0.42, -0.2, 0.25, 1.9, { fov: 46, az: 0.1 });
+const JUNE_VAT = F(B.x + 0.42, -0.2, -0.05, 1.9, { fov: 46, az: 0.1 });
 // Eye chamber framings
-const IRIS = F(C.x, -4.1, 2.5, 5.3, { fov: 50, k: 0.75, elev: 0 });
+const IRIS = F(C.x, -4.1, 2.2, 5.6, { fov: 50, elev: 0 }); // the whole iris ring
 const CH_WIDE = F(C.x - 0.1, -1.8, 0.0, 2.75, { fov: 60, az: 1.2, elev: 0.18 });
 const CONE = (x: number, z: number) => F(C.x + x, z, 0.7, 2.62, { fov: 44 });
 const QMARK = F(C.x + 2.2, -1.6, 0.7, 2.4, { fov: 44, az: -0.2 });
-const BEAM_HI = F(C.x - 0.8, -3.0, 2.6, 4.6, { fov: 50, elev: -0.05 });
+const BEAM_HI = F(C.x - 0.6, -3.0, 1.3, 5.6, { fov: 64, elev: 0 }); // whole iris + whole beam
+const TOWER = (az: number, k = 1) => F(C.x - 1.45, -1.5, 0.7, 5.15, { fov: 64, az, elev: 0, k }); // cones up to the brain
 const RG = F(C.x - 1.45, -1.8, 0.7, 2.75, { fov: 46 });
 const BRAIN = F(C.x - 1.45, -1.2, 3.55, 5.15, { fov: 46, elev: -0.12 });
 // Lab framings
 const LAB_WIDE = F(D.x, D.z - 0.3, -0.05, 2.6, { fov: 56, k: 1.16 });
 const LAB_HALO = F(D.x, D.z - 0.3, -0.05, 3.55, { fov: 56, k: 1.08 });
-const ENG_MCU = F(ENG.x, ENG.z, 0.75, 1.75, { fov: 44, az: 0.2 });
-const LAMP = (x: number) => F(D.x + x, D.z - 1.0, 1.15, 2.3, { fov: 40, elev: 0.1 });
+const BULBS = (az: number, k = 1) => F(D.x, D.z - 1.0, 0.45, 2.75, { fov: 44, az, elev: 0.08, k }); // the three bulbs
 
 // ---------------------------------------------------------------------------------------------
 // World state: every shot starts from rest and sets only what it shows
@@ -228,6 +228,9 @@ function rest(f: Film) {
   for (const l of [w.coneRedLight, w.coneGreenLight, w.coneBlueLight]) l.intensity = 1.6;
   w.brainMat.emissiveIntensity = 0.06;
   w.brainLight.intensity = 0;
+  w.iris.visible = false; // shown only in its own two shots, never cropped by a frame edge
+  w.labBlueMat.emissiveIntensity = 0.12;
+  w.labBlueLight.intensity = 0;
   w.brain.visible = false; // shown only in the brain shots (it hangs at the chamber's top-left corner)
   w.leverPivot.rotation.x = -0.55;
   w.labRedMat.emissiveIntensity = 0.12;
@@ -303,11 +306,13 @@ function buildShots(): Shot[] {
       },
     },
     {
-      id: 's03_snapScreen', a: W.screen0, b: W.loupe, look: STUDIO, hand: 1.1, shutterMax: 0.25,
-      cam: snap(W.screen0, W.loupe, PHONE, tightFrom(PHONE, 0.92, 1.85)),
-      act: (t, f) => rest(f),
+      id: 's03_room', a: W.screen0, b: W.loupe, look: STUDIO, hand: 0.9,
+      cam: mv(W.screen0, W.loupe, F(-0.4, -0.5, -0.05, 2.75, { fov: 54, az: 0.55, elev: 0.45, k: 1.05 }), F(-0.4, -0.5, -0.05, 2.75, { fov: 54, az: 0.45, elev: 0.38, k: 0.98 })),
+      act: (t, f) => {
+        rest(f);
+        f.put('june', JUNE_A, { face: 'smirk', arms: 'point', turn: 0.35, talk: mouth(t) });
+      },
     },
-    // ---------- the loupe comes in over the banana ----------
     {
       id: 's04_loupe', a: W.loupe, b: W.banana, look: STUDIO, hand: 0.9,
       cam: mv(W.loupe, W.banana, F(0, -1.6, 0.3, 2.55, { fov: 46, az: 0.12 }), F(0, -1.6, 0.6, 2.2, { fov: 44, az: 0.06 })),
@@ -342,13 +347,13 @@ function buildShots(): Shot[] {
       },
     },
     {
-      id: 's07_dots', a: W.dots, b: W.how0, look: MACRO_RGB, hand: 0.9,
-      cam: mv(W.dots, W.how0, F(-0.12, -1.45, 1.2, 1.62, { fov: 34 }), F(0.14, -1.45, 1.2, 1.62, { fov: 34 })),
+      id: 's07_dots', a: W.dots, b: W.how0, look: STUDIO, hand: 0.9,
+      cam: mv(W.dots, W.how0, F(0, -1.6, 0.3, 2.55, { fov: 42, az: 0.7, elev: 0.08 }), F(0, -1.6, 0.3, 2.55, { fov: 42, az: 0.55, elev: 0.08, k: 0.95 })),
       act: (t, f) => {
         rest(f);
-        const r = t >= W.red0 ? 3.2 : 1.0;
-        const g = t >= W.green0 ? 3.2 : 1.0;
-        macroState(f, r, g, 0.04);
+        f.world.loupe.visible = true;
+        f.world.loupe.position.set(0.05, 1.42, -1.15);
+        macroState(f, t >= W.red0 ? 3.0 : 1.2, t >= W.green0 ? 3.0 : 1.2, 0.04);
       },
     },
     {
@@ -361,13 +366,13 @@ function buildShots(): Shot[] {
     },
     {
       id: 's09_bright', a: W.bright, b: W.paint, look: STUDIO, hand: 1.1, shutterMax: 0.25,
-      cam: snap(W.bright, W.paint, PHONE, tightFrom(PHONE, 0.95, 1.82)),
+      cam: snap(W.bright, W.paint, JUNE_FULL(-0.35, 1.3, 50), tightFrom(JUNE_FULL(-0.35, 1.3, 50), -0.05, 1.72)),
       act: (t, f) => {
         rest(f);
         f.world.phoneGlowLight.intensity = 2.5 + 2 * smoothstep(W.bright, W.bright + 0.25, t);
+        f.put('june', JUNE_A, { face: 'shock', arms: 'flail', armsFrom: 'shrug', armsK: smoothstep(W.bright, W.bright + 0.2, t), turn: 0.3, emanata: 1, talk: mouth(t) });
       },
     },
-    // ---------- painter's workshop: red + green paint = brown ----------
     {
       id: 's10_workshop', a: W.paint, b: W.art, dissolve: true, look: WORKSHOP, hand: 0.85,
       cam: mv(W.paint, W.art, off(V(0, 1.4, 0.4), WS_WIDE), WS_WIDE, easeInOutCubic),
@@ -380,7 +385,7 @@ function buildShots(): Shot[] {
     },
     {
       id: 's11_easel', a: W.art, b: W.but0, look: WORKSHOP, hand: 0.85,
-      cam: mv(W.art, W.but0, F(B.x - 2.8, -1.0, 0.6, 2.85, { fov: 46, az: 0.1, k: 1.1 }), WS_EASEL),
+      cam: mv(W.art, W.but0, F(B.x - 2.8, -1.0, -0.05, 2.85, { fov: 52, az: 0.1, k: 1.08 }), WS_EASEL),
       act: (t, f) => {
         rest(f);
         f.world.vatLiquidMat.color.set('#b04a2a');
@@ -389,7 +394,7 @@ function buildShots(): Shot[] {
     },
     {
       id: 's12_but', a: W.but0, b: W.mix, look: WORKSHOP, hand: 1.1, shutterMax: 0.25,
-      cam: snap(W.but0, W.mix, F(RAY.x, RAY.z, 0.85, 1.85, { fov: 44, az: 0.12, k: 1.35 }), RAY_MCU),
+      cam: snap(W.but0, W.mix, F(RAY.x, RAY.z, -0.05, 1.85, { fov: 50, az: 0.12, k: 1.3 }), tightFrom(F(RAY.x, RAY.z, -0.05, 1.85, { fov: 50, az: 0.12, k: 1.3 }), -0.05, 1.85)),
       act: (t, f) => {
         rest(f);
         f.world.vatLiquidMat.color.set('#b04a2a');
@@ -421,7 +426,7 @@ function buildShots(): Shot[] {
     },
     {
       id: 's15_notYellow', a: W.notYellow, b: W.how1, look: WORKSHOP, hand: 1.2, shutterMax: 0.25,
-      cam: snap(W.notYellow, W.how1, F(RAY.x, RAY.z, 0.85, 1.95, { fov: 44, az: -0.1, k: 1.3 }), F(RAY.x, RAY.z, 0.85, 1.95, { fov: 44, az: -0.1 })),
+      cam: snap(W.notYellow, W.how1, F(RAY.x, RAY.z, -0.05, 1.95, { fov: 50, az: -0.1, k: 1.3 }), tightFrom(F(RAY.x, RAY.z, -0.05, 1.95, { fov: 50, az: -0.1, k: 1.3 }), -0.05, 1.95)),
       act: (t, f) => {
         rest(f);
         f.put('ray', RAY, { face: 'shock', arms: 'flail', armsFrom: 'raise', armsK: smoothstep(W.notYellow, W.notYellow + 0.25, t), turn: 0.1, emanata: 1 });
@@ -429,7 +434,7 @@ function buildShots(): Shot[] {
     },
     {
       id: 's16_juneVat', a: W.how1, b: W.screen1, look: WORKSHOP, hand: 0.95,
-      cam: mv(W.how1, W.screen1, F(B.x + 0.42, -0.2, 0.25, 1.9, { fov: 46, az: 0.1, k: 1.1 }), JUNE_VAT),
+      cam: mv(W.how1, W.screen1, F(B.x + 0.42, -0.2, -0.05, 1.9, { fov: 46, az: 0.1, k: 1.08 }), JUNE_VAT),
       act: (t, f) => {
         rest(f);
         f.put('june', B.clone().add(JUNE_B), { face: 'determined', arms: 'point', armsFrom: 'shrug', armsK: smoothstep(W.how1, W.how1 + 0.4, t), turn: -0.35, talk: mouth(t) }, true);
@@ -437,12 +442,15 @@ function buildShots(): Shot[] {
     },
     // ---------- back to the screen: the secret is not in the screen ----------
     {
-      id: 's17_screen', a: W.screen1, b: W.secret0, dissolve: true, look: STUDIO, hand: 0.85,
-      cam: mv(W.screen1, W.secret0, F(0, -1.6, 0.25, 2.6, { fov: 46, k: 1.15 }), F(0, -1.6, 0.6, 2.2, { fov: 44 })),
-      act: (t, f) => rest(f),
+      id: 's17_rayShrug', a: W.screen1, b: W.secret0, look: WORKSHOP, hand: 0.9,
+      cam: mv(W.screen1, W.secret0, F(RAY.x + 0.3, RAY.z, -0.05, 1.95, { fov: 46, az: 0.35, k: 1.12 }), F(RAY.x + 0.3, RAY.z, -0.05, 1.95, { fov: 46, az: 0.25 })),
+      act: (t, f) => {
+        rest(f);
+        f.put('ray', RAY, { face: 'worried', arms: 'shrug', armsFrom: 'hips', armsK: smoothstep(W.screen1, W.screen1 + 0.35, t), turn: 0.25 });
+      },
     },
     {
-      id: 's18_notScreen', a: W.secret0, b: W.secret1, look: STUDIO, hand: 1.0,
+      id: 's18_notScreen', a: W.secret0, b: W.secret1, dissolve: true, look: STUDIO, hand: 1.0,
       cam: mv(W.secret0, W.secret1, F(-0.45, -0.5, -0.05, 2.75, { fov: 50, az: 0.12 }), F(-0.45, -0.5, -0.05, 2.75, { fov: 50, az: 0.08, k: 1.06 })),
       act: (t, f) => {
         rest(f);
@@ -451,7 +459,7 @@ function buildShots(): Shot[] {
     },
     {
       id: 's19_juneEye', a: W.secret1, b: W.inside, look: STUDIO, hand: 0.9,
-      cam: mv(W.secret1, W.inside, F(JUNE_A.x, JUNE_A.z, 0.72, 1.72, { fov: 44, az: 0.15, k: 1.25 }), JUNE_MCU),
+      cam: mv(W.secret1, W.inside, JUNE_FULL(0.35, 1.12), JUNE_FULL(0.3)),
       act: (t, f) => {
         rest(f);
         f.put('june', JUNE_A, { face: 'smirk', arms: 'up', armsFrom: 'cross', armsK: smoothstep(W.secret1, W.secret1 + 0.4, t), turn: 0.2, talk: mouth(t) });
@@ -460,8 +468,11 @@ function buildShots(): Shot[] {
     // ---------- inside your eye ----------
     {
       id: 's20_iris', a: W.inside, b: W.has, dissolve: true, look: EYE_CHAMBER, hand: 0.8,
-      cam: mv(W.inside, W.has, IRIS, F(C.x, -1.8, 0.0, 4.6, { fov: 50, elev: 0.08 }), easeInOutCubic),
-      act: (t, f) => rest(f),
+      cam: mv(W.inside, W.has, IRIS, F(C.x, -3.0, 1.2, 5.6, { fov: 56, elev: 0.02 }), easeInOutCubic),
+      act: (t, f) => {
+        rest(f);
+        f.world.iris.visible = true;
+      },
     },
     {
       id: 's21_three', a: W.has, b: W.only, look: EYE_CHAMBER, hand: 0.9,
@@ -507,9 +518,10 @@ function buildShots(): Shot[] {
     // ---------- yellow light falls between red and green ----------
     {
       id: 's25_beam', a: W.light, b: W.falls, dissolve: true, look: EYE_CHAMBER, hand: 0.85,
-      cam: mv(W.light, W.falls, BEAM_HI, F(C.x - 1.2, -2.2, 1.3, 3.9, { fov: 48, elev: 0.05 }), easeInOutCubic),
+      cam: mv(W.light, W.falls, off(V(0, 0, 0.4), BEAM_HI), BEAM_HI),
       act: (t, f) => {
         rest(f);
+        f.world.iris.visible = true;
         beam(f, smoothstep(W.light, W.light + 0.6, t));
       },
     },
@@ -524,23 +536,22 @@ function buildShots(): Shot[] {
     },
     {
       id: 's27_fire', a: W.fires, b: W.brain0, look: EYE_CHAMBER, hand: 1.0,
-      cam: mv(W.fires, W.brain0, RG, F(C.x - 1.45, -1.8, 0.7, 2.75, { fov: 46, k: 0.95 })),
+      cam: mv(W.fires, W.brain0, RG, F(C.x - 1.45, -1.8, 0.7, 2.75, { fov: 46, az: 0.12, k: 1.02 })),
       act: (t, f) => {
         rest(f);
         beam(f, 1);
         conesRG(f, smoothstep(W.fires, W.fires + 0.4, t));
-        orbs(f, 0.12 * smoothstep(W.fires + 0.8, W.brain0, t));
       },
     },
     {
       id: 's28_toBrain', a: W.brain0, b: W.yellow0, look: EYE_CHAMBER, hand: 0.9,
-      cam: mv(W.brain0, W.yellow0, F(C.x - 1.45, -1.6, 1.6, 3.6, { fov: 50, elev: 0 }), BRAIN, easeInOutCubic),
+      cam: mv(W.brain0, W.yellow0, TOWER(0.1), TOWER(0.05, 0.95)),
       act: (t, f) => {
         rest(f);
         f.world.brain.visible = true;
         beam(f, 1);
         conesRG(f, 1);
-        orbs(f, lerp(0.12, 1, easeInOutSine(remap(t, W.brain0, W.yellow0 - 0.05))));
+        orbs(f, easeInOutSine(remap(t, W.brain0, W.yellow0 - 0.05)));
         brainFlash(f, 0.15 * smoothstep(W.yellow0 - 0.4, W.yellow0, t));
       },
     },
@@ -565,10 +576,11 @@ function buildShots(): Shot[] {
     },
     {
       id: 's31_caught', a: W.caught, b: W.what, look: LAB, hand: 1.0,
-      cam: mv(W.caught, W.what, F(ENG.x, ENG.z, 0.75, 1.75, { fov: 44, az: 0.35, k: 1.15 }), ENG_MCU),
+      cam: mv(W.caught, W.what, F(D.x, D.z - 0.3, -0.05, 2.6, { fov: 56, az: 0.12, k: 1.2 }), F(D.x, D.z - 0.3, -0.05, 2.6, { fov: 56, az: 0.08, k: 1.12 })),
       act: (t, f) => {
         rest(f);
         f.put('eng', ENG, { face: 'smirk', arms: 'point', armsFrom: 'hips', armsK: smoothstep(W.caught, W.caught + 0.35, t), turn: 0.3, talk: mouth(t) });
+        f.put('wire', WIRE, { face: 'laugh', arms: 'belly', turn: -0.3 }, true);
       },
     },
     {
@@ -587,11 +599,7 @@ function buildShots(): Shot[] {
     },
     {
       id: 's33_lamps', a: W.lit, b: W.eyeSent, look: LAB, hand: 0.9,
-      cam: (t) => {
-        const k = easeInOutSine(remap(t, W.lampR - 0.2, W.lampG + 0.1));
-        const A = LAMP(-0.82), Bl = LAMP(0.82);
-        return { pos: drift(A.pos.clone().lerp(Bl.pos, k), t, 0.8), tgt: A.tgt.clone().lerp(Bl.tgt, k), fov: 40 };
-      },
+      cam: mv(W.lit, W.eyeSent, BULBS(-0.12, 1.16), BULBS(0.12, 1.1)),
       act: (t, f) => {
         rest(f);
         f.world.leverPivot.rotation.x = lerp(-0.55, 0.55, smoothstep(W.lit, W.lit + 0.3, t));
@@ -600,11 +608,13 @@ function buildShots(): Shot[] {
     },
     {
       id: 's34_eyeAgain', a: W.eyeSent, b: W.brain1, look: EYE_CHAMBER, hand: 0.9,
-      cam: mv(W.eyeSent, W.brain1, RG, F(C.x - 1.45, -1.6, 1.6, 3.6, { fov: 50, elev: 0 }), easeInOutCubic),
+      cam: mv(W.eyeSent, W.brain1, TOWER(-0.35, 1.02), TOWER(-0.25, 0.97)),
       act: (t, f) => {
         rest(f);
+        f.world.brain.visible = true;
         conesRG(f, 1);
-        orbs(f, 0.7 * easeInOutSine(remap(t, W.eyeSent + 0.3, W.brain1)));
+        orbs(f, 0.95 * easeInOutSine(remap(t, W.eyeSent + 0.2, W.brain1)));
+        brainFlash(f, 0.4 * smoothstep(W.brain1 - 0.4, W.brain1, t));
       },
     },
     {
@@ -621,23 +631,25 @@ function buildShots(): Shot[] {
     // ---------- not only yellow: 16 million colours ----------
     {
       id: 's36_trick', a: W.trick, b: W.three, dissolve: true, look: STUDIO, hand: 0.9,
-      cam: mv(W.trick, W.three, F(JUNE_A.x, JUNE_A.z, 0.72, 1.72, { fov: 44, az: -0.1, k: 1.2 }), F(JUNE_A.x, JUNE_A.z, 0.72, 1.72, { fov: 44, az: -0.12 })),
+      cam: mv(W.trick, W.three, JUNE_FULL(-0.3, 1.1), JUNE_FULL(-0.35)),
       act: (t, f) => {
         rest(f);
         f.put('june', JUNE_A, { face: 'determined', arms: 'point', turn: -0.2, talk: mouth(t) }, true);
       },
     },
     {
-      id: 's37_three', a: W.three, b: W.phone, look: MACRO_RGB, hand: 0.9,
-      cam: mv(W.three, W.phone, off(V(-0.1, 0, 0), MACRO), off(V(0.1, 0, -0.1), MACRO)),
+      id: 's37_three', a: W.three, b: W.phone, dissolve: true, look: LAB, hand: 0.85,
+      cam: mv(W.three, W.phone, BULBS(0.22, 1.18), BULBS(0.16, 1.1)),
       act: (t, f) => {
         rest(f);
-        macroState(f, 2.0, 2.0, 2.2);
-        f.world.phoneGlowLight.color.set('#ffffff');
+        f.world.leverPivot.rotation.x = 0.55;
+        lamps(f, 1, 1);
+        f.world.labBlueMat.emissiveIntensity = 2.0;
+        f.world.labBlueLight.intensity = 8;
       },
     },
     {
-      id: 's38_16m', a: W.phone, b: W.magenta, look: STUDIO, hand: 0.85,
+      id: 's38_16m', a: W.phone, b: W.magenta, dissolve: true, look: STUDIO, hand: 0.85,
       cam: mv(W.phone, W.magenta, F(0, -1.6, 0.92, 1.85, { fov: 40, k: 0.9 }), F(0, -1.6, 0.25, 2.6, { fov: 46, k: 1.05 }), easeOutCubic),
       act: (t, f) => {
         rest(f);
@@ -689,10 +701,11 @@ function buildShots(): Shot[] {
     // ---------- your screen never made yellow ----------
     {
       id: 's42_never', a: W.never, b: W.invents, look: STUDIO, hand: 0.85,
-      cam: mv(W.never, W.invents, F(0, -1.6, 0.6, 2.2, { fov: 44, k: 1.1 }), F(0, -1.6, 0.92, 1.85, { fov: 40, k: 0.85 })),
+      cam: mv(W.never, W.invents, F(-0.45, -0.5, -0.05, 2.75, { fov: 50, az: 0.5, k: 1.05 }), F(-0.45, -0.5, -0.05, 2.75, { fov: 50, az: 0.42 })),
       act: (t, f) => {
         rest(f);
         if (t >= W.never5) macroState(f, 2.0, 2.0, 0.04);
+        f.put('june', JUNE_A, { face: 'determined', arms: 'cross', turn: 0.3, talk: mouth(t) });
       },
     },
     {
@@ -720,7 +733,7 @@ function buildShots(): Shot[] {
     },
     {
       id: 's45_end', a: W.now, b: W.end, look: STUDIO, hand: 0.75,
-      cam: mv(W.now, W.end, F(0, -1.6, 0.6, 2.2, { fov: 44, k: 1.05 }), F(0, -1.6, 1.0, 1.75, { fov: 38 }), easeInOutCubic),
+      cam: mv(W.now, W.end, F(0, -1.6, 0.6, 2.2, { fov: 44, k: 1.05 }), BANANA, easeInOutCubic),
       act: (t, f) => {
         rest(f);
         if (t >= W.lastDot) {
@@ -735,7 +748,7 @@ function buildShots(): Shot[] {
   joinAt(S, 's04_loupe', W.banana, 0.6);
   joinAt(S, 's13_pour', W.brown, 0.5);
   joinAt(S, 's26_between', W.fires, 0.6);
-  joinAt(S, 's37_three', W.phone, 0.55);
+  joinAt(S, 's07_dots', W.how0, 0.5);
   joinAt(S, 's41_white', W.never, 0.6);
   return S;
 }

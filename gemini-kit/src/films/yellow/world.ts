@@ -143,6 +143,9 @@ export interface World {
   realBanana: THREE.Group;
   motes: { update: (t: number) => void }[];
   brain: THREE.Mesh;
+  iris: THREE.Group;
+  labBlueMat: THREE.MeshStandardMaterial;
+  labBlueLight: THREE.PointLight;
 }
 
 export function buildWorld(scene: THREE.Scene): World {
@@ -367,16 +370,18 @@ export function buildWorld(scene: THREE.Scene): World {
   planeUVs(floorC, 14, 14);
   floorC.rotateX(-Math.PI / 2);
   mesh(floorC, stoneDark, zc, 0, 0, 0, false);
-  box(14, 7.2, 0.4, stoneDark, zc, 0, 3.6, -4.4);
-  box(0.4, 7.2, 12, stoneDark, zc, -5.8, 3.6, 1.0);
-  box(0.4, 7.2, 12, stoneDark, zc, 5.8, 3.6, 1.0);
+  box(14, 9.5, 0.4, stoneDark, zc, 0, 4.75, -4.4);
+  box(0.4, 9.5, 12, stoneDark, zc, -5.8, 4.75, 1.0);
+  box(0.4, 9.5, 12, stoneDark, zc, 5.8, 4.75, 1.0);
 
   // Glowing Iris Lens Window high on back wall
   const irisRing = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.18, 16, 36), new THREE.MeshStandardMaterial({ color: '#4c72b8', emissive: '#284080', emissiveIntensity: 0.9, roughness: 0.3 }));
+  const iris = new THREE.Group();
+  zc.add(iris);
   irisRing.position.set(0, 3.9, -4.1);
-  zc.add(irisRing);
+  iris.add(irisRing);
   const pupilMat = new THREE.MeshStandardMaterial({ color: '#101424', emissive: '#4458a0', emissiveIntensity: 0.5 });
-  mesh(new THREE.CircleGeometry(1.2, 32), pupilMat, zc, 0, 3.9, -4.12, false);
+  mesh(new THREE.CircleGeometry(1.2, 48), pupilMat, iris, 0, 3.9, -4.12, false);
 
   // Three RGB Cone Sensor Towers + 1 Empty "?" Pedestal
   const pedMat = paint('stone', { base: '#504668', seed: 22, grime: 0.25 });
@@ -440,7 +445,7 @@ export function buildWorld(scene: THREE.Scene): World {
 
   // Glowing Brain Core high in the chamber
   const brainMat = new THREE.MeshStandardMaterial({ color: '#e890b0', emissive: '#ffd828', emissiveIntensity: 0.05, roughness: 0.35 });
-  const brain = mesh(new THREE.IcosahedronGeometry(0.72, 2), brainMat, zc, -1.45, 4.35, -1.2);
+  const brain = mesh(new THREE.SphereGeometry(0.72, 64, 48), brainMat, zc, -1.45, 4.35, -1.2);
   const brainLight = new THREE.PointLight('#ffe033', 0, 10, 2);
   brainLight.position.set(-1.45, 4.1, -0.6);
   zc.add(brainLight);
@@ -466,20 +471,24 @@ export function buildWorld(scene: THREE.Scene): World {
     box(0.16, 0.96, 0.16, iron, zd, lx, 0.48, lz);
   }
 
-  // Giant Red Bulb (left) & Giant Green Bulb (right)
-  mesh(new THREE.CylinderGeometry(0.36, 0.42, 0.3, 18), iron, zd, -0.82, 1.2, -1.0);
-  mesh(new THREE.CylinderGeometry(0.36, 0.42, 0.3, 18), iron, zd, 0.82, 1.2, -1.0);
+  // Giant Red (left), Blue (middle) & Green (right) bulbs: a screen's three lamps
+  for (const bx of [-1.0, 0, 1.0]) mesh(new THREE.CylinderGeometry(0.36, 0.42, 0.3, 18), iron, zd, bx, 1.2, -1.0);
   const labRedMat = new THREE.MeshStandardMaterial({ color: '#5a1e1e', emissive: '#ff1e1e', emissiveIntensity: 0.15, roughness: 0.18 });
   const labGreenMat = new THREE.MeshStandardMaterial({ color: '#1c5228', emissive: '#18ee40', emissiveIntensity: 0.15, roughness: 0.18 });
-  mesh(new THREE.SphereGeometry(0.46, 22, 16), labRedMat, zd, -0.82, 1.72, -1.0);
-  mesh(new THREE.SphereGeometry(0.46, 22, 16), labGreenMat, zd, 0.82, 1.72, -1.0);
+  const labBlueMat = new THREE.MeshStandardMaterial({ color: '#1c2a5a', emissive: '#2266ff', emissiveIntensity: 0.12, roughness: 0.18 });
+  mesh(new THREE.SphereGeometry(0.46, 32, 24), labRedMat, zd, -1.0, 1.72, -1.0);
+  mesh(new THREE.SphereGeometry(0.46, 32, 24), labBlueMat, zd, 0, 1.72, -1.0);
+  mesh(new THREE.SphereGeometry(0.46, 32, 24), labGreenMat, zd, 1.0, 1.72, -1.0);
 
   const labRedLight = new THREE.PointLight('#ff2828', 1, 9, 2);
-  labRedLight.position.set(-0.82, 1.85, -0.4);
+  labRedLight.position.set(-1.0, 1.85, -0.4);
   zd.add(labRedLight);
   const labGreenLight = new THREE.PointLight('#22ee44', 1, 9, 2);
-  labGreenLight.position.set(0.82, 1.85, -0.4);
+  labGreenLight.position.set(1.0, 1.85, -0.4);
   zd.add(labGreenLight);
+  const labBlueLight = new THREE.PointLight('#3070ff', 0, 9, 2);
+  labBlueLight.position.set(0, 1.85, -0.4);
+  zd.add(labBlueLight);
 
   // Perceived Yellow Halo glowing above both lamps when switched on
   const labMixGlow = new THREE.Mesh(
@@ -519,8 +528,8 @@ export function buildWorld(scene: THREE.Scene): World {
   for (const m of [motesA, motesB, motesC, motesD]) {
     const pm = m.points.material as THREE.PointsMaterial;
     pm.map = moteTex;
-    pm.size = 0.026;
-    pm.opacity = 0.5;
+    pm.size = 0.02;
+    pm.opacity = 0.4;
   }
 
   return {
@@ -557,5 +566,8 @@ export function buildWorld(scene: THREE.Scene): World {
     realBanana,
     motes: [motesA, motesB, motesC, motesD],
     brain,
+    iris,
+    labBlueMat,
+    labBlueLight,
   };
 }
