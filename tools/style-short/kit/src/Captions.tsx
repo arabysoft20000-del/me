@@ -34,12 +34,12 @@ function groups(words: Word[], per: number, minHold: number): Group[] {
   let cur: Word[] = [];
   const flush = () => {
     if (!cur.length) return;
-    out.push({ s: cur[0].s, e: cur[cur.length - 1].e, text: cur.map((w) => w.w + w.p).join(' ').replace(/["“”]/g, '') });
+    out.push({ s: cur[0].s, e: cur[cur.length - 1].e, text: cur.map((w) => w.w + (w.p || '')).join(' ').replace(/["“”]/g, '') });
     cur = [];
   };
   for (let i = 0; i < words.length; i++) {
     cur.push(words[i]);
-    if (per > 1 && /[.,!?;:]/.test(words[i].p)) {
+    if (per > 1 && /[.,!?;:]/.test(words[i].p || '')) {
       flush();
       continue;
     }
