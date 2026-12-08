@@ -12,9 +12,10 @@ const opt = (name, d) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : d;
 };
+const count = opt('--count', null);
 const frames = args.filter((a, i) => !a.startsWith('--') && !(args[i - 1] || '').startsWith('--')).map(Number);
 const id = opt('--id', null);
-if (!id || !frames.length) {
+if (!id || (!frames.length && !count)) {
   console.error('Usage: node scripts/stills.mjs <frame> [<frame> ...] --id <composition id> (the worked example is Mill).');
   process.exit(2);
 }
@@ -25,8 +26,14 @@ try {
   const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts'), publicDir: path.resolve('public') });
   const chromiumOptions = { gl: process.env.GL || 'angle' };
   const composition = await selectComposition({ serveUrl, id, inputProps, chromiumOptions });
+  let list = frames;
+  if (!list.length && count) {
+    const n = Number(count);
+    const total = composition.durationInFrames;
+    list = Array.from({ length: n }, (_, i) => Math.round((i * (total - 1)) / Math.max(n - 1, 1)));
+  }
   const t0 = Date.now();
-  for (const f of frames) {
+  for (const f of list) {
     const output = path.join(outDir, `f${String(f).padStart(4, '0')}.png`);
     await renderStill({ serveUrl, composition, frame: f, output, overwrite: true, inputProps, chromiumOptions, timeoutInMilliseconds: 120000 });
     process.stdout.write(`${f} `);
