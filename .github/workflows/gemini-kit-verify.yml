@@ -1,0 +1,69 @@
+name: Gemini Kit Verify
+
+# Verify Gemini's rebuilt ricks_style_short_template on the fleet: typecheck, render the
+# 52-character sheet, render the 10 s StarterDay test scene with its mix, and run
+# check_grade.py on its stills. Review only: no publish, no merge.
+on:
+  push:
+    branches: [gemini-kit]
+    paths: ['.github/workflows/gemini-kit-verify.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DIR: gemini-kit
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: gemini-kit/package-lock.json
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q opencv-python-headless numpy
+      - name: Install + typecheck
+        working-directory: ${{ env.DIR }}
+        run: |
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+          mkdir -p out/verify
+          (npx tsc --noEmit && echo "TYPECHECK PASS" || echo "TYPECHECK FAIL") 2>&1 | tee out/verify/typecheck.txt
+      - name: 52-character sheet
+        working-directory: ${{ env.DIR }}
+        run: |
+          npx remotion still src/index.ts Characters52Sheet out/verify/characters_52.png --gl=swangle --timeout=600000 2>&1 | tail -5
+      - name: Starter stills + grade check
+        working-directory: ${{ env.DIR }}
+        run: |
+          node scripts/stills.mjs 12 85 170 250 --id StarterDay --quality 1 --gl swangle --out out/verify/stills
+          python3 scripts/check_grade.py out/verify/stills/*.png 2>&1 | tee out/verify/grade_stills.txt
+      - name: Starter full render + mix
+        working-directory: ${{ env.DIR }}
+        env:
+          TMPDIR: ${{ runner.temp }}/rt
+        run: |
+          mkdir -p "$RUNNER_TEMP/rt"
+          npx remotion render src/index.ts StarterDay out/verify/starter_pic.mp4 \
+            --props='{"film":"StarterDay","quality":1,"scale":1,"captions":true,"audio":false}' \
+            --gl=swangle --concurrency=2 --timeout=600000 2>&1 | tail -5
+          python3 scripts/mix.py --film starter out/verify/starter_pic.mp4 out/verify/starter.mp4 2>&1 | tail -20 | tee out/verify/mix.txt
+          ffmpeg -hide_banner -i out/verify/starter.mp4 -af ebur128=peak=true -f null - 2>&1 | tail -14 | tee out/verify/loudness.txt
+          ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate:format=duration -of compact out/verify/starter.mp4 | tee out/verify/probe.txt
+          python3 scripts/check_grade.py out/verify/starter.mp4 2>&1 | tail -20 | tee out/verify/grade_video.txt
+          ffmpeg -y -i out/verify/starter.mp4 -vf "select='eq(n\,30)+eq(n\,100)+eq(n\,170)+eq(n\,240)+eq(n\,290)',scale=300:-1,tile=5x1:padding=6:color=white" -frames:v 1 -fps_mode passthrough out/verify/sheet_starter.jpg
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gemini-kit-verify
+          path: gemini-kit/out/verify/
+          retention-days: 14
+# requested by Araby 2026-12-08 22:42 EET (verify Gemini's kit on the fleet)
