@@ -1,0 +1,266 @@
+{
+  "source": "wing-v2/docs/ricks10/ (verbatim copies: ricks10_analysis.md, spike_analysis.md, ricksCameraConfig_v1.md, ricksCameraConfig_v2.md)",
+  "method": "Araby's own frame-level tool: optical flow + cut detection on 10 Ricks Clips Shorts at 30 fps, 9:16. Values typed from ricks10_analysis.md (table §2 and channel averages §1); nothing re-measured here.",
+  "received": "Araby, chat, 2026-12-08 03:18 EET (10-video analysis); 02:57 EET: \"هو اسلوبه اصلا كله بنفس الادغام ممكن انت تكون حللت غلط 33 شورت\"",
+  "overrides": "For transitions, camera motion and long single-camera holds this file overrides src/pacing/ricks33_stats.json (1 fps storyboards: cannot see 6-9 frame dissolves; long merged shots unreliable). Shot-length bands (mean 1.66-2.56 s) still come from ricks33, which agreed.",
+  "fps": 30,
+  "videos": [
+    {
+      "n": 1,
+      "title": "The Spike Effect",
+      "duration_s": 60.2,
+      "motion_pct": 73.9,
+      "event_interval_s": 1.18,
+      "hard_cuts": 11,
+      "dissolves": 8,
+      "dissolve_avg_s": 0.19,
+      "fly_throughs": 17,
+      "fly_avg_s": 0.95
+    },
+    {
+      "n": 2,
+      "title": "Manchineel Tree",
+      "duration_s": 68.1,
+      "motion_pct": 54.4,
+      "event_interval_s": 1.7,
+      "hard_cuts": 11,
+      "dissolves": 13,
+      "dissolve_avg_s": 0.24,
+      "fly_throughs": 9,
+      "fly_avg_s": 1.23
+    },
+    {
+      "n": 3,
+      "title": "Edison / Hypnagogia",
+      "duration_s": 39.1,
+      "motion_pct": 64.6,
+      "event_interval_s": 1.86,
+      "hard_cuts": 1,
+      "dissolves": 6,
+      "dissolve_avg_s": 0.25,
+      "fly_throughs": 4,
+      "fly_avg_s": 0.81
+    },
+    {
+      "n": 4,
+      "title": "Brain in a Jar",
+      "duration_s": 56.9,
+      "motion_pct": 61.6,
+      "event_interval_s": 1.32,
+      "hard_cuts": 4,
+      "dissolves": 9,
+      "dissolve_avg_s": 0.25,
+      "fly_throughs": 14,
+      "fly_avg_s": 0.95
+    },
+    {
+      "n": 5,
+      "title": "Benford's Law",
+      "duration_s": 47.1,
+      "motion_pct": 69.5,
+      "event_interval_s": 1.68,
+      "hard_cuts": 2,
+      "dissolves": 6,
+      "dissolve_avg_s": 0.24,
+      "fly_throughs": 6,
+      "fly_avg_s": 1.56
+    },
+    {
+      "n": 6,
+      "title": "Freefall Time",
+      "duration_s": 40.0,
+      "motion_pct": 93.0,
+      "event_interval_s": 1.29,
+      "hard_cuts": 5,
+      "dissolves": 3,
+      "dissolve_avg_s": 0.3,
+      "fly_throughs": 10,
+      "fly_avg_s": 1.37
+    },
+    {
+      "n": 7,
+      "title": "Slot Machine",
+      "duration_s": 30.9,
+      "motion_pct": 78.1,
+      "event_interval_s": 2.06,
+      "hard_cuts": 0,
+      "dissolves": 3,
+      "dissolve_avg_s": 0.22,
+      "fly_throughs": 5,
+      "fly_avg_s": 1.83
+    },
+    {
+      "n": 8,
+      "title": "Memory Economy",
+      "duration_s": 77.8,
+      "motion_pct": 57.5,
+      "event_interval_s": 1.66,
+      "hard_cuts": 6,
+      "dissolves": 2,
+      "dissolve_avg_s": 0.27,
+      "fly_throughs": 24,
+      "fly_avg_s": 0.73
+    },
+    {
+      "n": 9,
+      "title": "How Painkillers Work",
+      "duration_s": 34.4,
+      "motion_pct": 95.9,
+      "event_interval_s": 1.32,
+      "hard_cuts": 3,
+      "dissolves": 2,
+      "dissolve_avg_s": 0.28,
+      "fly_throughs": 10,
+      "fly_avg_s": 1.91
+    },
+    {
+      "n": 10,
+      "title": "Japan Pachinko",
+      "duration_s": 45.0,
+      "motion_pct": 64.1,
+      "event_interval_s": 1.88,
+      "hard_cuts": 4,
+      "dissolves": 8,
+      "dissolve_avg_s": 0.21,
+      "fly_throughs": 2,
+      "fly_avg_s": 1.68
+    }
+  ],
+  "channel": {
+    "event_interval_s": {
+      "mean": 1.59,
+      "lo": 1.18,
+      "hi": 2.06
+    },
+    "motion_pct": {
+      "mean": 71.3,
+      "smooth": 38.7,
+      "fast_fly": 32.6,
+      "static_or_micro_drift": 28.7,
+      "lo": 54.4,
+      "hi": 95.9
+    },
+    "dissolve": {
+      "per_video": 6.0,
+      "avg_s": 0.25,
+      "lo_s": 0.19,
+      "hi_s": 0.3,
+      "frames_at_30fps": "7-8"
+    },
+    "fly_through": {
+      "per_video": 10.1,
+      "avg_s": 1.3,
+      "lo_s": 0.73,
+      "hi_s": 1.91
+    },
+    "hard_cut": {
+      "per_video": 4.7,
+      "dur_s": 0.03,
+      "min_per_video": 0,
+      "max_per_video": 11
+    },
+    "direction_per_video": {
+      "vertical_tilt_crane_dive": 8.9,
+      "depth_total": 12.2,
+      "depth_push_in": 7.0,
+      "depth_pull_out": 5.2,
+      "horizontal_pan_truck": 3.0
+    },
+    "roll_deg": {
+      "mean": 14.7,
+      "median": 12.3,
+      "max": 35.3,
+      "note": "during fast moves; max in freefall"
+    }
+  },
+  "recomputed_from_table": {
+    "motion_pct": 71.26,
+    "event_interval_s": 1.595,
+    "hard_cuts": 4.7,
+    "dissolves": 6.0,
+    "dissolve_avg_s": 0.245,
+    "fly_throughs": 10.1,
+    "fly_avg_s": 1.302
+  },
+  "spike_effect_detail": {
+    "source": "spike_analysis.md (first analysis, single video)",
+    "duration_s": 60.17,
+    "frames": 1805,
+    "motion_pct": 72.9,
+    "motion_smooth_pct": 34.8,
+    "motion_fast_pct": 38.1,
+    "static_pct": 27.2,
+    "events": 51,
+    "event_interval_s": 1.18,
+    "event_interval_range_s": [
+      0.8,
+      1.8
+    ],
+    "distinct_camera_positions": "30-32",
+    "shot_avg_s": "1.88-2.00",
+    "hard_cuts": "4-5",
+    "hard_cut_times_s": [
+      27.0,
+      27.97,
+      29.13,
+      32.3
+    ],
+    "dissolve_s": [
+      0.13,
+      0.27
+    ],
+    "dissolve_frames": [
+      4,
+      8
+    ],
+    "fly_s": [
+      0.5,
+      1.17
+    ],
+    "fly_frames": [
+      15,
+      35
+    ],
+    "micro_push_pct": [
+      3,
+      9
+    ],
+    "roll_deg": [
+      9,
+      14
+    ],
+    "longest_single_camera_s": 6.47,
+    "longest_single_camera_span": "32.30-38.77 s: hard cut, push-in then hold on the counter (low angle)",
+    "max_hold_without_motion_s": 0.6,
+    "max_hold_without_motion_source": "ricksCameraConfig_v1.md PACING_RULES.maxHoldWithoutMotion = 18 frames"
+  },
+  "discrepancies": [
+    "Spike Effect hard cuts: first analysis (spike_analysis.md) says 4-5 in the whole video (4 timestamps listed); the 10-video table says 11. Both kept: spike_effect_detail.hard_cuts and videos[0].hard_cuts.",
+    "Spike Effect motion: 72.9% in spike_analysis.md vs 73.9% in the 10-video table.",
+    "Spike Effect dissolves: 0.13-0.27 s (4-8 frames) in the first analysis vs avg 0.19 s and 8 dissolves in the table; channel range is quoted as 0.19-0.30 s although Spike's own first analysis has 0.13 s (4 frames) dissolves at 43.60-46.47 s.",
+    "Spike Effect fly-throughs: 0.50-1.17 s in the first analysis vs avg 0.95 s, 17 in the table.",
+    "ricksCameraConfig_v1.md comments hardCut as '4-5 times per minute'; spike_analysis.md says 4-5 times in the whole video.",
+    "Spike static share: 34.8 + 38.1 + 27.2 = 100.1%."
+  ],
+  "rules": {
+    "event_interval_s": {
+      "lo": 1.18,
+      "hi": 2.06,
+      "target": 1.59
+    },
+    "motion_share_warn_min": 0.54,
+    "motion_share_target": 0.713,
+    "moving_one_camera_max_s": 6.5,
+    "static_no_push_max_s": 0.6,
+    "micro_push": {
+      "lo": 0.03,
+      "hi": 0.09
+    },
+    "dissolve_frames": {
+      "lo": 6,
+      "hi": 9,
+      "default": 7
+    },
+    "hard_cuts_warn_max": 11
+  }
+}

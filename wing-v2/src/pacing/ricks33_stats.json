@@ -1,0 +1,130 @@
+{
+  "source": "wing-v2/docs/ricks33/RicksClips_33_ShotAnalysis.json",
+  "source_sha256": "10667f6c8729bb3bffa13a36700b6df8107a2bd3732d12379da5a67995490fde",
+  "generator": "wing-v2/scripts/ricks33_stats.py",
+  "method": "per-Short metric, then min/p10/p50/p90/max across the Shorts (linear percentiles). cuts_per_min = shots / sum(durations) * 60. static_share inferred from camera_note containing \"ثابت\".",
+  "long_shot_correction": "Araby 2026-12-08 02:43-02:44 EET: dataset entries over 5 s contain angle changes the 1 fps detector merged (eQR3pgMiUF0 shot 15). Superseded 2026-12-08 (Bible v4.0): long-shot, motion and transition limits now come from src/pacing/ricks10_stats.json (10-video frame-level analysis).",
+  "scope_v4": "Bible v4.0: only the shot-length bands (cuts/min, mean, median, shares, shortest) and the camera-mix warnings are taken from this file. Its transition mix (93% hard cuts) and its long-shot tail are not used.",
+  "approved": "Araby 2026-12-08 02:41 EET: \"انا عايز بالظبط زي ما كان انت محلل 33 فيديو بتوع ريكس كليبس\" / \"نحن كل اللي غيرناه الشخصيات بس\"",
+  "n_shorts": 33,
+  "n_shots": 981,
+  "pooled": {
+    "over5_shots": 28,
+    "over6_shots": 14,
+    "over6_with_move_tag_not_static_note": 9,
+    "static_share": 0.2712,
+    "wide_share": 0.3272
+  },
+  "per_short": {
+    "cuts_per_min": {
+      "min": 19.7143,
+      "p10": 23.4732,
+      "p50": 31.5385,
+      "p90": 36.1984,
+      "max": 37.6682
+    },
+    "mean_shot": {
+      "min": 1.5929,
+      "p10": 1.6575,
+      "p50": 1.9024,
+      "p90": 2.5561,
+      "max": 3.0435
+    },
+    "median_shot": {
+      "min": 1.2,
+      "p10": 1.4,
+      "p50": 1.7,
+      "p90": 2.17,
+      "max": 2.5
+    },
+    "share_under2": {
+      "min": 0.2941,
+      "p10": 0.4497,
+      "p50": 0.5676,
+      "p90": 0.7099,
+      "max": 0.75
+    },
+    "share_over3": {
+      "min": 0.0256,
+      "p10": 0.0718,
+      "p50": 0.1389,
+      "p90": 0.3093,
+      "max": 0.4074
+    },
+    "share_over4": {
+      "min": 0.0,
+      "p10": 0.0246,
+      "p50": 0.0606,
+      "p90": 0.1688,
+      "max": 0.3043
+    },
+    "longest": {
+      "min": 3.9,
+      "p10": 4.12,
+      "p50": 5.2,
+      "p90": 8.0,
+      "max": 10.1
+    },
+    "shortest": {
+      "min": 0.3,
+      "p10": 0.4,
+      "p50": 0.6,
+      "p90": 0.8,
+      "max": 1.1
+    },
+    "over6_count": {
+      "min": 0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 1.0,
+      "max": 3
+    },
+    "static_share": {
+      "min": 0.0588,
+      "p10": 0.1476,
+      "p50": 0.2439,
+      "p90": 0.3959,
+      "max": 0.6842
+    },
+    "wide_share": {
+      "min": 0.1389,
+      "p10": 0.2035,
+      "p50": 0.3214,
+      "p90": 0.4611,
+      "max": 0.52
+    },
+    "same_move_adj_share": {
+      "min": 0.0,
+      "p10": 0.0596,
+      "p50": 0.1471,
+      "p90": 0.2583,
+      "max": 0.3462
+    }
+  },
+  "rules": {
+    "SH-01_cuts_per_min": {
+      "lo": 23.4732,
+      "hi": 36.1984,
+      "target": 31.5385
+    },
+    "mean_shot": {
+      "lo": 1.6575,
+      "hi": 2.5561,
+      "target": 1.9024
+    },
+    "median_shot_max": 2.17,
+    "SH-02_share_under2_min": 0.4497,
+    "share_over3_max": 0.3093,
+    "share_over4_max": 0.1688,
+    "data_longest_p90_not_used": 8.0,
+    "shortest_min": 0.4,
+    "shortest_hard_floor": 0.3,
+    "warn_static_share": {
+      "lo": 0.1476,
+      "hi": 0.3959,
+      "target": 0.2439
+    },
+    "warn_wide_share_max": 0.4611,
+    "warn_same_move_adj_max": 0.2583
+  }
+}
