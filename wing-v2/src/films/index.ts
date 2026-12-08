@@ -1,6 +1,5 @@
 // Every film in this project.
 import { FilmDef } from '../types';
-import { wing2 } from './wing2';
 import { silence } from './silence';
 import { silenceStills } from './silence/stills';
 import { lightScale } from './light-scale';
@@ -12,4 +11,4 @@ import { beanCastSheet, beanFaces, beanHero, beanScene, beanStills, beanTurntabl
 import { milk } from './milk';
 
 export const FILMS: FilmDef[] = [
-  milk,wing2, silence, silenceStills, lightScale, lightScaleStills, lawyer, lawyerStills, beanStills, beanScene, beanFaces, beanTurntable, beanCastSheet, beanHero, exprSheet, reactTest];
+  milk, silence, silenceStills, lightScale, lightScaleStills, lawyer, lawyerStills, beanStills, beanScene, beanFaces, beanTurntable, beanCastSheet, beanHero, exprSheet, reactTest];
