@@ -358,7 +358,7 @@ export function shots(): Shot[] {
   push({
     id: '25 crane_up: three lamps, three circles of light', a: S(117), move: 'crane_up', size: 'wide', transition: 'fly', tf: 30, set: 'lab', look: LOOKS.lab,
     cam: { center: [X.lab, 0, 0], from: at('portalFlyThrough', [0.0, 1.5, WALL_Z + 0.45], [0.0, 1.5, WALL_Z], 54, 0), legs: [
-      leg(0, at('lowAngleHero', [0.25, 1.35, 1.75], [0.0, 1.55, WALL_Z], 50, 12, 0.05), 18, { maxRoll: 18 }),
+      leg(0, at('lowAngleHero', [0.25, 1.35, 1.75], [0.0, 1.42, WALL_Z], 50, 12, 0.05), 18, { maxRoll: 18 }),
     ] },
     act: (t, f) => {
       f.lamps(1, 1, sm(k01(t, S(117), S(118))));
