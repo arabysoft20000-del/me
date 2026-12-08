@@ -9,5 +9,7 @@ import { lawyer } from './lawyer';
 import { lawyerStills } from './lawyer/stills';
 import { exprSheet, reactTest } from './expr-lab';
 import { beanCastSheet, beanFaces, beanHero, beanScene, beanStills, beanTurntable } from './beans';
+import { milk } from './milk';
 
-export const FILMS: FilmDef[] = [wing2, silence, silenceStills, lightScale, lightScaleStills, lawyer, lawyerStills, beanStills, beanScene, beanFaces, beanTurntable, beanCastSheet, beanHero, exprSheet, reactTest];
+export const FILMS: FilmDef[] = [
+  milk,wing2, silence, silenceStills, lightScale, lightScaleStills, lawyer, lawyerStills, beanStills, beanScene, beanFaces, beanTurntable, beanCastSheet, beanHero, exprSheet, reactTest];

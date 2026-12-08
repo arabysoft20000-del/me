@@ -1,0 +1,42 @@
+{
+ "id": "chatcmpl-82d20a7329d5c16161640889cfd0852e",
+ "object": "chat.completion",
+ "created": 1796670343,
+ "model": "claude-haiku-5.5",
+ "system_fingerprint": null,
+ "choices": [
+  {
+   "index": 0,
+   "message": {
+    "role": "assistant",
+    "content": "```json\n[{\"file\": \"film.ts\", \"old\": \"/** chest height used for armloads (bean ~1.5 m tall; a chest-level load). */\\nconst CHEST_Y = 0.95;\", \"new\": \"/** armload placement: bottom at belly height between the carry mitts, set forward of the bean root */\\nexport const ARMLOAD = { y: 0.34, fwd: 0.42, scale: 0.8 };\"}, {\"file\": \"film.ts\", \"old\": \"g.position.set(p.x + Math.sin(yaw) * 0.3, CHEST_Y, p.z + Math.cos(yaw) * 0.3);\", \"new\": \"g.position.set(p.x + Math.sin(yaw) * ARMLOAD.fwd, ARMLOAD.y, p.z + Math.cos(yaw) * ARMLOAD.fwd);\\n    g.scale.setScalar(ARMLOAD.scale);\"}]\n```",
+    "refusal": null
+   },
+   "logprobs": null,
+   "finish_reason": "stop"
+  }
+ ],
+ "usage": {
+  "prompt_tokens": 4958,
+  "completion_tokens": 805,
+  "total_tokens": 5763,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 244
+  }
+ },
+ "_request": {
+  "model": "claude-haiku-5.5",
+  "endpoint": "https://freemodel.in/v1/chat/completions",
+  "max_tokens": 6000,
+  "prompt_summary": "Fix round 4: armload position (was at face height) in film.ts",
+  "messages_count": 1,
+  "extra_params": {},
+  "prompt_chars": 9115
+ },
+ "_attempt": 1,
+ "_saved_at": "2026-12-07 21:05:47 EET",
+ "_elapsed_s": 5.1
+}

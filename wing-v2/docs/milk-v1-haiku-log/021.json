@@ -1,0 +1,42 @@
+{
+ "id": "chatcmpl-5bd2487727168e3c751801786c8c0de8",
+ "object": "chat.completion",
+ "created": 1796669099,
+ "model": "claude-haiku-5.5",
+ "system_fingerprint": null,
+ "choices": [
+  {
+   "index": 0,
+   "message": {
+    "role": "assistant",
+    "content": "```ts\nimport * as THREE from 'three';\nimport { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';\nimport { mat } from '../../engine/envHQ';\nimport { paint } from '../../engine/paint';\nimport { buildFixtures } from './fixtures';\nimport { buildSignage } from './signage';\nimport { buildDock } from './dock';\n\nexport const STORE_X = 0;\nexport const DOCK_X = 60;\nexport const SUN_DIR = new THREE.Vector3(0.35, 0.9, 0.25).normalize();\n\nexport function canvasTex(\n  w: number,\n  h: number,\n  draw: (g: CanvasRenderingContext2D, w: number, h: number) => void,\n): THREE.CanvasTexture {\n  const c = document.createElement('canvas');\n  c.width = w;\n  c.height = h;\n  const g = c.getContext('2d');\n  if (!g) throw new Error('canvasTex: no 2d context');\n  draw(g, w, h);\n  const t = new THREE.CanvasTexture(c);\n  t.colorSpace = THREE.SRGBColorSpace;\n  return t;\n}\n\nexport const DOOR = new THREE.Vector3(0, 0, 10);\nexport const CHECKOUT = new THREE.Vector3(5, 0, 7);\nexport const DAIRY = new THREE.Vector3(-5.5, 0, -9.1);\nexport const STOREROOM_DOOR = new THREE.Vector3(-1.5, 0, -10);\nexport const BREAD = new THREE.Vector3(6.5, 0, -8.5);\nexport const EGGS = new THREE.Vector3(-7, 0, 8);\nexport const FRUIT = new THREE.Vector3(-2, 0, 8.5);\nexport const TRUCK_REAR = new THREE.Vector3(60, 0, -3.5);\n\nexport const AISLE_X = { left: -6, chips: -3, centre: 0, biscuits: 3, right: 6 } as const;\nexport const SHELF_X = [-4.5, -1.5, 1.5, 4.5] as const;\n\nexport interface World {\n  store: THREE.Group;\n  dock: THREE.Group;\n  whatIf: THREE.Group;\n  path: THREE.Group;\n}\n\nfunction addBox(\n  parent: THREE.Object3D,\n  w: number,\n  h: number,\n  d: number,\n  x: number,\n  y: number,\n  z: number,\n  material: THREE.Material,\n  radius = 0,\n): THREE.Mesh {\n  const geo = radius > 0\n    ? new RoundedBoxGeometry(w, h, d, 3, radius)\n    : new THREE.BoxGeometry(w, h, d);\n  const m = new THREE.Mesh(geo, material);\n  m.position.set(x, y, z);\n  m.castShadow = true;\n  m.receiveShadow = true;\n  parent.add(m);\n  return m;\n}\n\nexport function buildWorld(scene: THREE.Scene): World {\n  const store = new THREE.Group();\n  store.name = 'store';\n  const dock = new THREE.Group();\n  dock.name = 'dock';\n  dock.position.set(DOCK_X, 0, 0);\n  const whatIf = new THREE.Group();\n  whatIf.name = 'whatIf';\n  whatIf.visible = false;\n  const path = new THREE.Group();\n  path.name = 'path';\n\n  // Floor: light tiles, 16 x 20 m\n  const floorMat = paint('tiles', { base: '#e8e2d4' });\n  const floor = new THREE.Mesh(new THREE.PlaneGeometry(16, 20), floorMat);\n  floor.rotation.x = -Math.PI / 2;\n  floor.receiveShadow = true;\n  store.add(floor);\n\n  // Walls\n  const plaster = mat('#f3ead8', 'plaster', 0.8, 0);\n  const band = mat('#c8302a', 'plaster', 0.6, 0);\n  const H = 4.2;\n  const T = 0.2;\n\n  addBox(store, T, H, 20, -8.1, H / 2, 0, plaster); // left\n  addBox(store, T, H, 20, 8.1, H / 2, 0, plaster); // right\n  addBox(store, 16.4, H, T, 0, H / 2, -10.1, plaster); // back\n\n  // Front wall with 2.4 x 2.1 door opening centred at x=0\n  addBox(store, 6.8, H, T, -4.6, H / 2, 10, plaster); // left segment\n  addBox(store, 6.8, H, T, 4.6, H / 2, 10, plaster); // right segment\n  addBox(store, 2.4, H - 2.1, T, 0, 2.1 + (H - 2.1) / 2, 10, plaster); // lintel\n\n  // Red band strips, 8 mm off the inside faces\n  const bandY = 2.5;\n  addBox(store, 0.02, 0.3, 20, -7.882, bandY, 0, band); // left inside\n  addBox(store, 0.02, 0.3, 20, 7.882, bandY, 0, band); // right inside\n  addBox(store, 16, 0.3, 0.02, 0, bandY, -9.882, band); // back inside\n  addBox(store, 6.8, 0.3, 0.02, -4.6, bandY, 9.882, band); // front left\n  addBox(store, 6.8, 0.3, 0.02, 4.6, bandY, 9.882, band); // front right\n\n  // Sliding glass entrance: two panels slightly open, metal frames\n  const glassMat = new THREE.MeshPhysicalMaterial({\n    color: '#dff4ff',\n    transparent: true,\n    opacity: 0.25,\n    roughness: 0.05,\n    metalness: 0,\n    clearcoat: 1,\n  });\n  const frameMat = mat('#8a9098', 'metal', 0.35, 0.8);\n  const panelX = [-0.6, 0.6];\n  const panelRot = [0.05, -0.05];\n  panelX.forEach((px, i) => {\n    const g = new THREE.Group();\n    g.position.set(px, 0, 10);\n    g.rotation.y = panelRot[i];\n    const glass = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.02, 0.02), glassMat);\n    glass.position.set(0, 1.04, 0);\n    glass.castShadow = false;\n    glass.receiveShadow = true;\n    g.add(glass);\n    addBox(g, 1.2, 0.06, 0.06, 0, 0.03, 0, frameMat, 0.01); // bottom rail\n    addBox(g, 1.2, 0.06, 0.06, 0, 2.08, 0, frameMat, 0.01); // top rail\n    addBox(g, 0.05, 2.1, 0.06, -0.575, 1.05, 0, frameMat, 0.01); // outer stile\n    addBox(g, 0.05, 2.1, 0.06, 0.575, 1.05, 0, frameMat, 0.01); // inner stile\n    store.add(g);\n  });\n\n  // Ceiling beams (open top): 5 beams at y=4.4, spanning x -8..8\n  const beamMat = mat('#b9b2a4', 'metal', 0.5, 0.3);\n  for (const z of [-8, -4, 0, 4, 8]) {\n    addBox(store, 16, 0.3, 0.25, 0, 4.4, z, beamMat, 0.02);\n  }\n\n  store.traverse((o) => {\n    if (o instanceof THREE.Mesh) {\n      o.castShadow = true;\n      o.receiveShadow = true;\n    }\n  });\n\n  buildFixtures(store);\n\n  const world: World = { store, dock, whatIf, path };\n  buildSignage(world);\n  buildDock(dock);\n\n  scene.add(store, dock, whatIf, path);\n  return world;\n}\n```",
+    "refusal": null
+   },
+   "logprobs": null,
+   "finish_reason": "stop"
+  }
+ ],
+ "usage": {
+  "prompt_tokens": 5530,
+  "completion_tokens": 5198,
+  "total_tokens": 10728,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 1244
+  }
+ },
+ "_request": {
+  "model": "claude-haiku-5.5",
+  "endpoint": "https://freemodel.in/v1/chat/completions",
+  "max_tokens": 7000,
+  "prompt_summary": "Task 3a-1 (split, slim context): world.ts core",
+  "messages_count": 1,
+  "extra_params": {},
+  "prompt_chars": 10662
+ },
+ "_attempt": 1,
+ "_saved_at": "2026-12-07 20:45:21 EET",
+ "_elapsed_s": 22.9
+}

@@ -1,0 +1,42 @@
+{
+ "id": "chatcmpl-aa7803794490e9aef969ccfb53a230e2",
+ "object": "chat.completion",
+ "created": 1796669236,
+ "model": "claude-haiku-5.5",
+ "system_fingerprint": null,
+ "choices": [
+  {
+   "index": 0,
+   "message": {
+    "role": "assistant",
+    "content": "```ts\nimport * as THREE from 'three';\nimport type { Look } from '../wing2/looks';\nimport type { Word } from '../../types';\nimport words from './words.json';\nimport type { Film } from './film';\nimport { SUN_DIR } from './world';\nimport { shotsA } from './shotsA';\nimport { shotsB } from './shotsB';\nimport { shotsC } from './shotsC';\nimport { shotsD } from './shotsD';\n\nexport const DURATION = 51.15;\n\nexport const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);\nexport const W = words as Word[];\nexport const S = (i: number) => W[i].s;\nexport const clamp = (x: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x));\nexport const sm = (k: number) => k * k * (3 - 2 * k);\nexport const lerpV = (a: THREE.Vector3, b: THREE.Vector3, k: number) => a.clone().lerp(b, k);\nexport const kOf = (t: number, a: number, b: number) => sm(clamp((t - a) / (b - a)));\n\nexport const STORE: Look = {\n  hemiSky: '#eef4f8',\n  hemiGround: '#c9b89a',\n  hemi: 1.3,\n  envKind: 'day',\n  env: 1.0,\n  key: 2.6,\n  keyColor: '#fff3e0',\n  keyDir: SUN_DIR,\n  fog: '#dfe9ef',\n  fogDensity: 0.004,\n  clear: '#bfe0f4',\n  tint: [1, 1, 1],\n  ink: 0.45,\n  bloom: 0.06,\n  bloomThreshold: 2.0,\n  grade: { exposure: 1.06, lift: 0.04, gain: 1.0, sat: 1.12, contrast: 1.04, warm: 0.012 },\n  shadow: [0, 0, 14],\n  sky: { top: '#1f78d8', horizon: '#b8e2f6', bottom: '#c4e2f2', clouds: 0.4, cloudCol: '#ffffff', stars: 0, moon: 0, bands: 0 },\n  lamp: 0,\n};\n\nexport const DOCK: Look = {\n  hemiSky: '#eef4f8',\n  hemiGround: '#a89a84',\n  hemi: 1.3,\n  envKind: 'day',\n  env: 1.0,\n  key: 2.8,\n  keyColor: '#fff3e0',\n  keyDir: SUN_DIR,\n  fog: '#c4e2f2',\n  fogDensity: 0.005,\n  clear: '#bfe0f4',\n  tint: [1, 1, 1],\n  ink: 0.45,\n  bloom: 0.06,\n  bloomThreshold: 2.0,\n  grade: { exposure: 1.03, lift: 0.04, gain: 1.0, sat: 1.15, contrast: 1.04, warm: 0.012 },\n  shadow: [60, -3, 12],\n  sky: { top: '#1f78d8', horizon: '#b8e2f6', bottom: '#c4e2f2', clouds: 0.4, cloudCol: '#ffffff', stars: 0, moon: 0, bands: 0 },\n  lamp: 0,\n};\n\nexport interface Cam { pos: THREE.Vector3; tgt: THREE.Vector3; fov?: number }\n\nexport interface Shot {\n  id: string;\n  a: number;\n  b: number;\n  move: string;\n  set: 'store' | 'dock';\n  look: Look;\n  cam: (t: number) => Cam;\n  act?: (t: number, f: Film) => void;\n  aperture?: number;\n}\n\nexport function shots(): Shot[] {\n  const L = [...shotsA(), ...shotsB(), ...shotsC(), ...shotsD()];\n  for (let i = 0; i < L.length; i++) {\n    L[i].b = L[i + 1]?.a ?? DURATION;\n    if (!(L[i].b > L[i].a)) throw new Error('shot ' + L[i].id + ': starts must increase');\n  }\n  return L;\n}\n```",
+    "refusal": null
+   },
+   "logprobs": null,
+   "finish_reason": "stop"
+  }
+ ],
+ "usage": {
+  "prompt_tokens": 8392,
+  "completion_tokens": 1830,
+  "total_tokens": 10222,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 215
+  }
+ },
+ "_request": {
+  "model": "claude-haiku-5.5",
+  "endpoint": "https://freemodel.in/v1/chat/completions",
+  "max_tokens": 4000,
+  "prompt_summary": "Task 7-core: shots.ts (helpers, looks, combiner)",
+  "messages_count": 1,
+  "extra_params": {},
+  "prompt_chars": 15653
+ },
+ "_attempt": 1,
+ "_saved_at": "2026-12-07 20:47:24 EET",
+ "_elapsed_s": 8.4
+}

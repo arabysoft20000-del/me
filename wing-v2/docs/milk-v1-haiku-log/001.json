@@ -1,0 +1,28 @@
+{
+ "id": "chatcmpl-92a2b050851a394e7d1bef1da0560194",
+ "object": "chat.completion",
+ "created": 1796666098,
+ "model": "claude-haiku-5.5",
+ "choices": [
+  {
+   "index": 0,
+   "message": {
+    "role": "assistant",
+    "content": "Ready"
+   },
+   "finish_reason": "stop"
+  }
+ ],
+ "usage": null,
+ "_request": {
+  "model": "claude-haiku-5.5",
+  "endpoint": "https://freemodel.in/v1/chat/completions",
+  "max_tokens": 20,
+  "prompt_summary": "connectivity ping",
+  "messages_count": 1,
+  "prompt_chars": 33
+ },
+ "_attempt": 1,
+ "_saved_at": "2026-12-07 19:54:59 EET",
+ "_elapsed_s": 2.0
+}

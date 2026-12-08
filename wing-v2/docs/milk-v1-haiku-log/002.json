@@ -1,0 +1,28 @@
+{
+ "id": "chatcmpl-849ae41e0acca4e2de935935f9dab642",
+ "object": "chat.completion",
+ "created": 1796666159,
+ "model": "claude-haiku-5.5",
+ "choices": [
+  {
+   "index": 0,
+   "message": {
+    "role": "assistant",
+    "content": ""
+   },
+   "finish_reason": "client_cut_100s"
+  }
+ ],
+ "usage": null,
+ "_request": {
+  "model": "claude-haiku-5.5",
+  "endpoint": "https://freemodel.in/v1/chat/completions",
+  "max_tokens": 9000,
+  "prompt_summary": "Task 1/5: design SHOTLIST.md (layout, §13 table, JSON shot specs) for milk short",
+  "messages_count": 1,
+  "prompt_chars": 35451
+ },
+ "_attempt": 1,
+ "_saved_at": "2026-12-07 19:57:56 EET",
+ "_elapsed_s": 117.2
+}
