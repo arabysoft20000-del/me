@@ -45,7 +45,7 @@ export const LAMP_X = [-0.5, 0, 0.5].map((x) => X.lab + x);
 export const LAMP_Z = 2.2;
 export const ENG1 = V(X.lab - 1.75, 0, 0.35);
 export const ENG2 = V(X.lab + 1.75, 0, 0.35);
-export const SPOT_AIM = [V(X.lab - 0.36, 2.1, WALL_Z + 0.11), V(X.lab + 0.36, 2.1, WALL_Z + 0.11), V(X.lab, 1.5, WALL_Z + 0.11)];
+export const SPOT_AIM = [V(X.lab - 0.36, 2.1, WALL_Z + 0.11), V(X.lab + 0.36, 2.1, WALL_Z + 0.11), V(X.lab, 1.62, WALL_Z + 0.11)];
 export const PIX_WALL_Z = -2;
 
 export interface World {

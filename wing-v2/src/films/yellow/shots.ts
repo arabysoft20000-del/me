@@ -188,7 +188,7 @@ export function shots(): Shot[] {
     id: '10 ots: brown bowl in hand, then over the shoulder to the yellow screen', a: S(43), move: 'ots', size: 'medium', transition: 'cut', tf: 0, set: 'room', look: LOOKS.room,
     cam: { center: C0, from: at('eyeLevelMedium', [3.15, 0.98, 0.65], [2.3, 0.66, -1.0], 40, 0), legs: [
       leg(0, at('eyeLevelMedium', [2.95, 0.95, 0.35], [2.3, 0.66, -1.0], 38, 6, 0.04), 20),
-      leg(1.24, at('dashboardMCU', [4.1, 1.55, -0.15], [0.1, 0.95, -1.6], 40, -12, 0.04), 40, { ease: 'dollyReveal' }),
+      leg(1.24, at('dashboardMCU', [4.1, 1.5, 0.35], [0.1, 0.95, -1.6], 40, -12, 0.04), 40, { ease: 'dollyReveal' }),
     ] },
     act: (t, f) => {
       const turn = sm(k01(t, S(47) - 0.2, S(47) + 0.5));
@@ -282,7 +282,7 @@ export function shots(): Shot[] {
     id: '19 crane_up: two signals climb to the brain, which says yellow', a: S(88), move: 'crane_up', size: 'medium', transition: 'cut', tf: 0, set: 'hall', look: LOOKS.hall,
     cam: { center: [X.hall, 0, 0], from: at('lowAngleHero', [-0.4, 1.7, 1.6], [-0.4, 1.9, CONE_Z], 44, 0), legs: [
       leg(0, at('lowAngleHero', [0.1, 3.0, 0.4], [0.0, 3.15, BRAIN.z], 46, -12, 0.04), 40, { ease: 'droneAscent' }),
-      leg(1.58, at('eyeLevelMedium', [0.05, 3.55, -0.2], [0.0, 3.45, BRAIN.z], 44, 12, 0.06), 12),
+      leg(1.58, at('eyeLevelMedium', [0.05, 3.55, -0.2], [0.0, 3.15, BRAIN.z], 44, 12, 0.06), 12),
     ] },
     act: (t, f) => {
       f.cones(1, 1, 0);
@@ -294,12 +294,12 @@ export function shots(): Shot[] {
   // 20 36.67 "وهنا المهندسين قفشوا الثغرة": the engineers at the blueprint
   push({
     id: '20 wide_establish: the engineers spot the loophole on the blueprint', a: S(92), move: 'wide_establish', size: 'wide', transition: 'dissolve', tf: 7, set: 'lab', look: LOOKS.lab,
-    cam: { center: [X.lab, 0, 0], from: at('lateralTruck', [-0.9, 2.0, 4.6], [-2.35, 0.5, -0.6], 46, 0), legs: [
-      leg(0, at('lateralTruck', [-1.25, 1.85, 4.0], [-2.4, 0.55, -0.6], 46, -12, 0.05), 46),
+    cam: { center: [X.lab, 0, 0], from: at('lateralTruck', [-0.7, 2.0, 4.6], [-2.0, 0.5, -0.6], 46, 0), legs: [
+      leg(0, at('lateralTruck', [-1.05, 1.85, 4.0], [-2.05, 0.55, -0.6], 46, -12, 0.05), 46),
     ] },
     act: (t, f) => {
-      f.put('eng1', V(X.lab - 2.25, 0, 0.35), -0.35, { arms: 'point', hand: 'R', look: [-0.6, 0.1] });
-      f.put('eng2', V(X.lab - 1.45, 0, 0.0), -0.6, { arms: 'hips', look: [-0.7, 0.1] });
+      f.put('eng1', V(X.lab - 1.95, 0, -0.45), -0.75, { arms: 'point', hand: 'R', look: [-0.6, 0.1] });
+      f.put('eng2', V(X.lab - 1.3, 0, 0.1), -0.55, { arms: 'hips', look: [-0.7, 0.1] });
     },
   });
   // 21 38.65 "عملوا إيه؟ نوّروا لمبة حمرا جنب لمبة خضرا!": ECU smug engineer, pull back to the lamps, red then green on the wall
@@ -307,7 +307,7 @@ export function shots(): Shot[] {
     id: '21 ecu_face: what did they do? a red lamp next to a green lamp', a: S(96), move: 'ecu_face', size: 'ecu', transition: 'cut', tf: 0, set: 'lab', look: LOOKS.lab,
     cam: { center: [X.lab, 0, 0], from: at('extremeCloseUp', [-0.82, 1.25, 3.45], [-1.1, 0.98, 2.0], 38, 0), legs: [
       leg(0, at('extremeCloseUp', [-0.9, 1.23, 3.25], [-1.1, 0.99, 2.0], 36, 6, 0.06), 14),
-      leg(1.19, at('highAngleDrone', [0.2, 2.9, 5.6], [0.0, 1.45, WALL_Z], 50, 10, 0.04), 40, { ease: 'dollyReveal' }),
+      leg(1.19, at('highAngleDrone', [0.2, 3.2, 5.6], [0.0, 1.5, WALL_Z], 50, 10, 0.04), 40, { ease: 'dollyReveal' }),
       leg(2.9, at('portalFlyThrough', [0.0, 2.1, WALL_Z + 0.55], [0.0, 2.05, WALL_Z], 52, 14), 12, { ease: 'portalPunch', punch: PORTAL, maxRoll: 18 }),
     ] },
     act: (t, f) => {
@@ -332,8 +332,8 @@ export function shots(): Shot[] {
   // 23 43.81 "ومخك صدّق إنه أصفر": the brain again, convinced
   push({
     id: '23 dolly_push_in: the brain believes it is yellow', a: S(108), move: 'dolly_push_in', size: 'cu', transition: 'match', tf: 0, set: 'hall', look: LOOKS.hall,
-    cam: { center: [X.hall, 0, 0], from: at('eyeLevelMedium', [0.7, 3.4, 0.6], [0.0, 3.4, BRAIN.z], 44, 0), legs: [
-      leg(0, at('eyeLevelMedium', [0.35, 3.5, -0.3], [0.0, 3.45, BRAIN.z], 44, 12, 0.05), 40, { ease: 'dollyReveal' }),
+    cam: { center: [X.hall, 0, 0], from: at('eyeLevelMedium', [0.7, 3.4, 0.6], [0.0, 3.05, BRAIN.z], 44, 0), legs: [
+      leg(0, at('eyeLevelMedium', [0.35, 3.5, -0.3], [0.0, 3.1, BRAIN.z], 44, 12, 0.05), 40, { ease: 'dollyReveal' }),
     ] },
     act: (t, f) => {
       f.cones(1, 1, 0);
@@ -358,7 +358,7 @@ export function shots(): Shot[] {
   push({
     id: '25 crane_up: three lamps, three circles of light', a: S(117), move: 'crane_up', size: 'wide', transition: 'fly', tf: 30, set: 'lab', look: LOOKS.lab,
     cam: { center: [X.lab, 0, 0], from: at('portalFlyThrough', [0.0, 1.5, WALL_Z + 0.45], [0.0, 1.5, WALL_Z], 54, 0), legs: [
-      leg(0, at('lowAngleHero', [0.25, 1.35, 1.75], [0.0, 1.8, WALL_Z], 50, 12, 0.05), 18, { maxRoll: 18 }),
+      leg(0, at('lowAngleHero', [0.25, 1.35, 1.75], [0.0, 1.55, WALL_Z], 50, 12, 0.05), 18, { maxRoll: 18 }),
     ] },
     act: (t, f) => {
       f.lamps(1, 1, sm(k01(t, S(117), S(118))));
@@ -384,7 +384,7 @@ export function shots(): Shot[] {
   push({
     id: '28 orbit_reveal: all three make white', a: S(129), move: 'orbit_reveal', size: 'wide', transition: 'match', tf: 0, set: 'lab', look: LOOKS.lab,
     cam: { center: [X.lab, 0, 0], from: at('eyeLevelMedium', [-0.6, 1.85, -1.4], [0.0, 1.85, WALL_Z], 44, 0), legs: [
-      leg(0, at('highAngleDrone', [0.35, 2.9, 5.6], [0.0, 1.45, WALL_Z], 50, 12, 0.04), 30, { ease: 'dollyReveal' }),
+      leg(0, at('highAngleDrone', [0.35, 2.9, 5.6], [0.0, 1.3, WALL_Z], 50, 12, 0.04), 30, { ease: 'dollyReveal' }),
       leg(1.12, at('portalFlyThrough', [0.0, 1.88, WALL_Z + 0.5], [0.0, 1.88, WALL_Z], 52, 16), 12, { ease: 'portalPunch', punch: PORTAL, maxRoll: 20 }),
     ] },
     act: (t, f) => {
@@ -407,7 +407,7 @@ export function shots(): Shot[] {
   push({
     id: '30 dolly_push_in: your brain invents it', a: S(138), move: 'dolly_push_in', size: 'cu', transition: 'fly', tf: 30, set: 'hall', look: LOOKS.hall,
     cam: { center: [X.hall, 0, 0], from: at('portalFlyThrough', [0.05, 4.4, -3.25], [0.0, 4.5, BRAIN.z], 54, 0), legs: [
-      leg(0, at('eyeLevelMedium', [-0.45, 3.5, -0.3], [0.0, 3.45, BRAIN.z], 44, -14, 0.05), 18, { maxRoll: 18 }),
+      leg(0, at('eyeLevelMedium', [-0.45, 3.5, -0.3], [0.0, 3.1, BRAIN.z], 44, -14, 0.05), 18, { maxRoll: 18 }),
     ] },
     act: (t, f) => {
       f.cones(1, 1, 0);
