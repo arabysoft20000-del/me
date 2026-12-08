@@ -1,0 +1,74 @@
+name: Yellow Kit Stills
+
+# Yellow rebuilt on the Gemini kit: typecheck + one still per shot (captions on) + grade check + contact sheet.
+# Review only: no publish, no merge. Requested by Araby 2026-12-08 23:20 EET.
+on:
+  push:
+    branches: [gemini-kit]
+    paths: ['.github/workflows/yellow-kit-stills.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: 0
+            frames: "12 84 170 273 388 484 608 733 898 1045 1146 1276 1442 1564 1708"
+          - part: 1
+            frames: "38 116 203 324 423 526 649 792 944 1076 1182 1327 1487 1591 1761"
+          - part: 2
+            frames: "56 142 234 359 451 568 687 844 994 1105 1222 1389 1535 1646 1860"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: gemini-kit/package-lock.json
+      - name: Install + typecheck
+        working-directory: gemini-kit
+        run: |
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+          mkdir -p out/ys
+          (npx tsc --noEmit && echo "TYPECHECK PASS" || echo "TYPECHECK FAIL") 2>&1 | tee out/ys/typecheck_${{ matrix.part }}.txt
+      - name: Stills
+        working-directory: gemini-kit
+        run: node scripts/stills.mjs ${{ matrix.frames }} --id Yellow --quality 1 --gl swangle --out out/ys/stills 2>&1 | tail -20
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ys-part-${{ matrix.part }}
+          path: gemini-kit/out/ys/
+          retention-days: 7
+
+  sheet:
+    needs: stills
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ys-part-*
+          path: parts
+      - name: Grade + sheet
+        run: |
+          pip install -q opencv-python-headless numpy pillow
+          mkdir -p out/stills
+          cp parts/*/stills/*.png out/stills/ || true
+          cat parts/*/typecheck_*.txt > out/typecheck.txt || true
+          python3 gemini-kit/scripts/check_grade.py out/stills/*.png 2>&1 | tee out/grade_stills.txt
+          python3 gemini-kit/scripts/sheet.py out/stills out/sheet.jpg 9 240
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yellow-kit-stills
+          path: out/
+          retention-days: 14

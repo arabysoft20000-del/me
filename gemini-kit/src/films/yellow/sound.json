@@ -1,0 +1,12 @@
+{
+  "end": "last+0.45",
+  "music": "music.wav",
+  "music_start": 0.0,
+  "bed_under": 21.4,
+  "voice_eq": "highpass=f=75",
+  "lufs": -14.1,
+  "ceiling_db": -2.0,
+  "events": [
+    ["stem.wav", 0.0, 0.0, -2.0, null, 0.0]
+  ]
+}

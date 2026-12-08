@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { boxUVs, canvasTexture, paint, planeUVs } from '../../engine/paint';
 import { rng } from '../../engine/util';
+import { crates, dustMotes, framedWindow, makeMaterials, pendantLamp, wallShelf, workbench } from '../../engine/sets';
 
 const R = rng(73);
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -135,6 +136,12 @@ export interface World {
   labGreenLight: THREE.PointLight;
   labMixGlow: THREE.Mesh;
   leverPivot: THREE.Group;
+  colorPlane: THREE.Mesh;
+  colorPlaneMat: THREE.MeshBasicMaterial;
+  pourR: THREE.Mesh;
+  pourG: THREE.Mesh;
+  realBanana: THREE.Group;
+  motes: { update: (t: number) => void }[];
 }
 
 export function buildWorld(scene: THREE.Scene): World {
@@ -167,7 +174,6 @@ export function buildWorld(scene: THREE.Scene): World {
   box(0.3, 6.5, 10, plasterWarm, za, 5.5, 3.25, 1.0);
   // Decorative wall shelves & books
   box(2.4, 0.12, 0.45, woodDark, za, -3.2, 2.4, -3.1);
-  box(2.4, 0.12, 0.45, woodDark, za, 3.2, 2.4, -3.1);
   for (let i = 0; i < 5; i++) {
     const col = ['#8f3a3a', '#3b6a7a', '#c9973e', '#4d6b48', '#6a4278'][i];
     box(0.24, 0.42 + (i % 2) * 0.12, 0.28, new THREE.MeshStandardMaterial({ color: col, roughness: 0.7 }), za, -3.9 + i * 0.32, 2.68, -3.1);
@@ -183,12 +189,13 @@ export function buildWorld(scene: THREE.Scene): World {
 
   // Giant Smartphone on wooden easel stand
   const phoneGrp = new THREE.Group();
-  phoneGrp.position.set(0, 1.95, -1.6);
+  phoneGrp.position.set(0, 1.42, -1.6);
+  phoneGrp.scale.setScalar(0.72);
   za.add(phoneGrp);
   // Stand base
-  box(2.6, 0.18, 1.0, woodDark, za, 0, 0.09, -1.6);
-  box(0.22, 0.6, 0.22, woodDark, za, -0.7, 0.38, -1.6);
-  box(0.22, 0.6, 0.22, woodDark, za, 0.7, 0.38, -1.6);
+  box(2.0, 0.18, 0.9, woodDark, za, 0, 0.09, -1.6);
+  box(0.2, 0.2, 0.2, woodDark, za, -0.5, 0.26, -1.6);
+  box(0.2, 0.2, 0.2, woodDark, za, 0.5, 0.26, -1.6);
   // Phone chassis
   box(2.05, 3.45, 0.22, iron, phoneGrp, 0, 0, 0);
   // Phone screen (Banana)
@@ -223,14 +230,48 @@ export function buildWorld(scene: THREE.Scene): World {
     }
   }
   subpixelGroup.visible = false;
+  const colorPlaneMat = new THREE.MeshBasicMaterial({ color: '#ff00ff', transparent: true, opacity: 0, depthWrite: false });
+  const colorPlane = mesh(new THREE.PlaneGeometry(1.82, 3.12), colorPlaneMat, phoneGrp, 0, 0, 0.165, false);
+  colorPlane.visible = false;
+
+  // Ricks-density dressing from engine/sets.ts: shelves flanking the phone, a sunny window over a real banana table
+  const M = makeMaterials(40);
+  wallShelf(za, M, -2.1, 2.9, -3.18, 1.9, 41);
+  wallShelf(za, M, 2.1, 2.9, -3.18, 1.9, 42);
+  wallShelf(za, M, -2.1, 1.75, -3.18, 1.9, 43);
+  framedWindow(za, M, 3.3, 2.35, -3.32, '#ffe6a0');
+  workbench(za, M, 3.3, -2.45, 1.5, 0.8, 0.92);
+  crates(za, M, -3.6, -1.9);
+  crates(za, M, 4.4, 0.8);
+  const sunA = new THREE.PointLight('#fff0c0', 7, 6, 2);
+  sunA.position.set(3.3, 2.5, -2.4);
+  za.add(sunA);
+  const bananaMat = new THREE.MeshStandardMaterial({ color: '#ffd21e', roughness: 0.45, emissive: '#5a3c00', emissiveIntensity: 0.25 });
+  const stemMat = new THREE.MeshStandardMaterial({ color: '#4a3418', roughness: 0.7 });
+  const realBanana = new THREE.Group();
+  realBanana.position.set(3.3, 1.0, -2.4);
+  za.add(realBanana);
+  for (let i = 0; i < 3; i++) {
+    const curve = new THREE.QuadraticBezierCurve3(V(-0.26, 0.2, 0), V(0, -0.06, 0), V(0.26, 0.2, 0));
+    const b = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.055, 10, false), bananaMat);
+    b.position.set(0, 0.06 + i * 0.02, (i - 1) * 0.11);
+    b.rotation.y = (i - 1) * 0.25;
+    b.castShadow = true;
+    realBanana.add(b);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), stemMat);
+    tip.position.set(-0.26, 0.26 + i * 0.02, (i - 1) * 0.11);
+    realBanana.add(tip);
+  }
+  const motesA = dustMotes(za, V(0, 0, 0), 70, 3.2, 44);
 
   const phoneGlowLight = new THREE.PointLight('#ffd848', 4, 8, 2);
-  phoneGlowLight.position.set(0, 1.9, -0.6);
+  phoneGlowLight.position.set(0, 1.45, -0.7);
   za.add(phoneGlowLight);
 
   // Giant Magnifying Glass (Loupe)
   const loupe = new THREE.Group();
-  loupe.position.set(1.6, 1.9, -0.75);
+  loupe.position.set(1.6, 1.4, -0.9);
+  loupe.scale.setScalar(0.8);
   za.add(loupe);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.065, 14, 32), brass);
   loupe.add(ring);
@@ -284,8 +325,34 @@ export function buildWorld(scene: THREE.Scene): World {
   zb.add(brushArm);
   mesh(new THREE.CylinderGeometry(0.04, 0.045, 1.1, 10), woodDark, brushArm, 0.12, 0.42, 0);
 
+  // Paint pours from the red and green buckets into the vat
+  const pourCurve = (sx: number) => new THREE.QuadraticBezierCurve3(V(sx * 1.0, 1.72, -0.8), V(sx * 0.6, 2.15, -0.75), V(sx * 0.18, 1.62, -0.7));
+  const pourR = mesh(new THREE.TubeGeometry(pourCurve(-1), 20, 0.05, 8, false), new THREE.MeshStandardMaterial({ color: '#e62626', roughness: 0.25 }), zb, 0, 0, 0, false);
+  const pourG = mesh(new THREE.TubeGeometry(pourCurve(1), 20, 0.05, 8, false), new THREE.MeshStandardMaterial({ color: '#22bb44', roughness: 0.25 }), zb, 0, 0, 0, false);
+  pourR.visible = false;
+  pourG.visible = false;
+  const MB = makeMaterials(50);
+  wallShelf(zb, MB, 1.6, 2.7, -3.18, 2.2, 51);
+  wallShelf(zb, MB, 1.6, 1.75, -3.18, 2.2, 52);
+  pendantLamp(zb, MB, 0.2, 4.3, -1.6, 6, '#ffbe70');
+  crates(zb, MB, 3.4, -1.9);
+  crates(zb, MB, -4.2, 0.6);
+  const motesB = dustMotes(zb, V(0, 0, -0.5), 70, 3.2, 53);
+  const artTex = canvasTexture(256, 320, (c) => {
+    c.fillStyle = '#f2ead8';
+    c.fillRect(0, 0, 256, 320);
+    c.fillStyle = '#d93030';
+    c.beginPath(); c.arc(90, 120, 58, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#2aa84a';
+    c.beginPath(); c.arc(166, 120, 58, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#6a4424';
+    c.beginPath(); c.ellipse(128, 125, 22, 44, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#5a3b1e';
+    c.beginPath(); c.ellipse(128, 250, 70, 34, 0, 0, Math.PI * 2); c.fill();
+  });
   // Painter's easel in background
   box(1.5, 1.8, 0.08, new THREE.MeshStandardMaterial({ color: '#efe6d4', roughness: 0.85 }), zb, -2.4, 2.0, -2.5);
+  mesh(new THREE.PlaneGeometry(1.36, 1.66), new THREE.MeshStandardMaterial({ map: artTex, roughness: 0.8 }), zb, -2.4, 2.0, -2.45, false);
   box(0.1, 2.8, 0.1, woodDark, zb, -2.4, 1.4, -2.6);
 
   // =========================================================================
@@ -334,6 +401,9 @@ export function buildWorld(scene: THREE.Scene): World {
   box(0.95, 0.75, 0.95, pedMat, zc, 2.2, 0.375, -1.6);
   const qMat = new THREE.MeshStandardMaterial({ map: badgeTex('?', '#2a2434', '#ffd833'), roughness: 0.5 });
   mesh(new THREE.PlaneGeometry(0.45, 0.45), qMat, zc, 2.2, 0.4, -1.11, false);
+  box(0.08, 0.9, 0.08, iron, zc, 2.2, 1.2, -1.7);
+  mesh(new THREE.PlaneGeometry(0.8, 0.8), qMat, zc, 2.2, 1.95, -1.64, false);
+  const motesC = dustMotes(zc, V(0, 0, -0.5), 80, 3.6, 63);
 
   const coneRedLight = new THREE.PointLight('#ff3030', 2, 7, 2);
   coneRedLight.position.set(-2.2, 2.4, -1.2);
@@ -416,6 +486,16 @@ export function buildWorld(scene: THREE.Scene): World {
   labMixGlow.visible = false;
   zd.add(labMixGlow);
 
+  const MD = makeMaterials(70);
+  wallShelf(zd, MD, -2.3, 2.7, -3.15, 2.0, 71);
+  wallShelf(zd, MD, 2.3, 2.7, -3.15, 2.0, 72);
+  framedWindow(zd, MD, 0, 3.4, -3.3, '#9cb8ff');
+  pendantLamp(zd, MD, -2.4, 4.3, -0.8, 5, '#ffd498');
+  crates(zd, MD, -3.8, -1.8);
+  crates(zd, MD, 3.9, -1.6);
+  workbench(zd, MD, -3.2, 0.9, 1.2, 0.8, 0.9);
+  const motesD = dustMotes(zd, V(0, 0, -0.5), 70, 3.2, 73);
+
   // Knife Switch Lever in front center of bench
   box(0.42, 0.16, 0.32, iron, zd, 0, 1.12, -0.45);
   const leverPivot = new THREE.Group();
@@ -451,5 +531,11 @@ export function buildWorld(scene: THREE.Scene): World {
     labGreenLight,
     labMixGlow,
     leverPivot,
+    colorPlane,
+    colorPlaneMat,
+    pourR,
+    pourG,
+    realBanana,
+    motes: [motesA, motesB, motesC, motesD],
   };
 }
