@@ -1,15 +1,15 @@
 ---
 title: "Production Bible v3 — Bean Shorts (Egyptian Arabic)"
 subtitle: "The permanent production standard for every Short on the channel"
-version: "v3.1"
-date: "2026-12-07"
+version: "v3.2"
+date: "2026-12-08"
 owner: "Araby (sole approver of changes)"
 status: "PERMANENT — changes only through §13 Change Control"
 ---
 
 # Production Bible v3
 
-**Version v3.1 · 2026-12-07 · Status: PERMANENT.** This file is the single production standard for every Short on the channel. It changes only through §13 (Change Control), and only with Araby's explicit written approval. It replaces the Bible dated 2026-12-07 (v2 lineage). v2 stays on file as a historical record; where the two differ, v3 wins.
+**Version v3.2 · 2026-12-08 · Status: PERMANENT.** This file is the single production standard for every Short on the channel. It changes only through §13 (Change Control), and only with Araby's explicit written approval. It replaces the Bible dated 2026-12-07 (v2 lineage). v2 stays on file as a historical record; where the two differ, v3 wins.
 
 Repo copy: `wing-v2/docs/PRODUCTION_BIBLE_v3.md` (repo `arabysft2-sudo/me`). The automatic checks this Bible cites live in `wing-v2/scripts/` (`guard.mjs`, `guard_check.py`, `short_qa.py`, and `bible_lint.py`, which is new in v3).
 
@@ -29,6 +29,8 @@ Repo copy: `wing-v2/docs/PRODUCTION_BIBLE_v3.md` (repo `arabysft2-sudo/me`). The
 **أهم القواعد اللي ما بتتكسرش (تفاصيلها في §0.3):** شخصيات الفولات بتاعتنا وبس، وشكلها مقفول. ممنوع شكل Ricks وممنوع ننسخ أي حاجة منهم. 1080×1920، 30 فريم/ث، وعدد الفريمات = floor(المدة × 30). مفيش موسيقى. الفويس ما يتعدّلش (لو المدة غلط بنعيد التسجيل). الكابشن Cairo Black، كلمة أو اتنين، على 70% من فوق، وعمره ما يقعد على وش. ACES بس وAgX ممنوع، والفولات برّه أي تلوين للبيئة. القصص مؤلفة من عندنا. ممنوع سلّم 10/100/1000، وممنوع هيكل النصاب، وممنوع نعيد هيكل أي شورت اتنشر. ممنوع موضوع الطيارات، وممنوع أي فعل خطير ممكن طفل يقلّده.
 
 **الجديد في v3:** محرّك القصة ومعاه 20 فكرة أصلية ومثال سكريبت كامل. دليل تمثيل لكل فولة. لغة كاميرا للكادر الرأسي. إضاءة لكل مود. مكتبة الديكورات. مستوى صوت ثابت عند −16 LUFS. قوالب العنوان والوصف ومؤشرات النجاح. جدول التتبّع اللي بيربط كل قاعدة بالفحص بتاعها. وأداة جديدة `bible_lint.py` بتفحص الفويس والترانسكريبت والأرقام والـ Story Card والصوت أوتوماتيك قبل الإنتاج.
+
+**الجديد في v3.2 (الإيقاع زي Ricks بالظبط):** أرقام التقطيع كلها من تحليل الـ 33 شورت بتوع Ricks Clips (981 لقطة)، والفرق الوحيد بيننا الشخصيات. 23.5–36.2 قطع في الدقيقة (الهدف 31.5)، متوسط اللقطة 1.66–2.56 ث، الوسيط ≤ 2.17 ث، ≥ 45% من اللقطات أقل من 2 ث، ≤ 31% فوق 3 ث، ≤ 17% فوق 4 ث. **الكاميرا الواحدة ما تقعدش أكتر من 5 ث خالص**، وأي لقطة فوق 4 ث لازم الكاميرا تتحرك فيها، وأي بيت أطول من 5 ث يتقسّم على كذا زاوية. أقصر لقطة 0.3 ث. التفاصيل في §5.3.
 
 ---
 
@@ -227,7 +229,7 @@ The channel is **a tiny, warm, clever cinema in Egyptian Arabic.** Hand-made-loo
 | **Fiction with a brain** | Invent a small world with one rule, then break it cleverly. The twist re-reads everything before it. | Retell facts, history or news as "true". Use twists that need a paragraph of explanation. |
 | **Warm, never mean** | Laugh *with* characters. Villains are villains by what they do. Comeuppance is a cartoon (a splash, a pratfall, steam from the ears). | Mock a nationality, religion, body, accent or disability. Use cruelty as the punchline. |
 | **Show, then say** | Every sentence gets a literal picture. Numbers become props. Ideas become signs. | Talking heads. Abstract sentences without an image. |
-| **Fast but legible** | 33–38 shots/min, every frame readable in 0.3 s on a phone. | Confusing crowds, dark frames, captions over faces. |
+| **Fast but legible** | ≈ 31.5 shots/min (Ricks band 23.5–36.2, §5.3), every frame readable in 0.3 s on a phone. | Confusing crowds, dark frames, captions over faces. |
 | **Ours, always** | Our cast, our sets, our stories, measured against references only for pacing. | Any Ricks look, any copied shot or plot, any real brand. |
 | **Egyptian, not generic** | Cairo idiom, everyday Egyptian objects and humour (the fuul cart, the balcony basket, the microbus horn). | Formal فصحى narration, translated-English rhythm, Gulf or Levantine slang. |
 
@@ -619,7 +621,7 @@ hero.expr(T(68), 'happy', { ...sec, hold: 50 }).react(T(68), 'laughBounce', sec)
 - **SH-20** Every shot uses one move from this table, chosen by its trigger. The move, lens, start/end framing and duration go in its `SHOTLIST.md` row. Trigger words guide the choice; they do not dictate it. [HUMAN: H-SH-20]
 - **SH-21** Every face that matters sits with eyes at y 0.25–0.40, and nothing important sits in the caption box. [HUMAN: H-SH-18]
 
-### 5.2 Target mix for a 60 s Short (33–38 shots; scale with duration)
+### 5.2 Target mix for a 60 s Short (24–36 shots, target 32 by SH-01; scale with duration)
 
 | Move | Count | Move | Count |
 |---|---|---|---|
@@ -629,15 +631,29 @@ hero.expr(T(68), 'happy', { ...sec, hold: 50 }).react(T(68), 'laughBounce', sec)
 | ecu_face | 3–5 | crane_up | 0–2 |
 | ots | 2–4 | orbit_reveal | 0–1 · whip_pan 0 (max 1, justified) |
 
-Example 36-shot allocation: wide 12 · push 6 · macro 5 · ECU 4 · OTS 3 · ground 2 · low tilt 1 · crane down 2 · crane up 1 · orbit 0 · whip 0.
+Example 32-shot allocation (the SH-01 target at 60 s): wide 10 · push 6 · macro 4 · ECU 3 · OTS 3 · ground 2 · low tilt 1 · crane down 2 · crane up 1 · orbit 0 · whip 0.
 
 - **SH-22** Move counts fall in the ranges. Any out-of-range count has a one-line reason in `SHOTLIST.md`. [HUMAN: H-SH-20]
 
 ### 5.3 Cutting and pacing
 
-- **SH-01** Shot count N = `round(D×33/60)` … `round(D×38/60)` for voice duration D (55 s → 30–35 · 60 s → 33–38 · 67 s → 37–42). N equals the number of rows in `SHOTLIST.md`. [HUMAN: H-SH-01] (planned-auto: count `film.ts` shots)
-- **SH-02** At least `ceil(0.6 × N)` shots are shorter than 2.00 s. [HUMAN: H-SH-02]
-- **SH-03** No shot is longer than 6.00 s, unless it is one continuous move explaining a mechanism, and the row names that mechanism. [HUMAN: H-SH-02]
+All numbers in SH-01…SH-03 are measured, not chosen: they come from the Ricks Clips 33-Short dataset (981 shots), computed per Short and taken as p10…p90 across the 33 (hard band) with p50 as the target. Data block: `wing-v2/src/pacing/ricks33_stats.json`, generated by `wing-v2/scripts/ricks33_stats.py` from the committed copy `wing-v2/docs/ricks33/RicksClips_33_ShotAnalysis.json`. Our Shorts differ from Ricks only in the characters; pacing and camera follow the data. [AUTO: `framing_check.mjs`]
+
+| Measure (per Short) | min | p10 | **p50 (target)** | p90 | max | Our rule |
+|---|---|---|---|---|---|---|
+| Cuts per minute (shots ÷ D × 60) | 19.7 | 23.5 | **31.5** | 36.2 | 37.7 | SH-01: 23.5–36.2 |
+| Mean shot | 1.59 s | 1.66 s | **1.90 s** | 2.56 s | 3.04 s | SH-01: 1.66–2.56 s |
+| Median shot | 1.20 s | 1.40 s | **1.70 s** | 2.17 s | 2.50 s | SH-01: ≤ 2.17 s |
+| Share of shots < 2 s | 29% | 45% | **57%** | 71% | 75% | SH-02: ≥ 45% |
+| Share > 3 s | 3% | 7% | **14%** | 31% | 41% | SH-03: ≤ 30.9% |
+| Share > 4 s | 0% | 2% | **6%** | 17% | 30% | SH-03: ≤ 16.9% |
+| Longest shot (as logged) | 3.9 s | 4.1 s | 5.2 s | 8.0 s | 10.1 s | not used — see the note under SH-03 |
+| Shortest shot | 0.3 s | 0.4 s | **0.6 s** | 0.8 s | 1.1 s | SH-03: ≥ 0.3 s (warn < 0.4 s) |
+
+- **SH-01** **Pace:** cuts per minute N ÷ D × 60 lie in **23.5–36.2** (target **31.5**), i.e. N = `ceil(D×23.47/60)` … `floor(D×36.20/60)`, target `round(D×31.54/60)` (51 s → 20–30, target 27 · 55 s → 22–33, target 29 · 60 s → 24–36, target 32 · 67 s → 27–40, target 35). The mean shot lies in **1.66–2.56 s** (target 1.90 s), and the median shot is **≤ 2.17 s**. N equals the number of rows in `SHOTLIST.md`. [AUTO: framing_check SH-01] [HUMAN: H-SH-01]
+- **SH-02** At least **45%** of shots (`ceil(0.4497 × N)`) are shorter than 2.00 s (Ricks p10; target 57%). [AUTO: framing_check SH-02] [HUMAN: H-SH-02]
+- **SH-03** **Long and short shots:** at most **30.9%** of shots are over 3 s and at most **16.9%** over 4 s (Ricks p90). **One camera holds at most 5.0 s — no exceptions** (there is no mechanism allowance any more). Every shot over 3 s has a camera move, and every shot over **4.0 s** must have one. A beat longer than 5 s is always split into several angles (with the beat rule: a multi-shot beat over 4 s has ≥ 2 angles, and over 7 s it fails). No shot is shorter than **0.3 s** (Ricks min); under 0.4 s (Ricks p10) is a warning. [AUTO: framing_check SH-03] [HUMAN: H-SH-02]
+  - *Why 5.0 s and not the data's 8.0 s p90:* Araby checked the dataset's long entries (2026-12-08 02:43–02:44 EET): Ricks never holds one camera for 6 s. The detector merged soft cuts, dissolves and big moves into one "shot". Example: `eQR3pgMiUF0` shot 15 is logged as one 10.1 s shot from 27.6 s, but at 1 fps the camera clearly changes at ≈ 28, ≈ 29 and ≈ 32 s. The dataset's > 5 s entries (28 of 981; 14 over 6 s) contain angle changes, so its long-shot tail is inflated and is not used as a limit.
 - **SH-04** Cuts land on the picturable noun, number or verb, within ±2 frames of that word's start in `words.json`. Roughly one shot per 4–6 words. A one-word shot for a vivid word lasts 0.4–0.6 s. [HUMAN: H-SH-04]
 - **SH-05** **First 3 s:** 2–4 shots; the camera moves from frame 0; no title; the threat or question lands before 3.0 s. Frame 0 *is* the strange act (§3 ST-02). [HUMAN: H-SH-05]
 - **SH-06** Every number spoken gets a `macro_insert` (or a sign in frame). Every new place gets a `wide_establish`. Every "بس/لكن" or threat gets a push-in. The key reaction gets an `ecu_face`. [HUMAN: H-SH-06]
@@ -691,8 +707,8 @@ Header (required): CompositionId · 1080×1920 · 30 fps · voice duration D · 
 
 | ID | Check (yes/no) | Gate | Evidence |
 |---|---|---|---|
-| H-SH-01 | Is N in range and equal to the row count? | G2 | `SHOTLIST.md` header |
-| H-SH-02 | ≥ 60% of shots under 2 s, and none over 6 s (except a named one-move mechanism)? | G2 | Duration column |
+| H-SH-01 | Are cuts/min 23.5–36.2, mean shot 1.66–2.56 s, median ≤ 2.17 s, and N equal to the row count? | G2 | `SHOTLIST.md` header + `framing_check.mjs` |
+| H-SH-02 | ≥ 45% of shots under 2 s, ≤ 30.9% over 3 s, ≤ 16.9% over 4 s, none over 5.0 s, every shot over 4 s moving, none under 0.3 s? | G2 | Duration column + `framing_check.mjs` |
 | H-SH-04 | Do cuts land within ±2 f of picturable words, with one-word shots of 0.4–0.6 s? | G2/G5 | `words.json` vs `film.ts` |
 | H-SH-05 | First 3 s: 2–4 shots, moving from frame 0, no title, the question before 3 s? | G3 | First 3 s stills |
 | H-SH-06 | Every number → macro or sign, every new place → wide, every threat → push? | G2 | Shot list |
@@ -1309,9 +1325,9 @@ Builder: <agent/person> · Independent reviewer: <agent/person> · Read-order si
 | SH-20 | HUMAN: H-SH-20 |
 | SH-21 | HUMAN: H-SH-18 |
 | SH-22 | HUMAN: H-SH-20 |
-| SH-01 | HUMAN: H-SH-01 |
-| SH-02 | HUMAN: H-SH-02 |
-| SH-03 | HUMAN: H-SH-02 |
+| SH-01 | AUTO: framing_check SH-01 · HUMAN: H-SH-01 |
+| SH-02 | AUTO: framing_check SH-02 · HUMAN: H-SH-02 |
+| SH-03 | AUTO: framing_check SH-03 · HUMAN: H-SH-02 |
 | SH-04 | HUMAN: H-SH-04 |
 | SH-05 | HUMAN: H-SH-05 |
 | SH-06 | HUMAN: H-SH-06 |
@@ -1460,9 +1476,12 @@ This Bible is **permanent**. Short-by-short learning goes into the Short's own f
 
 | Version | Date | Approved by | What changed |
 |---|---|---|---|
+| **v3.2** | 2026-12-08 | Araby, in chat, 2026-12-08 02:41 EET: "انا عايز بالظبط زي ما كان انت محلل 33 فيديو بتوع ريكس كليبس" · "نحن كل اللي غيرناه الشخصيات بس" (only the characters differ from Ricks; pacing and camera match the data). Long-shot correction 2026-12-08 02:43–02:44 EET: Ricks never holds one camera for 6 s; hard max for one camera 5.0 s, over 4.0 s needs a move. | **Pacing thresholds re-derived from the Ricks Clips 33-Short dataset (981 shots), p10…p90 per Short = hard band, p50 = target.** SH-01: cuts/min 23.5–36.2 (was `round(D×33/60)…round(D×38/60)`), mean shot 1.66–2.56 s, median ≤ 2.17 s. SH-02: ≥ 45% under 2 s (was ≥ 60%). SH-03: ≤ 30.9% over 3 s, ≤ 16.9% over 4 s, one camera ≤ 5.0 s with no exceptions, over 4.0 s must move, shortest ≥ 0.3 s (warn < 0.4 s). Camera-mix warnings now use the same data (static 14.8–39.6%, wide ≤ 46.1%, same move in a row ≤ 25.8%). Data block `src/pacing/ricks33_stats.json` from `scripts/ricks33_stats.py` over `docs/ricks33/RicksClips_33_ShotAnalysis.json`; enforced by `src/pacing/framing_guard.ts` + `scripts/framing_check.mjs` (same branch, CC-05). Version number v3.2 as the owner instructed; by CC-02 a threshold change would normally be MAJOR. Proposal: `wing-v2/docs/bible_proposals/0003-pacing-ricks33.md`. |
 | **v3.1** | 2026-12-07 | Araby (instruction relayed via Kamal, 2026-12-07 18:01 EET; merge approved 2026-12-07 18:12 EET): "the ACES environment upgrade is approved as the standard (env-hq-v2); AgX stays banned (HR-09)" — unify the version number to env-hq-v2 | **Version label only, no rule change** (MINOR, CC-02). The environment standard is named **env-hq-v2** everywhere (SE-05, H-SE-05, v2-lineage row); the code comments in `envHQ.ts`, `lawyer/dressing.ts`, `lawyer/film.ts` that said env-hq-v1 / env-hq-v3 now say env-hq-v2. No threshold, gate, tag, rendering value, bean colour or shape changed. HR-09 (AgX banned) unchanged. Proposal: `wing-v2/docs/bible_proposals/0001-env-hq-v2-version-label.md`. |
 | **v3.0** | 2026-12-07 | Pending: Araby's review of this draft (branch `bible-v3`) | Rewritten as the permanent standard. Split into a Stable Core, Per-Short Variables (folder contract) and Change Control. Constitution of 14 hard rules. Every rule has an ID and a verification tag (guard / QA / LINT / human item), plus a generated rule → check index (§12.7). New `bible_lint.py` (14 pre-production and audio checks). Story engine with beat clock, retention beats, genre and structure wheels, banned list with detection tests, Story Card template, 20 original premises and a fully worked 168-word example. Character bible for 14 templates with acting grammar and expr-v2 limits. 9:16 shot vocabulary with framing and lens, mix targets, SHOTLIST template with a worked example. Mood lighting presets. Set Spec and 10-archetype library. Sound levels (−16 LUFS via one gain, true peak ≤ −1 dBTP). Caption grouping algorithm. Voice re-record table. Publishing: policy sheet, title, description and cover templates, experiments, metrics with baseline targets, METRICS.md. Independent-review rule and 3-loop escalation. Built multi-model (see the build note). |
 | v2 lineage | 2026-12-05 → 2026-12-07 | Araby (in chat) | 2026-12-05 Ricks 33-short measurement file · 2026-12-06 Bean Cast · 06b gates and 10/10 rubric · 06c identity and protection · 06-final script variety, free names and world, transcript authority, render workflow, Blender-like environments · 2026-12-07 env-hq-v2 (the ACES environment standard; labelled "Env HQ v3" at the time, renamed in v3.1), expressions and reactions (+ expr-v2), render guard, Agent Quick Start. All binding rules carried into v3. |
+
+**Retired in v3.2:** the SH-01 count `round(D×33/60)…round(D×38/60)` and the SH-02 60% floor (replaced by the Ricks 33 bands) · the SH-03 mechanism allowance (one shot up to 10 s, max 2 per Short) and the flat 6 s limit (replaced by one camera ≤ 5.0 s after the 2026-12-08 check of the dataset's long entries).
 
 **Retired in v3 (kept for history):** the fixed hero names and world (§21.3/21.4 of v2; already optional since 06-final) are now examples only · the 150-word script length (superseded by 165–170 words in 06b) · per-film manual envHQ call chains (replaced by `Stage.environment()`).
 
@@ -1472,14 +1491,14 @@ Source: the latest 33 published Shorts on @ricksclips3000 (981 shots), analysed 
 
 | Measure | Value | Our rule derived from it |
 |---|---|---|
-| Mean shot / median | 1.96 s / 1.7 s; 60% of shots < 2 s | SH-02: 33–38 shots per minute; ≥ 60% under 2 s |
-| Cuts per minute | 29.7 overall; newest 22 Shorts ≈ 32; Shorts above 10M views 31.1 | SH-01 range |
+| Mean shot / median | pooled 1.96 s / 1.7 s; per Short p50 1.90 s / 1.70 s; 57% of shots < 2 s (p10 45%) | SH-01 mean 1.66–2.56 s, median ≤ 2.17 s; SH-02 ≥ 45% under 2 s (§5.3 table) |
+| Cuts per minute | 29.7 overall; per Short p10 23.5 · p50 31.5 · p90 36.2; newest 22 Shorts ≈ 32; Shorts above 10M views 31.1 | SH-01: 23.5–36.2, target 31.5 |
 | Shots in the first 3 s | 2.5 on average (2–4) | SH-05 |
 | Last shot | 3.2 s on average (1.2–6.1) | SH-09: held final wide ≈ 3 s |
 | Transitions | 93% hard cuts, 5% dissolves, 13 match cuts, 3 whips | SH-10 |
 | Camera moves (981 shots) | wide_establish 321 (33%) · dolly_push_in 178 (18%) · macro_insert 124 (13%) · ecu_face 78 (8%) · ots 75 (8%) · ground_track 54 (6%) · low_tilt_up 52 (5%) · crane_down 51 (5%) · crane_up 28 (3%) · orbit_reveal 15 (2%) · whip_pan 5 (<1%) | §5.3 mix ranges |
-| Longest shots | 8–10 s, always one continuous move explaining a mechanism | SH-03 exception |
-| Shortest shots | 0.3–0.6 s, one picturable word | SH-04 |
+| Longest shots | logged 8–10 s, but checked (2026-12-08): these entries contain angle changes the detector merged (e.g. `eQR3pgMiUF0` shot 15) | SH-03: one camera ≤ 5.0 s, over 4 s must move |
+| Shortest shots | 0.3–0.6 s, one picturable word (per Short p10 0.4 s, min 0.3 s) | SH-03 floor, SH-04 |
 | Endings | literal loop · callback · viewer question + held shot · visual gag; never an outro or CTA | ST-12, SH-09 |
 | Captions | white bold sans with a thin black outline, no box, ≈ 70% from the top, 1–2 words (max 3), change with speech not with cuts, digits | §9 (our exact numbers are in §9.1, not these) |
 | In-scene text | signs and screens repeat the key idea or number | SE-09 |
