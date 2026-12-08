@@ -168,8 +168,8 @@ const D = ZONE_D;
 const JUNE_A = V(-0.85, 0, 0.6); // studio, front-left of the phone
 const JUNE_B = V(1.0, 0, 0.35); // workshop, in front of the bench by the vat
 const RAY = B.clone().add(V(-2.45, 0, -0.2)); // painter at the bench's left end, easel behind him
-const ENG = D.clone().add(V(-1.25, 0, 0.3));
-const WIRE = D.clone().add(V(1.25, 0, 0.3));
+const ENG = D.clone().add(V(-1.5, 0, -2.05)); // engineers stand behind the bench, either side of the lamps
+const WIRE = D.clone().add(V(1.5, 0, -2.05));
 
 // Studio framings
 const PHONE = F(0, -1.6, 0.25, 2.6, { fov: 46 }); // whole phone on its stand
@@ -197,7 +197,7 @@ const BRAIN = F(C.x - 1.45, -1.2, 3.55, 5.15, { fov: 46, elev: -0.12 });
 // Lab framings
 const LAB_WIDE = F(D.x, D.z - 0.3, -0.05, 2.6, { fov: 56, k: 1.08 });
 const LAB_HALO = F(D.x, D.z - 0.3, -0.05, 3.55, { fov: 56, k: 1.05 });
-const ENG_MCU = F(ENG.x, ENG.z, 0.75, 1.75, { fov: 44, az: 0.2 });
+const ENG_MCU = F(ENG.x, ENG.z, 0.9, 1.75, { fov: 42, az: 0.2 });
 const LAMP = (x: number) => F(D.x + x, D.z - 1.0, 1.15, 2.3, { fov: 40, elev: 0.1 });
 
 // ---------------------------------------------------------------------------------------------
@@ -228,6 +228,7 @@ function rest(f: Film) {
   for (const l of [w.coneRedLight, w.coneGreenLight, w.coneBlueLight]) l.intensity = 1.6;
   w.brainMat.emissiveIntensity = 0.06;
   w.brainLight.intensity = 0;
+  w.brain.visible = false; // shown only in the brain shots (it hangs at the chamber's top-left corner)
   w.leverPivot.rotation.x = -0.55;
   w.labRedMat.emissiveIntensity = 0.12;
   w.labGreenMat.emissiveIntensity = 0.12;
@@ -320,13 +321,13 @@ function buildShots(): Shot[] {
     },
     {
       id: 's05_banana', a: W.banana, b: W.macro, look: STUDIO, hand: 0.8,
-      cam: mv(W.banana, W.macro, BANANA, F(0, -1.6, 0.92, 1.85, { fov: 40, k: 0.7 })),
+      cam: mv(W.banana, W.macro, BANANA, F(0, -1.6, 0.92, 1.85, { fov: 40, k: 0.85 })),
       act: (t, f) => {
         rest(f);
         f.world.loupe.visible = true;
         f.world.loupe.position.set(0.05, 1.42, -1.15);
         f.world.loupe.rotation.z = 0.05;
-        f.world.phoneGlowLight.intensity = 3;
+        f.world.phoneGlowLight.intensity = 2;
       },
     },
     // ---------- macro: only red and green ----------
@@ -536,6 +537,7 @@ function buildShots(): Shot[] {
       cam: mv(W.brain0, W.yellow0, F(C.x - 1.45, -1.6, 1.6, 3.6, { fov: 50, elev: 0 }), BRAIN, easeInOutCubic),
       act: (t, f) => {
         rest(f);
+        f.world.brain.visible = true;
         beam(f, 1);
         conesRG(f, 1);
         orbs(f, lerp(0.12, 1, easeInOutSine(remap(t, W.brain0, W.yellow0 - 0.05))));
@@ -547,6 +549,7 @@ function buildShots(): Shot[] {
       cam: snap(W.yellow0, W.engineers, BRAIN, tightFrom(BRAIN, 3.62, 5.08)),
       act: (t, f) => {
         rest(f);
+        f.world.brain.visible = true;
         conesRG(f, 1);
         brainFlash(f, smoothstep(W.yellow0, W.yellow0 + 0.2, t));
       },
@@ -562,7 +565,7 @@ function buildShots(): Shot[] {
     },
     {
       id: 's31_caught', a: W.caught, b: W.what, look: LAB, hand: 1.0,
-      cam: mv(W.caught, W.what, F(ENG.x, ENG.z, 0.75, 1.75, { fov: 44, az: 0.35, k: 1.15 }), ENG_MCU),
+      cam: mv(W.caught, W.what, F(ENG.x, ENG.z, 0.9, 1.75, { fov: 42, az: 0.35, k: 1.15 }), ENG_MCU),
       act: (t, f) => {
         rest(f);
         f.put('eng', ENG, { face: 'smirk', arms: 'point', armsFrom: 'hips', armsK: smoothstep(W.caught, W.caught + 0.35, t), turn: 0.3, talk: mouth(t) });
@@ -701,6 +704,7 @@ function buildShots(): Shot[] {
       },
       act: (t, f) => {
         rest(f);
+        f.world.brain.visible = true;
         conesRG(f, 1);
         brainFlash(f, 0.85 + 0.15 * Math.sin(t * 6));
       },
@@ -716,12 +720,12 @@ function buildShots(): Shot[] {
     },
     {
       id: 's45_end', a: W.now, b: W.end, look: STUDIO, hand: 0.75,
-      cam: mv(W.now, W.end, F(0, -1.6, 0.6, 2.2, { fov: 44, k: 1.05 }), F(0, -1.6, 1.15, 1.65, { fov: 36, k: 0.95 }), easeInOutCubic),
+      cam: mv(W.now, W.end, F(0, -1.6, 0.6, 2.2, { fov: 44, k: 1.05 }), F(0, -1.6, 1.0, 1.75, { fov: 38 }), easeInOutCubic),
       act: (t, f) => {
         rest(f);
         if (t >= W.lastDot) {
           const p = smoothstep(W.lastDot, W.lastDot + 0.3, t);
-          macroState(f, 2.2 * p, 2.2 * p, 0.04);
+          macroState(f, 1.6 * p, 1.6 * p, 0.02);
         }
       },
     },

@@ -142,6 +142,7 @@ export interface World {
   pourG: THREE.Mesh;
   realBanana: THREE.Group;
   motes: { update: (t: number) => void }[];
+  brain: THREE.Mesh;
 }
 
 export function buildWorld(scene: THREE.Scene): World {
@@ -439,7 +440,7 @@ export function buildWorld(scene: THREE.Scene): World {
 
   // Glowing Brain Core high in the chamber
   const brainMat = new THREE.MeshStandardMaterial({ color: '#e890b0', emissive: '#ffd828', emissiveIntensity: 0.05, roughness: 0.35 });
-  mesh(new THREE.IcosahedronGeometry(0.72, 2), brainMat, zc, -1.45, 4.35, -1.2);
+  const brain = mesh(new THREE.IcosahedronGeometry(0.72, 2), brainMat, zc, -1.45, 4.35, -1.2);
   const brainLight = new THREE.PointLight('#ffe033', 0, 10, 2);
   brainLight.position.set(-1.45, 4.1, -0.6);
   zc.add(brainLight);
@@ -507,6 +508,21 @@ export function buildWorld(scene: THREE.Scene): World {
   mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.52, 10), brass, leverPivot, 0, 0.25, 0);
   mesh(new THREE.SphereGeometry(0.09, 12, 10), new THREE.MeshStandardMaterial({ color: '#dd3333', roughness: 0.3 }), leverPivot, 0, 0.52, 0);
 
+  // round soft motes (the default square points read as white squares when one drifts near the lens)
+  const moteTex = canvasTexture(64, 64, (c) => {
+    const g = c.createRadialGradient(32, 32, 0, 32, 32, 30);
+    g.addColorStop(0, 'rgba(255,240,210,1)');
+    g.addColorStop(1, 'rgba(255,240,210,0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, 64, 64);
+  });
+  for (const m of [motesA, motesB, motesC, motesD]) {
+    const pm = m.points.material as THREE.PointsMaterial;
+    pm.map = moteTex;
+    pm.size = 0.026;
+    pm.opacity = 0.5;
+  }
+
   return {
     loupe,
     screenMat,
@@ -540,5 +556,6 @@ export function buildWorld(scene: THREE.Scene): World {
     pourG,
     realBanana,
     motes: [motesA, motesB, motesC, motesD],
+    brain,
   };
 }

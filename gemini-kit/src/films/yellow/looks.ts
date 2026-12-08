@@ -82,7 +82,7 @@ export const MACRO_RGB: Look = {
   ink: 0.75,
   bloom: 0.14,
   bloomThreshold: 1.2,
-  grade: { exposure: 0.72, lift: 0.08, gain: 0.98, sat: 1.25, contrast: 1.04, liftTint: [0.9, 0.88, 1.05] },
+  grade: { exposure: 0.72, lift: 0.08, gain: 0.98, sat: 1.0, contrast: 1.04, liftTint: [0.9, 0.88, 1.05] },
 };
 
 /** Zone B: Painter's workshop (warmer amber lamp, earthy plaster) */
@@ -124,7 +124,7 @@ export const EYE_CHAMBER: Look = {
   ink: 0.92,
   bloom: 0.34,
   bloomThreshold: 1.0,
-  grade: { exposure: 0.94, lift: 0.095, gain: 0.96, sat: 1.22, contrast: 1.02, warm: -0.02, liftTint: [0.88, 0.84, 1.14] },
+  grade: { exposure: 1.12, lift: 0.095, gain: 0.96, sat: 1.0, contrast: 1.02, warm: -0.02, liftTint: [0.88, 0.84, 1.14] },
   shadow: [-18, 0, 10],
   sky: DARK_SKY,
 };
@@ -146,7 +146,7 @@ export const LAB: Look = {
   ink: 0.92,
   bloom: 0.34,
   bloomThreshold: 1.0,
-  grade: { exposure: 0.94, lift: 0.1, gain: 0.95, sat: 1.18, contrast: 1.02, warm: -0.01, liftTint: [0.9, 0.9, 1.1] },
+  grade: { exposure: 1.12, lift: 0.1, gain: 0.95, sat: 1.05, contrast: 1.02, warm: -0.01, liftTint: [0.9, 0.9, 1.1] },
   shadow: [0, -22, 10],
   sky: DARK_SKY,
 };
