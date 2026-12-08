@@ -28,6 +28,10 @@ try {
   const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts'), publicDir: path.resolve('public') });
   const chromiumOptions = { gl: process.env.GL || 'angle' };
   const composition = await selectComposition({ serveUrl, id, inputProps, chromiumOptions });
+  if (args.includes('--probe')) {
+    console.log(JSON.stringify({ durationInFrames: composition.durationInFrames, fps: composition.fps }));
+    process.exit(0);
+  }
   const from = opt('--from', null);
   const to = opt('--to', null);
   const t0 = Date.now();
