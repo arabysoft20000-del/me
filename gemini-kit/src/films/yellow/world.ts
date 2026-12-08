@@ -204,7 +204,7 @@ export function buildWorld(scene: THREE.Scene): World {
     map: bananaTex,
     emissiveMap: bananaTex,
     emissive: '#ffffff',
-    emissiveIntensity: 0.9,
+    emissiveIntensity: 0.5,
     roughness: 0.2,
   });
   mesh(new THREE.PlaneGeometry(1.82, 3.12), screenMat, phoneGrp, 0, 0, 0.12, false);
@@ -243,7 +243,7 @@ export function buildWorld(scene: THREE.Scene): World {
   workbench(za, M, 3.3, -2.45, 1.5, 0.8, 0.92);
   crates(za, M, -3.6, -1.9);
   crates(za, M, 4.4, 0.8);
-  const sunA = new THREE.PointLight('#fff0c0', 7, 6, 2);
+  const sunA = new THREE.PointLight('#fff0c0', 4, 6, 2);
   sunA.position.set(3.3, 2.5, -2.4);
   za.add(sunA);
   const bananaMat = new THREE.MeshStandardMaterial({ color: '#ffd21e', roughness: 0.45, emissive: '#5a3c00', emissiveIntensity: 0.25 });
@@ -351,9 +351,9 @@ export function buildWorld(scene: THREE.Scene): World {
     c.beginPath(); c.ellipse(128, 250, 70, 34, 0, 0, Math.PI * 2); c.fill();
   });
   // Painter's easel in background
-  box(1.5, 1.8, 0.08, new THREE.MeshStandardMaterial({ color: '#efe6d4', roughness: 0.85 }), zb, -2.4, 2.0, -2.5);
-  mesh(new THREE.PlaneGeometry(1.36, 1.66), new THREE.MeshStandardMaterial({ map: artTex, roughness: 0.8 }), zb, -2.4, 2.0, -2.45, false);
-  box(0.1, 2.8, 0.1, woodDark, zb, -2.4, 1.4, -2.6);
+  box(1.5, 1.8, 0.08, new THREE.MeshStandardMaterial({ color: '#efe6d4', roughness: 0.85 }), zb, -3.25, 2.0, -1.7);
+  mesh(new THREE.PlaneGeometry(1.36, 1.66), new THREE.MeshStandardMaterial({ map: artTex, roughness: 0.8 }), zb, -3.25, 2.0, -1.65, false);
+  box(0.1, 2.8, 0.1, woodDark, zb, -3.25, 1.4, -1.8);
 
   // =========================================================================
   // ZONE C (-18, 0, 0): INSIDE THE HUMAN EYE CHAMBER (R/G/B CONE TOWERS)
@@ -403,6 +403,9 @@ export function buildWorld(scene: THREE.Scene): World {
   mesh(new THREE.PlaneGeometry(0.45, 0.45), qMat, zc, 2.2, 0.4, -1.11, false);
   box(0.08, 0.9, 0.08, iron, zc, 2.2, 1.2, -1.7);
   mesh(new THREE.PlaneGeometry(0.8, 0.8), qMat, zc, 2.2, 1.95, -1.64, false);
+  const qLight = new THREE.PointLight('#dfe6ff', 6, 6, 2);
+  qLight.position.set(2.0, 2.7, -0.4);
+  zc.add(qLight);
   const motesC = dustMotes(zc, V(0, 0, -0.5), 80, 3.6, 63);
 
   const coneRedLight = new THREE.PointLight('#ff3030', 2, 7, 2);
@@ -428,14 +431,14 @@ export function buildWorld(scene: THREE.Scene): World {
   // Signal Orbs flying from Red & Green cones up to the Brain Core
   const orbMatR = new THREE.MeshBasicMaterial({ color: '#ff4444' });
   const orbMatG = new THREE.MeshBasicMaterial({ color: '#33ff66' });
-  const signalOrbR = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), orbMatR);
-  const signalOrbG = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), orbMatG);
+  const signalOrbR = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), orbMatR);
+  const signalOrbG = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), orbMatG);
   signalOrbR.visible = false;
   signalOrbG.visible = false;
   zc.add(signalOrbR, signalOrbG);
 
   // Glowing Brain Core high in the chamber
-  const brainMat = new THREE.MeshStandardMaterial({ color: '#786898', emissive: '#ffd828', emissiveIntensity: 0.05, roughness: 0.35 });
+  const brainMat = new THREE.MeshStandardMaterial({ color: '#e890b0', emissive: '#ffd828', emissiveIntensity: 0.05, roughness: 0.35 });
   mesh(new THREE.IcosahedronGeometry(0.72, 2), brainMat, zc, -1.45, 4.35, -1.2);
   const brainLight = new THREE.PointLight('#ffe033', 0, 10, 2);
   brainLight.position.set(-1.45, 4.1, -0.6);

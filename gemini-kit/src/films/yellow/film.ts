@@ -167,7 +167,7 @@ const C = ZONE_C;
 const D = ZONE_D;
 const JUNE_A = V(-0.85, 0, 0.6); // studio, front-left of the phone
 const JUNE_B = V(1.0, 0, 0.35); // workshop, in front of the bench by the vat
-const RAY = B.clone().add(V(-1.5, 0, -1.95)); // painter behind the bench, beside the easel
+const RAY = B.clone().add(V(-2.45, 0, -0.2)); // painter at the bench's left end, easel behind him
 const ENG = D.clone().add(V(-1.25, 0, 0.3));
 const WIRE = D.clone().add(V(1.25, 0, 0.3));
 
@@ -180,8 +180,8 @@ const JUNE_MCU = F(JUNE_A.x, JUNE_A.z, 0.72, 1.72, { fov: 44, az: 0.15 });
 const WINDOW = F(3.3, -2.4, 0.85, 3.15, { fov: 44 });
 const REALBAN = F(3.3, -2.4, 0.9, 1.75, { fov: 40, elev: 0.2 });
 // Workshop framings
-const WS_WIDE = F(B.x - 0.75, -1.4, 0.0, 2.95, { fov: 54, az: -0.35 });
-const WS_EASEL = F(B.x - 1.95, -2.2, 0.85, 2.95, { fov: 44, az: 0.1 });
+const WS_WIDE = F(B.x - 1.2, -1.0, 0.0, 2.95, { fov: 54, az: -0.3 });
+const WS_EASEL = F(B.x - 2.8, -1.0, 0.6, 2.85, { fov: 46, az: 0.1 });
 const RAY_MCU = F(RAY.x, RAY.z, 0.85, 1.85, { fov: 44, az: 0.12 });
 const BENCH_HI = F(B.x, -0.8, 0.95, 2.2, { fov: 46, az: 1.0, elev: 0.55, k: 1.3 });
 const VAT_TOP = F(B.x, -0.7, 1.3, 1.78, { fov: 40, az: 0.25, elev: 0.95, k: 1.5 });
@@ -213,9 +213,10 @@ function rest(f: Film) {
   w.subG.emissiveIntensity = 2.2;
   w.subB.emissiveIntensity = 0.06;
   w.loupe.position.copy(REST_LOUPE);
+  w.loupe.visible = false;
   w.loupe.rotation.z = 0;
   w.phoneGlowLight.color.set('#ffd848');
-  w.phoneGlowLight.intensity = 4.5;
+  w.phoneGlowLight.intensity = 2.5;
   w.pourR.visible = false;
   w.pourG.visible = false;
   w.vatLiquidMat.color.set('#5a3b1e');
@@ -237,9 +238,9 @@ function rest(f: Film) {
 function macroState(f: Film, r: number, g: number, b: number) {
   const w = f.world;
   w.subpixelGroup.visible = true;
-  w.subR.emissiveIntensity = r;
-  w.subG.emissiveIntensity = g;
-  w.subB.emissiveIntensity = b;
+  w.subR.emissiveIntensity = 0.45 * r;
+  w.subG.emissiveIntensity = 0.45 * g;
+  w.subB.emissiveIntensity = 0.45 * b;
 }
 function beam(f: Film, k: number) {
   const w = f.world;
@@ -248,10 +249,10 @@ function beam(f: Film, k: number) {
 }
 function conesRG(f: Film, k: number) {
   const w = f.world;
-  w.coneRedMat.emissiveIntensity = lerp(0.55, 2.8, k);
-  w.coneGreenMat.emissiveIntensity = lerp(0.55, 2.8, k);
-  w.coneRedLight.intensity = lerp(1.6, 10, k);
-  w.coneGreenLight.intensity = lerp(1.6, 10, k);
+  w.coneRedMat.emissiveIntensity = lerp(0.55, 1.6, k);
+  w.coneGreenMat.emissiveIntensity = lerp(0.55, 1.6, k);
+  w.coneRedLight.intensity = lerp(1.6, 6, k);
+  w.coneGreenLight.intensity = lerp(1.6, 6, k);
   w.coneBlueMat.emissiveIntensity = 0.3;
 }
 function orbs(f: Film, k: number) {
@@ -263,15 +264,15 @@ function orbs(f: Film, k: number) {
   w.signalOrbG.position.set(lerp(-0.75, -1.3, k), lerp(2.55, 4.0, k), lerp(-2.0, -1.0, k));
 }
 function brainFlash(f: Film, k: number) {
-  f.world.brainMat.emissiveIntensity = lerp(0.06, 1.5, k);
-  f.world.brainLight.intensity = lerp(0, 7, k);
+  f.world.brainMat.emissiveIntensity = lerp(0.06, 0.85, k);
+  f.world.brainLight.intensity = lerp(0, 4, k);
 }
 function lamps(f: Film, r: number, g: number) {
   const w = f.world;
-  w.labRedMat.emissiveIntensity = lerp(0.12, 3.2, r);
-  w.labGreenMat.emissiveIntensity = lerp(0.12, 3.2, g);
-  w.labRedLight.intensity = lerp(1, 13, r);
-  w.labGreenLight.intensity = lerp(1, 13, g);
+  w.labRedMat.emissiveIntensity = lerp(0.12, 2.0, r);
+  w.labGreenMat.emissiveIntensity = lerp(0.12, 2.0, g);
+  w.labRedLight.intensity = lerp(1, 8, r);
+  w.labGreenLight.intensity = lerp(1, 8, g);
 }
 function halo(f: Film, k: number) {
   const w = f.world;
@@ -311,6 +312,7 @@ function buildShots(): Shot[] {
       cam: mv(W.loupe, W.banana, F(0, -1.6, 0.3, 2.55, { fov: 46, az: 0.12 }), F(0, -1.6, 0.6, 2.2, { fov: 44, az: 0.06 })),
       act: (t, f) => {
         rest(f);
+        f.world.loupe.visible = true;
         const k = easeInOutCubic(remap(t, W.loupe, W.loupe + 1.1));
         f.world.loupe.position.set(lerp(1.9, 0.05, k), lerp(1.55, 1.42, k), lerp(-0.9, -1.15, k));
         f.world.loupe.rotation.z = lerp(-0.3, 0.05, k);
@@ -321,9 +323,10 @@ function buildShots(): Shot[] {
       cam: mv(W.banana, W.macro, BANANA, F(0, -1.6, 0.92, 1.85, { fov: 40, k: 0.7 })),
       act: (t, f) => {
         rest(f);
+        f.world.loupe.visible = true;
         f.world.loupe.position.set(0.05, 1.42, -1.15);
         f.world.loupe.rotation.z = 0.05;
-        f.world.phoneGlowLight.intensity = 5.5;
+        f.world.phoneGlowLight.intensity = 3;
       },
     },
     // ---------- macro: only red and green ----------
@@ -360,7 +363,7 @@ function buildShots(): Shot[] {
       cam: snap(W.bright, W.paint, PHONE, tightFrom(PHONE, 0.95, 1.82)),
       act: (t, f) => {
         rest(f);
-        f.world.phoneGlowLight.intensity = 5 + 3 * smoothstep(W.bright, W.bright + 0.25, t);
+        f.world.phoneGlowLight.intensity = 2.5 + 2 * smoothstep(W.bright, W.bright + 0.25, t);
       },
     },
     // ---------- painter's workshop: red + green paint = brown ----------
@@ -376,7 +379,7 @@ function buildShots(): Shot[] {
     },
     {
       id: 's11_easel', a: W.art, b: W.but0, look: WORKSHOP, hand: 0.85,
-      cam: mv(W.art, W.but0, F(B.x - 1.95, -2.2, 0.85, 2.95, { fov: 44, az: 0.1, k: 1.1 }), WS_EASEL),
+      cam: mv(W.art, W.but0, F(B.x - 2.8, -1.0, 0.6, 2.85, { fov: 46, az: 0.1, k: 1.1 }), WS_EASEL),
       act: (t, f) => {
         rest(f);
         f.world.vatLiquidMat.color.set('#b04a2a');
@@ -478,12 +481,12 @@ function buildShots(): Shot[] {
       act: (t, f) => {
         rest(f);
         const w = f.world;
-        w.coneRedMat.emissiveIntensity = t >= W.coneR ? 2.6 : 0.4;
-        w.coneGreenMat.emissiveIntensity = t >= W.coneG ? 2.6 : 0.4;
-        w.coneBlueMat.emissiveIntensity = t >= W.coneB ? 2.6 : 0.4;
-        w.coneRedLight.intensity = t >= W.coneR ? 8 : 1.5;
-        w.coneGreenLight.intensity = t >= W.coneG ? 8 : 1.5;
-        w.coneBlueLight.intensity = t >= W.coneB ? 8 : 1.5;
+        w.coneRedMat.emissiveIntensity = t >= W.coneR ? 1.6 : 0.4;
+        w.coneGreenMat.emissiveIntensity = t >= W.coneG ? 1.6 : 0.4;
+        w.coneBlueMat.emissiveIntensity = t >= W.coneB ? 1.6 : 0.4;
+        w.coneRedLight.intensity = t >= W.coneR ? 5 : 1.5;
+        w.coneGreenLight.intensity = t >= W.coneG ? 5 : 1.5;
+        w.coneBlueLight.intensity = t >= W.coneB ? 5 : 1.5;
       },
     },
     {
@@ -491,7 +494,7 @@ function buildShots(): Shot[] {
       cam: mv(W.noSensor, W.nature, F(C.x + 2.2, -1.6, 0.7, 2.4, { fov: 44, az: -0.2, k: 1.35 }), QMARK),
       act: (t, f) => {
         rest(f);
-        for (const m of [f.world.coneRedMat, f.world.coneGreenMat, f.world.coneBlueMat]) m.emissiveIntensity = 2.0;
+        for (const m of [f.world.coneRedMat, f.world.coneGreenMat, f.world.coneBlueMat]) m.emissiveIntensity = 1.3;
       },
     },
     // ---------- a real banana in daylight ----------
@@ -637,10 +640,10 @@ function buildShots(): Shot[] {
         rest(f);
         const w = f.world;
         w.colorPlane.visible = true;
-        w.colorPlaneMat.opacity = 0.9;
+        w.colorPlaneMat.opacity = 0.8;
         w.colorPlaneMat.color.setHSL(((t - W.phone) * 1.3) % 1, 0.9, 0.55);
         w.phoneGlowLight.color.copy(w.colorPlaneMat.color);
-        w.phoneGlowLight.intensity = 6;
+        w.phoneGlowLight.intensity = 3.5;
       },
     },
     {
@@ -662,7 +665,7 @@ function buildShots(): Shot[] {
         w.colorPlaneMat.opacity = 0.95;
         w.colorPlaneMat.color.set('#c030f0');
         w.phoneGlowLight.color.set('#d040ff');
-        w.phoneGlowLight.intensity = 7;
+        w.phoneGlowLight.intensity = 4;
       },
     },
     {
@@ -675,9 +678,9 @@ function buildShots(): Shot[] {
         const w = f.world;
         w.colorPlane.visible = k > 0.01;
         w.colorPlaneMat.color.set('#ffffff');
-        w.colorPlaneMat.opacity = k;
+        w.colorPlaneMat.opacity = 0.85 * k;
         w.phoneGlowLight.color.set('#ffffff');
-        w.phoneGlowLight.intensity = 6 + 4 * k;
+        w.phoneGlowLight.intensity = 3 + 2 * k;
       },
     },
     // ---------- your screen never made yellow ----------
