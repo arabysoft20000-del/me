@@ -4,7 +4,7 @@ Version: tag `production-2026-12-08` (main). Read `docs/PRODUCTION_BIBLE_v3.md` 
 
 ## Input per Short
 - `voice.wav` (the narrator's one take, never edited) and its word timings (`words.json`: `[{"w","s","e"}...]`).
-- The approved script (Bible §3, 165–170 Arabic words; story gate §16 ≥ 8.5).
+- The approved script (Bible §3, 145–160 Arabic words, target ~155 (narrator ~2.5 words/s; 170 words = 68 s); story gate §16 ≥ 8.5).
 
 ## Loop (run from `wing-v2/`)
 1. Scaffold: `node scripts/new_short.mjs <slug> <CompositionId> --voice <voice.wav> --words <words.json>`

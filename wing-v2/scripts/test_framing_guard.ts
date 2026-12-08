@@ -22,7 +22,7 @@ function rows(durs: number[], f: (i: number) => Partial<ShotRow> = () => ({})): 
   });
 }
 const has = (msgs: string[], re: RegExp) => msgs.some((m) => re.test(m));
-const D = 54.37; // Ricks33 band at this D: N 22..32 (23.47–36.20 cuts/min), target 29
+const D = 54.37; // Ricks33 info band at this D: N 22..32 (23.47–36.20 cuts/min), target 29 (info only since v4.1)
 const MIX = ['wide_establish', 'dolly_push_in', 'macro_insert', 'ecu_face', 'static'];
 const mix = (i: number) => ({ move: MIX[i % MIX.length] });
 /** prefix durations, then equal ~1.8 s shots to reach D */
@@ -47,22 +47,24 @@ const valid = () => rows(Array(30).fill(D / 30), mix);
 check('valid list passes', checkShots(valid(), D).ok, JSON.stringify(checkShots(valid(), D).failures));
 check('range at D=54.37 is 22..32, target 29', (() => { const s = checkShots(valid(), D).stats; return s.lo === 22 && s.hi === 32 && s.target === 29; })());
 
-// SH-01 cuts per minute and mean
+// v4.1: SH-01 (Ricks33 cuts/min, mean band, median max) is retired as a failure; SH-08 governs pacing
 {
-  const r = checkShots(rows(Array(39).fill(D / 39), mix), D);
-  check('SH-01: 39 shots at D=54.37 fails (range 22..32)', has(r.failures, /SH-01: N=39 .* outside 22\.\.32/), r.failures.join(' | '));
-  check('SH-01: 39 shots also fails the mean band (1.39 s < 1.66 s)', has(r.failures, /mean shot 1\.39 s outside/), r.failures.join(' | '));
+  const D55 = 65.45;
+  const r = checkShots(rows(Array(55).fill(D55 / 55), mix), D55); // mean 1.19 s, no camEvents -> 55 events, 1.19 s
+  check('v4.1: 55 shots @1.19 s over 65.45 s passes (no SH-01 / SH-08 failure)', r.ok && !has(r.failures, /SH-01|SH-08/) && Math.abs(r.stats.mean - 1.19) < 1e-9, r.failures.join(' | '));
+  check('v4.1: that list keeps the 33 numbers as one info warning', has(r.warnings, /^info \(Ricks33, retired v4\.1, not a failure; SH-08 governs pacing\): N=55 .* outside .*; mean shot 1\.19 s outside 1\.66–2\.56 s/), r.warnings.join(' | '));
+  const full = checkShots(rows(Array(55).fill(D55 / 55), (i) => ({ ...mix(i), camEvents: 0 })), D55);
+  check('v4.1: 55 shots @1.19 s with camEvents 0 declared passes SH-08 (1.19 ≥ 1.18)', full.ok && full.stats.eventsComplete && !has(full.failures, /SH-08/), full.failures.join(' | '));
+  const r39 = checkShots(rows(Array(39).fill(D / 39), mix), D);
+  check('v4.1: 39 shots at D=54.37 no longer fails on SH-01', !has(r39.failures, /SH-01/) && r39.ok && has(r39.warnings, /^info \(Ricks33.*N=39 .* outside 22\.\.32.*mean shot 1\.39 s outside/), r39.failures.join(' | ') + ' / ' + r39.warnings.join(' | '));
   const few = checkShots(rows(Array(20).fill(D / 20), mix), D);
-  check('SH-01: 20 shots fails (too slow)', has(few.failures, /SH-01: N=20/), few.failures.join(' | '));
-  const top = checkShots(rows(Array(32).fill(D / 32), mix), D);
-  check('SH-01: 32 shots (35.3 cuts/min) passes', top.ok, top.failures.join(' | '));
+  check('v4.1: 20 shots no longer fails SH-01 (only an info warning)', !has(few.failures, /SH-01/) && has(few.warnings, /^info \(Ricks33.*N=20/), few.failures.join(' | '));
 }
-// median <= p90 (2.17 s): 14 x 1.0 s + 16 x 2.52 s -> mean 1.81, median 2.52
+// v4.1: median over the 33's p90 (2.17 s) is info only: 14 x 1.0 s + 16 x 2.52 s -> median 2.52
 {
   const durs = Array.from({ length: 30 }, (_, i) => (i < 14 ? 1.0 : (D - 14) / 16));
   const r = checkShots(rows(durs, mix), D);
-  check('median 2.52 s fails (max 2.17 s)', has(r.failures, /median shot 2\.52 s over 2\.17/), r.failures.join(' | '));
-  check('that fixture fails only the median', r.failures.length === 1, r.failures.join(' | '));
+  check('v4.1: median 2.52 s is an info warning, not a failure', r.ok && has(r.warnings, /^info \(Ricks33.*median shot 2\.52 s over 2\.17/), r.failures.join(' | ') + ' / ' + r.warnings.join(' | '));
 }
 // SH-02: 13 of 30 under 2 s (need ceil(0.4497*30)=14)
 {

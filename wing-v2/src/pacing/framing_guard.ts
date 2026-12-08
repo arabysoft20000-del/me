@@ -10,7 +10,11 @@
  *   camera motion, camera-event interval, transitions and long single-camera holds. It overrides the 33 for these,
  *   because 1 fps storyboards cannot see 6–9 frame dissolves and merged long shots.
  *
- * Failures: SH-01 (cuts per minute / shot count, mean, median), SH-02 (share under 2 s), SH-03 (shares over 3 / 4 s,
+ * Bible v4.1 (2026-12-08): the SH-01 failures from the 33 (cuts/min, mean-shot band 1.66–2.56 s, median max) are
+ * retired; SH-08 (Ricks10 camera-event interval 1.18–2.06 s) governs pacing. The 33-based SH-01 numbers remain as one
+ * informational warning line. SH-02 and the SH-03 over-3/over-4 shares stay (they only push shorter).
+ *
+ * Failures: SH-02 (share under 2 s), SH-03 (shares over 3 / 4 s,
  * a moving camera holds at most 6.5 s, over 3 s needs a camera move, a static camera over 0.6 s needs a 3–9% micro
  * push, shortest floor), SH-08 camera-event interval 1.18–2.06 s (a failure when every shot declares camEvents, or when
  * the declared events alone already give an interval under 1.18 s), beats, and structure (contiguous, covers D).
@@ -190,21 +194,21 @@ export function checkShots(rows: ShotRow[], D: number): GuardResult {
   if (N > 0 && Math.abs(rows[N - 1].b - D) > 0.05)
     failures.push(`shot list ends at ${rows[N - 1].b.toFixed(2)} s, expected D=${D}`);
 
-  // ---- SH-01 cuts per minute (Ricks 33: p10..p90), as a shot count for this D
+  // ---- SH-01 (Ricks 33 cuts/min, mean 1.66–2.56 s, median max): RETIRED as failures in Bible v4.1 (2026-12-08).
+  // The 33-short 1 fps storyboard dataset merged dissolves and long shots, so its shot-length bands are unreliable.
+  // Pacing is governed by SH-08 (Ricks10 camera-event interval). These numbers are reported as info warnings only.
   const cutsPerMin = D > 0 ? (N * 60) / D : 0;
   const lo = Math.ceil((D * LIMITS.cpmLo) / 60 - EPS);
   const hi = Math.floor((D * LIMITS.cpmHi) / 60 + EPS);
   const target = Math.round((D * LIMITS.cpmTarget) / 60);
-  if (N < lo || N > hi)
-    failures.push(`SH-01: N=${N} (${cutsPerMin.toFixed(1)} cuts/min) outside ${lo}..${hi} for D=${D} (Ricks p10..p90 ${LIMITS.cpmLo.toFixed(1)}–${LIMITS.cpmHi.toFixed(1)} cuts/min, target ${target})`);
-
-  // ---- mean and median shot
   const mean = N ? durs.reduce((x, y) => x + y, 0) / N : 0;
   const med = median(durs);
-  if (N && (mean < LIMITS.meanLo - EPS || mean > LIMITS.meanHi + EPS))
-    failures.push(`SH-01: mean shot ${mean.toFixed(2)} s outside ${LIMITS.meanLo.toFixed(2)}–${LIMITS.meanHi.toFixed(2)} s (Ricks p10..p90, target ${LIMITS.meanTarget.toFixed(2)} s)`);
-  if (N && med > LIMITS.medianMax + EPS)
-    failures.push(`SH-01: median shot ${med.toFixed(2)} s over ${LIMITS.medianMax.toFixed(2)} s (Ricks p90)`);
+  const info33: string[] = [];
+  if (N && (N < lo || N > hi)) info33.push(`N=${N} (${cutsPerMin.toFixed(1)} cuts/min) outside ${lo}..${hi}`);
+  if (N && (mean < LIMITS.meanLo - EPS || mean > LIMITS.meanHi + EPS)) info33.push(`mean shot ${mean.toFixed(2)} s outside ${LIMITS.meanLo.toFixed(2)}–${LIMITS.meanHi.toFixed(2)} s`);
+  if (N && med > LIMITS.medianMax + EPS) info33.push(`median shot ${med.toFixed(2)} s over ${LIMITS.medianMax.toFixed(2)} s`);
+  if (info33.length)
+    warnings.push(`info (Ricks33, retired v4.1, not a failure; SH-08 governs pacing): ${info33.join('; ')}`);
 
   // ---- SH-02 share under 2 s >= Ricks p10
   const need2 = Math.ceil(LIMITS.under2Min * N - EPS);

@@ -102,7 +102,7 @@ def main():
         unconf = text.count('[UNCONFIRMED]')
         check('LINT-3 no [UNCONFIRMED] words left', unconf == 0, f'{unconf} marked')
         tw = [norm(x) for x in text.split() if norm(x)]
-        check('LINT-4 transcript 165-170 words', 165 <= len(tw) <= 170, f'{len(tw)} words', hard=False)
+        check('LINT-4 transcript 145-160 words (target ~155; narrator ~2.5 w/s, 170 words = 68 s)', 145 <= len(tw) <= 160, f'{len(tw)} words', hard=False)
         spelled = [w for w in tw if w in AR_NUM_WORDS or re.sub('^(و|ب|ل|ف)', '', w) in AR_NUM_WORDS]
         check('LINT-5 numbers written as digits (spelled number words found)', not spelled,
               ', '.join(spelled[:10]) or 'none', hard=False)
