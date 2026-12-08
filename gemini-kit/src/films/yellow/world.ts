@@ -404,7 +404,7 @@ export function buildWorld(scene: THREE.Scene): World {
   mesh(new THREE.PlaneGeometry(0.45, 0.45), qMat, zc, 2.2, 0.4, -1.11, false);
   box(0.08, 0.9, 0.08, iron, zc, 2.2, 1.2, -1.7);
   mesh(new THREE.PlaneGeometry(0.8, 0.8), qMat, zc, 2.2, 1.95, -1.64, false);
-  const qLight = new THREE.PointLight('#dfe6ff', 6, 6, 2);
+  const qLight = new THREE.PointLight('#dfe6ff', 10, 6, 2);
   qLight.position.set(2.0, 2.7, -0.4);
   zc.add(qLight);
   const motesC = dustMotes(zc, V(0, 0, -0.5), 80, 3.6, 63);

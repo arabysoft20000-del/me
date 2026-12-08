@@ -111,7 +111,7 @@ export const WORKSHOP: Look = {
 export const EYE_CHAMBER: Look = {
   hemiSky: '#584e88',
   hemiGround: '#1a1428',
-  hemi: 0.85,
+  hemi: 1.3,
   envKind: 'night',
   env: 0.55,
   key: 1.7,
@@ -133,7 +133,7 @@ export const EYE_CHAMBER: Look = {
 export const LAB: Look = {
   hemiSky: '#5e6e8a',
   hemiGround: '#1c1c28',
-  hemi: 0.85,
+  hemi: 1.25,
   envKind: 'lab',
   env: 0.55,
   key: 1.6,

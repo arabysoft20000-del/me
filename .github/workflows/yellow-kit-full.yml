@@ -1,0 +1,96 @@
+name: Yellow Kit Full Render
+
+# Full render of Yellow on the Gemini kit across 12 runners (quality 1, captions on, swangle),
+# png sequence -> ffmpeg, then scripts/mix.py --film yellow (sound.json), loudness, probe, grade, sheet.
+# Review only: no publish, no merge. Approved by Araby 2026-12-08 23:20 EET.
+on:
+  push:
+    branches: [gemini-kit]
+    paths: ['.github/workflows/yellow-kit-full.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DIR: gemini-kit
+  SLICES: '12'
+
+jobs:
+  render-slice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        slice: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: gemini-kit/package-lock.json
+      - name: Install
+        working-directory: ${{ env.DIR }}
+        run: |
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+      - name: Render slice
+        working-directory: ${{ env.DIR }}
+        env:
+          TMPDIR: ${{ runner.temp }}/rt
+        run: |
+          mkdir -p "$RUNNER_TEMP/rt" frames
+          TOTAL=$(python3 -c "import json,math;w=json.load(open('src/films/yellow/words.json'));print(math.ceil((w[-1]['e']+0.45)*30))")
+          END_FRAME=$(( TOTAL - 1 ))
+          PER=$(( (TOTAL + SLICES - 1) / SLICES ))
+          START=$(( ${{ matrix.slice }} * PER ))
+          END=$(( START + PER - 1 ))
+          if [ "$END" -gt "$END_FRAME" ]; then END=$END_FRAME; fi
+          echo "total $TOTAL slice $START-$END"
+          if [ "$START" -gt "$END" ]; then exit 0; fi
+          npx remotion render src/index.ts Yellow --frames=$START-$END --sequence --image-format=png \
+            --props='{"film":"Yellow","quality":1,"scale":1,"captions":true,"audio":false}' \
+            --output=frames --gl=swangle --concurrency=2 --timeout=600000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ykit-frames-${{ matrix.slice }}
+          path: gemini-kit/frames/
+          retention-days: 5
+
+  assemble:
+    needs: render-slice
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ykit-frames-*
+          path: gemini-kit/frames-all
+          merge-multiple: true
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q opencv-python-headless numpy pillow
+      - name: Encode, mix, measure
+        working-directory: ${{ env.DIR }}
+        run: |
+          mkdir -p out/full seq
+          ls frames-all/*.png | sed -E 's/.*-([0-9]+)\.png$/\1 &/' | sort -n | awk '{printf "ln -s \"$PWD/%s\" seq/f%05d.png\n", $2, NR-1}' | bash
+          ls seq | wc -l | tee out/full/frame_count.txt
+          ffmpeg -y -hide_banner -loglevel error -framerate 30 -i seq/f%05d.png -c:v libx264 -pix_fmt yuv420p -crf 16 -preset slow -movflags +faststart out/full/pic.mp4
+          python3 scripts/mix.py --film yellow out/full/pic.mp4 out/full/yellow_kit.mp4 2>&1 | tail -20 | tee out/full/mix.txt
+          ffmpeg -hide_banner -i out/full/yellow_kit.mp4 -af ebur128=peak=true -f null - 2>&1 | tail -14 | tee out/full/loudness.txt
+          ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate:format=duration -of compact out/full/yellow_kit.mp4 | tee out/full/probe.txt
+          python3 scripts/check_grade.py out/full/yellow_kit.mp4 2>&1 | tail -25 | tee out/full/grade_video.txt
+          ffmpeg -y -i out/full/yellow_kit.mp4 -vf "select='eq(n\,30)+eq(n\,330)+eq(n\,660)+eq(n\,1000)+eq(n\,1400)+eq(n\,1800)',scale=300:-1,tile=6x1:padding=6:color=white" -frames:v 1 -fps_mode passthrough out/full/sheet_yellow_kit.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yellow-kit-full
+          path: |
+            gemini-kit/out/full/*.mp4
+            gemini-kit/out/full/*.txt
+            gemini-kit/out/full/*.jpg
+          retention-days: 14
+# requested by Araby 2026-12-08 23:20 EET (full render of Yellow on Gemini's kit)

@@ -168,8 +168,8 @@ const D = ZONE_D;
 const JUNE_A = V(-0.85, 0, 0.6); // studio, front-left of the phone
 const JUNE_B = V(1.0, 0, 0.35); // workshop, in front of the bench by the vat
 const RAY = B.clone().add(V(-2.45, 0, -0.2)); // painter at the bench's left end, easel behind him
-const ENG = D.clone().add(V(-1.5, 0, -2.05)); // engineers stand behind the bench, either side of the lamps
-const WIRE = D.clone().add(V(1.5, 0, -2.05));
+const ENG = D.clone().add(V(-1.2, 0, 0.3)); // engineers in front of the bench, either side of the lever
+const WIRE = D.clone().add(V(1.2, 0, 0.3));
 
 // Studio framings
 const PHONE = F(0, -1.6, 0.25, 2.6, { fov: 46 }); // whole phone on its stand
@@ -195,9 +195,9 @@ const BEAM_HI = F(C.x - 0.8, -3.0, 2.6, 4.6, { fov: 50, elev: -0.05 });
 const RG = F(C.x - 1.45, -1.8, 0.7, 2.75, { fov: 46 });
 const BRAIN = F(C.x - 1.45, -1.2, 3.55, 5.15, { fov: 46, elev: -0.12 });
 // Lab framings
-const LAB_WIDE = F(D.x, D.z - 0.3, -0.05, 2.6, { fov: 56, k: 1.08 });
-const LAB_HALO = F(D.x, D.z - 0.3, -0.05, 3.55, { fov: 56, k: 1.05 });
-const ENG_MCU = F(ENG.x, ENG.z, 0.9, 1.75, { fov: 42, az: 0.2 });
+const LAB_WIDE = F(D.x, D.z - 0.3, -0.05, 2.6, { fov: 56, k: 1.16 });
+const LAB_HALO = F(D.x, D.z - 0.3, -0.05, 3.55, { fov: 56, k: 1.08 });
+const ENG_MCU = F(ENG.x, ENG.z, 0.75, 1.75, { fov: 44, az: 0.2 });
 const LAMP = (x: number) => F(D.x + x, D.z - 1.0, 1.15, 2.3, { fov: 40, elev: 0.1 });
 
 // ---------------------------------------------------------------------------------------------
@@ -565,7 +565,7 @@ function buildShots(): Shot[] {
     },
     {
       id: 's31_caught', a: W.caught, b: W.what, look: LAB, hand: 1.0,
-      cam: mv(W.caught, W.what, F(ENG.x, ENG.z, 0.9, 1.75, { fov: 42, az: 0.35, k: 1.15 }), ENG_MCU),
+      cam: mv(W.caught, W.what, F(ENG.x, ENG.z, 0.75, 1.75, { fov: 44, az: 0.35, k: 1.15 }), ENG_MCU),
       act: (t, f) => {
         rest(f);
         f.put('eng', ENG, { face: 'smirk', arms: 'point', armsFrom: 'hips', armsK: smoothstep(W.caught, W.caught + 0.35, t), turn: 0.3, talk: mouth(t) });
