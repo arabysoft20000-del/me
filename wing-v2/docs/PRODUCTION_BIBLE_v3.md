@@ -1,7 +1,7 @@
 ---
 title: "Production Bible v3 — Bean Shorts (Egyptian Arabic)"
 subtitle: "The permanent production standard for every Short on the channel"
-version: "v4.0"
+version: "v4.1"
 date: "2026-12-08"
 owner: "Araby (sole approver of changes)"
 status: "PERMANENT — changes only through §13 Change Control"
@@ -9,7 +9,7 @@ status: "PERMANENT — changes only through §13 Change Control"
 
 # Production Bible v3
 
-**Version v4.0 · 2026-12-08 · Status: PERMANENT.** This file is the single production standard for every Short on the channel. It changes only through §13 (Change Control), and only with Araby's explicit written approval. It replaces the Bible dated 2026-12-07 (v2 lineage). v2 stays on file as a historical record; where the two differ, v3 wins.
+**Version v4.1 · 2026-12-08 · Status: PERMANENT.** This file is the single production standard for every Short on the channel. It changes only through §13 (Change Control), and only with Araby's explicit written approval. It replaces the Bible dated 2026-12-07 (v2 lineage). v2 stays on file as a historical record; where the two differ, v3 wins.
 
 Repo copy: `wing-v2/docs/PRODUCTION_BIBLE_v3.md` (repo `arabysft2-sudo/me`). The automatic checks this Bible cites live in `wing-v2/scripts/` (`guard.mjs`, `guard_check.py`, `short_qa.py`, and `bible_lint.py`, which is new in v3).
 
@@ -29,6 +29,8 @@ Repo copy: `wing-v2/docs/PRODUCTION_BIBLE_v3.md` (repo `arabysft2-sudo/me`). The
 **أهم القواعد اللي ما بتتكسرش (تفاصيلها في §0.3):** شخصيات الفولات بتاعتنا وبس، وشكلها مقفول. ممنوع شكل Ricks وممنوع ننسخ أي حاجة منهم. 1080×1920، 30 فريم/ث، وعدد الفريمات = floor(المدة × 30). مفيش موسيقى. الفويس ما يتعدّلش (لو المدة غلط بنعيد التسجيل). الكابشن Cairo Black، كلمة أو اتنين، على 70% من فوق، وعمره ما يقعد على وش. ACES بس وAgX ممنوع، والفولات برّه أي تلوين للبيئة. القصص مؤلفة من عندنا. ممنوع سلّم 10/100/1000، وممنوع هيكل النصاب، وممنوع نعيد هيكل أي شورت اتنشر. ممنوع موضوع الطيارات، وممنوع أي فعل خطير ممكن طفل يقلّده.
 
 **الجديد في v3:** محرّك القصة ومعاه 20 فكرة أصلية ومثال سكريبت كامل. دليل تمثيل لكل فولة. لغة كاميرا للكادر الرأسي. إضاءة لكل مود. مكتبة الديكورات. مستوى صوت ثابت عند −16 LUFS. قوالب العنوان والوصف ومؤشرات النجاح. جدول التتبّع اللي بيربط كل قاعدة بالفحص بتاعها. وأداة جديدة `bible_lint.py` بتفحص الفويس والترانسكريبت والأرقام والـ Story Card والصوت أوتوماتيك قبل الإنتاج.
+
+**الجديد في v4.1 (2026-12-08):** حدود SH-01 اللي جاية من الـ 33 شورت (قطع/دقيقة 23.5–36.2، متوسط اللقطة 1.66–2.56 ث، الوسيط ≤ 2.17 ث) **اتشالت كشروط رسوب** وبقت سطر تحذير للمعلومة بس، لأن داتا الـ 33 مش موثوقة. **الإيقاع بيحكمه SH-08** (حدث كاميرا كل 1.18–2.06 ث من تحليل الـ 10 فيديوهات). SH-02 (≥ 45% تحت 2 ث) ونِسَب SH-03 (فوق 3 ث / فوق 4 ث) وأرضية أقصر لقطة 0.3 ث فضلوا زي ما هم. **السكريبت: 145–160 كلمة عربي، الهدف ≈ 155** (راوينا ≈ 2.5 كلمة/ث؛ 170 كلمة = 68 ث)؛ رينج الفويس 55–67 ث زي ما هو.
 
 **الجديد في v4.0 (الكاميرا والانتقالات من تحليل الـ 10 فيديوهات فريم بفريم):** تحليل الـ 33 شورت كان من صور كل ثانية (1 fps)، فما كانش شايف الإدغام السريع (6–9 فريمات) وكان بيلزق لقطات طويلة في بعض، عشان كده رقم "93% قطع حاد" وحد الـ 5 ث اتشالوا. أطوال اللقطات من الـ 33 لسه زي ما هي (23.5–36.2 قطع/دقيقة، متوسط 1.66–2.56 ث، الوسيط ≤ 2.17 ث، ≥ 45% تحت 2 ث). الجديد من الـ 10 فيديوهات: **الكاميرا اللي بتتحرك على طول ممكن تكمّل لحد 6.5 ث** (زي دفعة العداد في Spike 6.47 ث)، والكاميرا الثابتة ما تقعدش أكتر من 0.6 ث من غير تقريب مجهري 3–9%، وأي لقطة فوق 3 ث لازم تتحرك. **حدث كاميرا جديد كل 1.18–2.06 ث** (المتوسط 1.59)، والحركة ≥ 54% من الوقت (المتوسط 71%). **الانتقال الافتراضي إدغام سريع 6–9 فريمات**، والقطع الحاد نادر (تحذير لو أكتر من 11 في الشورت)، ونفس حجم الكادر مرتين ورا بعض تحذير. التفاصيل في §5.3 و§5.4.
 
@@ -285,11 +287,11 @@ The channel is **a tiny, warm, clever cinema in Egyptian Arabic.** Hand-made-loo
 
 ## 3. Story Engine
 
-Every story is **fresh, invented, film-like fiction** in spoken Cairo Arabic. It is written as one continuous paragraph of **165–170 words**, so the take lands at 55–67 s (HR-05). The story is built so a viewer always has a new reason to stay, and the last word throws them back to the first.
+Every story is **fresh, invented, film-like fiction** in spoken Cairo Arabic. It is written as one continuous paragraph of **145–160 words, target ~155** (narrator ≈ 2.5 words/s; 170 words = 68 s), so the take lands at 55–67 s (HR-05). The story is built so a viewer always has a new reason to stay, and the last word throws them back to the first.
 
 ### 3.1 Length and the beat clock
 
-- **ST-01** The script is one paragraph of 165–170 words, counted space-separated with punctuation attached (LINT-4 counts the same way). Predicted duration = words ÷ the narrator's measured rate. Use 3.0 w/s by default; our Lawyer take measured 2.9 w/s. The prediction must fall inside **55–67 s** and should aim at **56–64 s** (at 3.0 w/s, 165–170 words predicts 55.0–56.7 s, so the natural pauses of the take usually carry it into the target; 168–170 words is the safe count). If the recorded take is outside **55–67 s**, re-record. Never edit the voice. [AUTO: LINT-1, LINT-4] [HUMAN: H-ST-04]
+- **ST-01** The script is one paragraph of **145–160 Arabic words, target ~155**, counted space-separated with punctuation attached (LINT-4 counts the same way). Predicted duration = words ÷ the narrator's measured rate. Use **2.5 w/s** by default (our narrator ≈ 2.5 words/s; 170 words = 68 s, over the band). The prediction must fall inside **55–67 s** and should aim at **56–64 s** (at 2.5 w/s, 145–160 words predicts 58–64 s; ~155 words ≈ 62 s is the safe count). If the recorded take is outside **55–67 s**, re-record. Never edit the voice. [AUTO: LINT-1, LINT-4] [HUMAN: H-ST-04]
 - **ST-02** **Hook:** sentence 1 opens on a strange, *visible* act. The picture of that act is on screen from frame 0 and is named within the first 12 words (G1 item 1; the earlier the better). The whole hook sentence is ≤ 18 words, with no intro, no title and no "في يوم من الأيام". [HUMAN: H-ST-05]
 - **ST-03** **Stakes** (what can be lost, blocked or won) are clear by ~8 s, around word 24. [HUMAN: H-ST-06]
 - **ST-04** There are **≥ 2 causal escalations** between stakes and twist. Each one changes the risk, cost or constraint. Repeating the same problem does not count. [HUMAN: H-ST-06]
@@ -371,7 +373,7 @@ Every story is **fresh, invented, film-like fiction** in spoken Cairo Arabic. It
 | 7★ | Last line | Flows into the first line or opening image | Weak callback | Closed ending, or a CTA |
 | 8 | Roles | ≤ 4, each readable in 1 s | One role unclear | More than 4, or confusing |
 | 9★ | Policy and safety | 100% clean (§3.4, §11.1) | — | Any breach = whole story fails |
-| 10 | Length | 165–170 words, prediction 56–64 s | Off by ≤ 5 words | Further off |
+| 10 | Length | 145–160 words (target ~155), prediction 56–64 s | Off by ≤ 5 words | Further off |
 | ★ | Really new? | New structure line (ST-14) + genre differs from last 3 + no ST-17/18/19 | — | Any = fail |
 
 - **ST-23** Scorer A (the writer) and Scorer B (a different agent or person, who scores **before** seeing A's numbers) each record item scores with one line of evidence in `SCORECARD.md`. **Both** must pass. Scores are never averaged. [HUMAN: H-ST-20]
@@ -401,7 +403,7 @@ Logic check: every strange thing → its cause (line/shot): …
 Identity test (§2.4): 1 yes · 2 yes · 3 yes · 4 yes · 5 yes · 6 yes · 7 yes · 8 yes
 
 ## Script (one paragraph, digits as digits)
-<165–170 words>
+<145–160 words, target ~155>
 Words: ___   Narrator rate: ___ w/s   Predicted: ___ s (56–64)
 
 ## Retention beats (≥ 1 per 3–5 s)
@@ -470,7 +472,7 @@ Retention beats: 13 in 56 s (one every 4.3 s). Cast: baker = `baker` template (#
 | H-ST-01 | Is the structure line new against `review/STRUCTURES.md` (five-point compare), and not a renamed skeleton? | G1 | Comparison lines in `STORY.md` |
 | H-ST-02 | Does the genre differ from each of the last 3 published Shorts? | G1 | Genre lines |
 | H-ST-03 | Is the story free of number ladders, the con-man skeleton and published skeletons (ST-17…19)? | G1 | Banned-list lines |
-| H-ST-04 | Is the script one paragraph of 165–170 words, with a prediction of 56–64 s at the measured rate? | G0/G1 | Story Card + LINT-4 |
+| H-ST-04 | Is the script one paragraph of 145–160 words (target ~155), with a prediction of 56–64 s at the measured rate? | G0/G1 | Story Card + LINT-4 |
 | H-ST-05 | Is the hook's strange act seen at frame 0 and named within the first 12 words, in a sentence of ≤ 18 words? | G1 | Hook line + frame-0 description |
 | H-ST-06 | Are the stakes clear by ~8 s, with ≥ 2 causal escalations? | G1 | Beat table |
 | H-ST-07 | Is there one twist at 27–44 s, both said and shown? | G1 | Twist line + image |
@@ -487,7 +489,7 @@ Retention beats: 13 in 56 s (one every 4.3 s). Cast: baker = `baker` template (#
 - The twist is *told* ("واتضح إن…") but never seen → design the one image that proves it (see the gold-sole macro above).
 - The middle sags (no new beat between 14 and 26 s) → add an escalation that changes the method, not just the effort.
 - A familiar plot in a new costume → run the five-point compare honestly. If 3 or more points match, start again from the structure wheel.
-- 150-word scripts "because the narrator is slow" → measure the rate. A 154-word script ran 51.27 s and failed. Write 165–170.
+- Guessing the length instead of measuring the rate. Our narrator reads ≈ 2.5 w/s: 170 words = 68 s and fails the 55–67 s band. Write 145–160 words (target ~155) and re-check against the measured rate of the same voice.
 
 ## 4. Character Bible (Bean Cast)
 
@@ -621,7 +623,7 @@ hero.expr(T(68), 'happy', { ...sec, hold: 50 }).react(T(68), 'laughBounce', sec)
 - **SH-20** Every shot uses one move from this table, chosen by its trigger. The move, lens, start/end framing and duration go in its `SHOTLIST.md` row. Trigger words guide the choice; they do not dictate it. [HUMAN: H-SH-20]
 - **SH-21** Every face that matters sits with eyes at y 0.25–0.40, and nothing important sits in the caption box. [HUMAN: H-SH-18]
 
-### 5.2 Target mix for a 60 s Short (24–36 shots, target 32 by SH-01; scale with duration)
+### 5.2 Target mix for a 60 s Short (shot count set by SH-08: 60 s ÷ 1.18–2.06 s ≈ 29–51 camera events incl. in-shot camEvents; the older SH-01 target 32 is a reference only; scale with duration)
 
 | Move | Count | Move | Count |
 |---|---|---|---|
@@ -637,7 +639,7 @@ Example 32-shot allocation (the SH-01 target at 60 s): wide 10 · push 6 · macr
 
 ### 5.3 Cutting and pacing
 
-All numbers in SH-01…SH-03 and SH-08 are measured, not chosen. Two sources, each used only where it can see:
+All numbers in SH-01…SH-03 and SH-08 are measured, not chosen. Two sources, each used only where it can see. **Since v4.1, SH-08 (Ricks10) governs pacing; the 33-based SH-01 bands are informational only (one warning line, never a failure).**
 - **Shot lengths** (cuts/min, mean, median, shares, shortest): the Ricks Clips 33-Short dataset (981 shots), computed per Short and taken as p10…p90 across the 33 (hard band) with p50 as the target. Data block: `wing-v2/src/pacing/ricks33_stats.json`, generated by `wing-v2/scripts/ricks33_stats.py` from `wing-v2/docs/ricks33/RicksClips_33_ShotAnalysis.json`.
 - **Camera motion, camera events, transitions and long holds**: Araby's frame-level analysis of 10 Ricks Shorts (optical flow + cut detection, 30 fps). Data block: `wing-v2/src/pacing/ricks10_stats.json`; verbatim source texts in `wing-v2/docs/ricks10/`. It overrides the 33 for these, because the 33 were read from 1 fps storyboards that cannot see 6–9 frame dissolves and merge long shots.
 
@@ -645,16 +647,16 @@ Our Shorts differ from Ricks only in the characters; pacing and camera follow th
 
 | Measure (per Short) | min | p10 | **p50 (target)** | p90 | max | Our rule |
 |---|---|---|---|---|---|---|
-| Cuts per minute (shots ÷ D × 60) | 19.7 | 23.5 | **31.5** | 36.2 | 37.7 | SH-01: 23.5–36.2 |
-| Mean shot | 1.59 s | 1.66 s | **1.90 s** | 2.56 s | 3.04 s | SH-01: 1.66–2.56 s |
-| Median shot | 1.20 s | 1.40 s | **1.70 s** | 2.17 s | 2.50 s | SH-01: ≤ 2.17 s |
+| Cuts per minute (shots ÷ D × 60) | 19.7 | 23.5 | **31.5** | 36.2 | 37.7 | SH-01 info only (v4.1) |
+| Mean shot | 1.59 s | 1.66 s | **1.90 s** | 2.56 s | 3.04 s | SH-01 info only (v4.1) |
+| Median shot | 1.20 s | 1.40 s | **1.70 s** | 2.17 s | 2.50 s | SH-01 info only (v4.1) |
 | Share of shots < 2 s | 29% | 45% | **57%** | 71% | 75% | SH-02: ≥ 45% |
 | Share > 3 s | 3% | 7% | **14%** | 31% | 41% | SH-03: ≤ 30.9% |
 | Share > 4 s | 0% | 2% | **6%** | 17% | 30% | SH-03: ≤ 16.9% |
 | Longest shot (as logged) | 3.9 s | 4.1 s | 5.2 s | 8.0 s | 10.1 s | not used (1 fps merges) — SH-03 uses the Ricks10 6.47 s hold |
 | Shortest shot | 0.3 s | 0.4 s | **0.6 s** | 0.8 s | 1.1 s | SH-03: ≥ 0.3 s (warn < 0.4 s) |
 
-- **SH-01** **Pace:** cuts per minute N ÷ D × 60 lie in **23.5–36.2** (target **31.5**), i.e. N = `ceil(D×23.47/60)` … `floor(D×36.20/60)`, target `round(D×31.54/60)` (51 s → 20–30, target 27 · 55 s → 22–33, target 29 · 60 s → 24–36, target 32 · 67 s → 27–40, target 35). The mean shot lies in **1.66–2.56 s** (target 1.90 s), and the median shot is **≤ 2.17 s**. N equals the number of rows in `SHOTLIST.md`. [AUTO: framing_check SH-01] [HUMAN: H-SH-01]
+- **SH-01** **Pace (informational since v4.1):** pacing is governed by **SH-08** (camera event every 1.18–2.06 s, Ricks10). The Ricks33 numbers (cuts/min 23.5–36.2, i.e. N = `ceil(D×23.47/60)` … `floor(D×36.20/60)`, target `round(D×31.54/60)`; mean shot 1.66–2.56 s; median ≤ 2.17 s) are no longer failures: framing_check prints them as one `info (Ricks33, retired v4.1 …)` warning line when outside. Example: 55 shots over 65.45 s (mean 1.19 s, one event every 1.19 s) passes. N equals the number of rows in `SHOTLIST.md`. [AUTO: framing_check SH-01 info + SH-08] [HUMAN: H-SH-01]
 - **SH-02** At least **45%** of shots (`ceil(0.4497 × N)`) are shorter than 2.00 s (Ricks p10; target 57%). [AUTO: framing_check SH-02] [HUMAN: H-SH-02]
 - **SH-03** **Long and short shots:** at most **30.9%** of shots are over 3 s and at most **16.9%** over 4 s (Ricks33 p90). **A continuously moving camera holds at most 6.5 s** (Ricks10: the Spike counter push-in, 32.30–38.77 s = 6.47 s); a named mechanism grants nothing extra. Every shot over **3 s** has a real camera move. **A camera with no motion never sits longer than 0.6 s without a micro push of 3–9%** of the camera-subject distance (Ricks10: Spike's "static" 27% still carries a 3–9% micro push-in; `ricksCameraConfig_v1` `maxHoldWithoutMotion` = 18 f). Beat rule unchanged: a single-shot beat over 4 s must be one moving shot; a multi-shot beat over 4 s has ≥ 2 angles; over 7 s it fails. No shot is shorter than **0.3 s** (Ricks33 min); under 0.4 s (p10) is a warning. A static shot over 0.6 s whose `microPush` is not declared is a "data missing" warning, not a failure. [AUTO: framing_check SH-03] [HUMAN: H-SH-02]
   - *Why 6.5 s, not 5.0 s:* v3.2's 5.0 s one-camera cap came from the 33-short set, whose > 5 s entries were merged by a 1 fps detector. The frame-level 10-video analysis measures a real single-camera push-in of 6.47 s in Spike, so a moving camera may hold to 6.5 s. Long merged entries of the 33 (e.g. `eQR3pgMiUF0` shot 15, logged 10.1 s) are still not used as limits.
@@ -714,7 +716,7 @@ Since v4.0 the `transition` column names the transition **into** the row (`disso
 
 | ID | Check (yes/no) | Gate | Evidence |
 |---|---|---|---|
-| H-SH-01 | Are cuts/min 23.5–36.2, mean shot 1.66–2.56 s, median ≤ 2.17 s, and N equal to the row count? | G2 | `SHOTLIST.md` header + `framing_check.mjs` |
+| H-SH-01 | Does N equal the row count, and is the pace inside SH-08 (camera event every 1.18–2.06 s)? (The Ricks33 cuts/min, mean and median are info only since v4.1.) | G2 | `SHOTLIST.md` header + `framing_check.mjs` |
 | H-SH-02 | ≥ 45% of shots under 2 s, ≤ 30.9% over 3 s, ≤ 16.9% over 4 s, no moving camera over 6.5 s, every shot over 3 s moving, no static camera over 0.6 s without a 3–9% micro push, none under 0.3 s? | G2 | Duration column + `framing_check.mjs` |
 | H-SH-08 | Camera event every 1.18–2.06 s, camera moving ≥ 54% of the time, roll only in fast moves and level at rest? | G2/G3 | Shot list (`camEvents`, `motion`) + `framing_check.mjs` + stills |
 | H-SH-04 | Do cuts land within ±2 f of picturable words, with one-word shots of 0.4–0.6 s? | G2/G5 | `words.json` vs `film.ts` |
@@ -1024,7 +1026,7 @@ The narrator is the channel's soul: **one energetic Cairo storyteller, one conti
 - **VO-01** **Persona:** Egyptian Cairo male storyteller. Brisk natural pace (≈ 3.0 words/s), warm, witty, high energy, few pauses, expressive, never فصحى. AI-voice style line (when a TTS voice is used): *"Brisk, natural conversational pace, energetic Cairo Egyptian male storyteller, minimal pauses between sentences, clear and expressive delivery."* [HUMAN: H-VO-02]
 - **VO-02** **One continuous take** of the whole paragraph. **Never edited:** no cut, splice, speed, pitch, EQ, compression, noise reduction, de-breath or music. If a deliberate cut-off last word loops into the first, leave it. [AUTO: LINT-2] [HUMAN: H-VO-01]
 - **VO-03** **Duration:** 55–67 s is legal, 56–64 s is the target. Outside 55–67 s → **stop and re-record** with an adjusted script. +1 word ≈ +0.33 s. [AUTO: LINT-1, QA-6]
-- **VO-04** **Prediction before recording:** predicted s = words ÷ narrator rate (default 3.0; use the measured rate of the same voice: Lawyer 2.9 w/s, Silence 3.0). The prediction must be inside 55–67 s and should aim at 56–64 s (at 3.0 w/s, 165–170 words predicts 55.0–56.7 s; prefer 168–170 words). Outside 55–67 s, the script is edited before recording (never the audio). [HUMAN: H-ST-04]
+- **VO-04** **Prediction before recording:** predicted s = words ÷ narrator rate (default 2.5 w/s since v4.1; use the measured rate of the same voice). The prediction must be inside 55–67 s and should aim at 56–64 s (at 2.5 w/s, 145–160 words predicts 58–64 s; target ~155 words; 170 words = 68 s fails). Outside 55–67 s, the script is edited before recording (never the audio). [HUMAN: H-ST-04]
 - **VO-05** **Recording spec:** WAV, mono, 48 kHz/24-bit preferred (44.1 kHz accepted). Sample peak ≤ −1 dBFS, no clipping, room noise ≤ −60 dBFS between phrases. [HUMAN: H-VO-03]
 - **VO-06** **Delivery notes** go in `STORY.md`: punch every number, a beat of surprise on the twist word, a smile in the voice on the payoff, and the last word *flowing* (not falling) so it can loop into the first. [HUMAN: H-VO-02]
 - **VO-07** **Hash:** `bible_lint.py --init` records `voice.sha256` at G0. LINT-2 re-checks it at G4 and G5. A new take is a new Short version (v<N+1>) with a new hash. [AUTO: LINT-2]
@@ -1052,7 +1054,7 @@ The narrator is the channel's soul: **one energetic Cairo storyteller, one conti
 
 ### Common failures
 
-- A 154-word script read at 3.0 w/s = 51.27 s → fails. Write 165–170 words.
+- A 170-word script read at 2.5 w/s = 68 s → fails (over 67 s). Write 145–160 words, target ~155.
 - An editor "tightening" pauses → forbidden. The hash check (LINT-2) catches it.
 - A formal فصحى read → re-record in Cairo dialect.
 
@@ -1485,17 +1487,20 @@ This Bible is **permanent**. Short-by-short learning goes into the Short's own f
 
 | Version | Date | Approved by | What changed |
 |---|---|---|---|
+| **v4.1** | 2026-12-08 | Araby, in chat, 2026-12-08 (approved both changes). | **MAJOR in substance (CC-02: threshold change), numbered v4.1 as the owner instructed.** SH-01 33-based limits retired (cuts/min 23.5–36.2, mean shot 1.66–2.56 s, median ≤ 2.17 s): now one informational warning line, never a failure; **SH-08 governs pacing** (Ricks10 camera event every 1.18–2.06 s, events = shot starts + declared camEvents). SH-02 (≥ 45% under 2 s), SH-03 over-3 s / over-4 s shares and the 0.3 s shortest floor stay (they only push shorter, consistent with Ricks10). Script length: **145–160 Arabic words, target ~155** (narrator ≈ 2.5 words/s; 170 words = 68 s), was 165–170; voice band 55–67 s unchanged. Enforced by `src/pacing/framing_guard.ts` (tests `scripts/test_framing_guard.ts`) and `scripts/bible_lint.py` LINT-4. |
 | **v4.0** | 2026-12-08 | Araby, in chat, 2026-12-08 02:57 EET: "هو اسلوبه اصلا كله بنفس الادغام ممكن انت تكون حللت غلط 33 شورت" (his style is all the same dissolve; the 33-short analysis may be wrong); 2026-12-08 03:18 EET: the 10-video frame-level analysis (optical flow + cut detection), copied verbatim to `docs/ricks10/`. **Merge into `main` on hold pending Araby's review.** | **MAJOR (CC-02: threshold change).** Camera motion, transitions and long holds now come from `src/pacing/ricks10_stats.json` (10 Ricks Shorts, frame-level); shot-length bands stay on the 33 (they agreed). SH-03: the 5.0 s one-camera cap is retired; a moving camera holds ≤ 6.5 s (Spike push-in 6.47 s); over 3 s must move; a static camera over 0.6 s needs a 3–9% micro push. New SH-08: camera event every 1.18–2.06 s (mean 1.59), motion ≥ 54% (warn; mean 71.3%). SH-10 rewritten: 6–9 frame dissolve is the default, fly-throughs, hard cuts rare (warn > 11), same framing size twice in a row warns. Fields a shot list lacks (`motion`, `microPush`, `transition`, `transitionFrames`, `size`, `camEvents`) give "data missing" warnings, never failures. The "3+ moving shots in a row" warning is retired (Ricks moves 71% of the time). Camera library `src/camera/ricksCameraConfig.ts` (from Araby's v2: 9 presets, pacing modes, easings; explicit `fovPunchDeg`; roll applied after lookAt) with tests; no film switched to it. Enforced by `src/pacing/framing_guard.ts` + `scripts/framing_check.mjs` (CC-05). Proposal: `wing-v2/docs/bible_proposals/0003-pacing-ricks33.md` (updated). |
 | **v3.2** | 2026-12-08 | Araby, in chat, 2026-12-08 02:41 EET: "انا عايز بالظبط زي ما كان انت محلل 33 فيديو بتوع ريكس كليبس" · "نحن كل اللي غيرناه الشخصيات بس" (only the characters differ from Ricks; pacing and camera match the data). Long-shot correction 2026-12-08 02:43–02:44 EET: Ricks never holds one camera for 6 s; hard max for one camera 5.0 s, over 4.0 s needs a move. | **Pacing thresholds re-derived from the Ricks Clips 33-Short dataset (981 shots), p10…p90 per Short = hard band, p50 = target.** SH-01: cuts/min 23.5–36.2 (was `round(D×33/60)…round(D×38/60)`), mean shot 1.66–2.56 s, median ≤ 2.17 s. SH-02: ≥ 45% under 2 s (was ≥ 60%). SH-03: ≤ 30.9% over 3 s, ≤ 16.9% over 4 s, one camera ≤ 5.0 s with no exceptions, over 4.0 s must move, shortest ≥ 0.3 s (warn < 0.4 s). Camera-mix warnings now use the same data (static 14.8–39.6%, wide ≤ 46.1%, same move in a row ≤ 25.8%). Data block `src/pacing/ricks33_stats.json` from `scripts/ricks33_stats.py` over `docs/ricks33/RicksClips_33_ShotAnalysis.json`; enforced by `src/pacing/framing_guard.ts` + `scripts/framing_check.mjs` (same branch, CC-05). Version number v3.2 as the owner instructed; by CC-02 a threshold change would normally be MAJOR. Proposal: `wing-v2/docs/bible_proposals/0003-pacing-ricks33.md`. |
 | **v3.1** | 2026-12-07 | Araby (instruction relayed via Kamal, 2026-12-07 18:01 EET; merge approved 2026-12-07 18:12 EET): "the ACES environment upgrade is approved as the standard (env-hq-v2); AgX stays banned (HR-09)" — unify the version number to env-hq-v2 | **Version label only, no rule change** (MINOR, CC-02). The environment standard is named **env-hq-v2** everywhere (SE-05, H-SE-05, v2-lineage row); the code comments in `envHQ.ts`, `lawyer/dressing.ts`, `lawyer/film.ts` that said env-hq-v1 / env-hq-v3 now say env-hq-v2. No threshold, gate, tag, rendering value, bean colour or shape changed. HR-09 (AgX banned) unchanged. Proposal: `wing-v2/docs/bible_proposals/0001-env-hq-v2-version-label.md`. |
 | **v3.0** | 2026-12-07 | Pending: Araby's review of this draft (branch `bible-v3`) | Rewritten as the permanent standard. Split into a Stable Core, Per-Short Variables (folder contract) and Change Control. Constitution of 14 hard rules. Every rule has an ID and a verification tag (guard / QA / LINT / human item), plus a generated rule → check index (§12.7). New `bible_lint.py` (14 pre-production and audio checks). Story engine with beat clock, retention beats, genre and structure wheels, banned list with detection tests, Story Card template, 20 original premises and a fully worked 168-word example. Character bible for 14 templates with acting grammar and expr-v2 limits. 9:16 shot vocabulary with framing and lens, mix targets, SHOTLIST template with a worked example. Mood lighting presets. Set Spec and 10-archetype library. Sound levels (−16 LUFS via one gain, true peak ≤ −1 dBTP). Caption grouping algorithm. Voice re-record table. Publishing: policy sheet, title, description and cover templates, experiments, metrics with baseline targets, METRICS.md. Independent-review rule and 3-loop escalation. Built multi-model (see the build note). |
 | v2 lineage | 2026-12-05 → 2026-12-07 | Araby (in chat) | 2026-12-05 Ricks 33-short measurement file · 2026-12-06 Bean Cast · 06b gates and 10/10 rubric · 06c identity and protection · 06-final script variety, free names and world, transcript authority, render workflow, Blender-like environments · 2026-12-07 env-hq-v2 (the ACES environment standard; labelled "Env HQ v3" at the time, renamed in v3.1), expressions and reactions (+ expr-v2), render guard, Agent Quick Start. All binding rules carried into v3. |
 
+**Retired in v4.1:** the SH-01 failures from the Ricks33 dataset (cuts/min band, mean-shot band 1.66–2.56 s, median ≤ 2.17 s; kept as info) · the 165–170-word script length (now 145–160, target ~155).
+
 **Retired in v4.0:** SH-10 "≥ 90% of transitions are hard cuts" and Appendix R's "93% hard cuts" (1 fps storyboards cannot see 6–9 frame dissolves; Araby 2026-12-08 02:57 / 03:18 EET) · the SH-03 one-camera cap of 5.0 s and "over 4.0 s must move" (replaced by moving camera ≤ 6.5 s, over 3 s must move, static ≤ 0.6 s without a micro push) · the warning for runs of 3+ moving shots.
 
 **Retired in v3.2:** the SH-01 count `round(D×33/60)…round(D×38/60)` and the SH-02 60% floor (replaced by the Ricks 33 bands) · the SH-03 mechanism allowance (one shot up to 10 s, max 2 per Short) and the flat 6 s limit (replaced by one camera ≤ 5.0 s after the 2026-12-08 check of the dataset's long entries).
 
-**Retired in v3 (kept for history):** the fixed hero names and world (§21.3/21.4 of v2; already optional since 06-final) are now examples only · the 150-word script length (superseded by 165–170 words in 06b) · per-film manual envHQ call chains (replaced by `Stage.environment()`).
+**Retired in v3 (kept for history):** the fixed hero names and world (§21.3/21.4 of v2; already optional since 06-final) are now examples only · the 150-word script length (superseded by 165–170 words in 06b, itself superseded by 145–160 words in v4.1) · per-film manual envHQ call chains (replaced by `Stage.environment()`).
 
 # Appendix R — Reference Measurements (style source; measurement only)
 
@@ -1503,8 +1508,8 @@ Source: the latest 33 published Shorts on @ricksclips3000 (981 shots), analysed 
 
 | Measure | Value | Our rule derived from it |
 |---|---|---|
-| Mean shot / median | pooled 1.96 s / 1.7 s; per Short p50 1.90 s / 1.70 s; 57% of shots < 2 s (p10 45%) | SH-01 mean 1.66–2.56 s, median ≤ 2.17 s; SH-02 ≥ 45% under 2 s (§5.3 table) |
-| Cuts per minute | 29.7 overall; per Short p10 23.5 · p50 31.5 · p90 36.2; newest 22 Shorts ≈ 32; Shorts above 10M views 31.1 | SH-01: 23.5–36.2, target 31.5 |
+| Mean shot / median | pooled 1.96 s / 1.7 s; per Short p50 1.90 s / 1.70 s; 57% of shots < 2 s (p10 45%) | SH-01 mean/median info only since v4.1; SH-02 ≥ 45% under 2 s (§5.3 table) |
+| Cuts per minute | 29.7 overall; per Short p10 23.5 · p50 31.5 · p90 36.2; newest 22 Shorts ≈ 32; Shorts above 10M views 31.1 | SH-01 info only since v4.1 (SH-08 governs) |
 | Shots in the first 3 s | 2.5 on average (2–4) | SH-05 |
 | Last shot | 3.2 s on average (1.2–6.1) | SH-09: held final wide ≈ 3 s |
 | Transitions | **retired in v4.0:** the 33-short log read 93% hard cuts from 1 fps storyboards, which cannot see 6–9 frame dissolves. Frame-level 10-video analysis: per Short ≈ 6.0 dissolves (0.25 s), 10.1 fly-throughs (1.30 s), 4.7 hard cuts (0–11) | SH-10 |
@@ -1527,7 +1532,7 @@ Run from `wing-v2/`: `python3 scripts/bible_lint.py --slug <slug> [--init]`. At 
 | LINT-1 | `voice.wav` is 55–67 s long (1b: WARN when it is outside the 56–64 s target) | FAIL | G0 |
 | LINT-2 | `voice.wav` sha256 = `voice.sha256` recorded at G0 | FAIL | G0, G4, G5 |
 | LINT-3 | `transcript.txt` exists and has no `[UNCONFIRMED]` word left | FAIL | G0 |
-| LINT-4 | transcript has 165–170 words | WARN (the duration in LINT-1 is the binding rule) | G0/G1 |
+| LINT-4 | transcript has 145–160 words (target ~155) | WARN (the duration in LINT-1 is the binding rule) | G0/G1 |
 | LINT-5 | spelled-out Arabic number words (should be digits, as narrated) | WARN | G0 |
 | LINT-6 | no escalating number ladder (3 or more numbers in order, each ≥ 5× the one before) | FAIL | G1 |
 | LINT-7 | `words.json` = transcript, 1:1 in count and spelling (diacritics and tatweel ignored) | FAIL | G0 |
