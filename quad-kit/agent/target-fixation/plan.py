@@ -67,25 +67,25 @@ def widx(i):
 SHOTS = [
     dict(f0=0, f1=fr(widx(11)) - 1, anchor="car", off0=(-8, -19, 5.0), off1=(-7, -16, 4.6),
          tgt="car", card="back", tree=0, note="S1 chase WS: empty road, car flying"),
-    dict(f0=fr(widx(11)), f1=fr(widx(20)) - 1, anchor="car", off0=(-3.6, 7.6, 2.2), off1=(-3.2, 6.8, 2.1),
+    dict(f0=fr(widx(11)), f1=fr(widx(20)) - 1, anchor="car", off0=(-3.0, 6.2, 2.05), off1=(-2.9, 5.9, 2.0),
          tgt="head", card="shock", tree=1, note="S2 front 3/4: the tree appears, shock"),
-    dict(f0=fr(widx(20)), f1=fr(widx(32)) - 1, anchor="car", off0=(-8.5, 1.5, 2.3), off1=(-8.0, 1.0, 2.2),
-         tgt="car", card="glance", tree=1, note="S3 side tracking: glance away, snap back, drift"),
+    dict(f0=fr(widx(20)), f1=fr(widx(32)) - 1, anchor="car", off0=(-9.5, 0.5, 2.3), off1=(-9.0, 0.2, 2.2),
+         tgt="side", card="glance", tree=1, note="S3 side tracking: glance away, snap back, drift"),
     dict(f0=fr(widx(32)), f1=fr(widx(50)) - 1, anchor="car", off0=(0, -0.6, 1.78), off1=(0.3, -0.6, 1.78),
          tgt="tree", card=None, tree=1, note="S4 POV: the tree dead centre, growing"),
     dict(f0=fr(widx(50)), f1=fr(widx(57)) - 1, anchor="car", off0=(0.6, -0.6, 1.78), off1=(1.2, -0.6, 1.74),
          tgt="tree", card=None, tree=1, note="S5 POV pulled toward the tree: it fills the frame, the name"),
-    dict(f0=fr(widx(57)), f1=fr(widx(75)) - 1, anchor="car", off0=(-2.7, 5.4, 2.0), off1=(-2.5, 5.0, 1.95),
+    dict(f0=fr(widx(57)), f1=fr(widx(75)) - 1, anchor="car", off0=(-2.2, 4.4, 1.92), off1=(-2.1, 4.2, 1.9),
          tgt="head", card="strain", tree=1, note="S6 front 3/4: focus hijacked, strain + sweat"),
-    dict(f0=fr(widx(75)), f1=fr(widx(90)) - 1, anchor="car", off0=(-1.8, 3.6, 1.85), off1=(-1.7, 3.3, 1.82),
+    dict(f0=fr(widx(75)), f1=fr(widx(90)) - 1, anchor="car", off0=(-1.1, 2.2, 1.8), off1=(-1.05, 2.1, 1.79),
          tgt="head", card="locked", tree=1, note="S7 front ECU: eyes and hands are one"),
-    dict(f0=fr(widx(90)), f1=fr(widx(98)) - 1, anchor="car", off0=(-2.9, 5.8, 2.05), off1=(-2.7, 5.4, 2.0),
+    dict(f0=fr(widx(90)), f1=fr(widx(98)) - 1, anchor="car", off0=(-2.4, 4.8, 1.98), off1=(-2.3, 4.6, 1.95),
          tgt="head", card="lookgap", tree=1, note="S8 front 3/4: his eyes leave the tree for the gap"),
     dict(f0=fr(widx(98)), f1=fr(widx(106)) - 1, anchor="car", off0=(1.2, -0.6, 1.74), off1=(-0.6, -0.6, 1.76),
          tgt="pan", card=None, tree=1, note="S9 POV pan: tree slides out, the gap opens, dust at the pass"),
     dict(f0=fr(widx(106)), f1=fr(widx(112)) - 1, anchor="car", off0=(-9, -15, 4.4), off1=(-8.4, -13, 4.2),
          tgt="car", card="back", tree=1, note="S10 chase: through and away, dust settling"),
-    dict(f0=fr(widx(112)), f1=1185, anchor="car", off0=(-3.4, 7.2, 2.15), off1=(-3.2, 6.8, 2.1),
+    dict(f0=fr(widx(112)), f1=1185, anchor="car", off0=(-2.9, 6.0, 2.05), off1=(-2.8, 5.8, 2.02),
          tgt="head", card="relief", tree=1, note="S11a front 3/4: relief"),
     dict(f0=1186, f1=NFRAMES - 1, anchor="car", off0=(-8, -19, 5.0), off1=(-7.6, -17.5, 4.8),
          tgt="car", card="back", tree=1, note="S11b chase mirror of S1: the loop seam"),
@@ -110,6 +110,8 @@ def cam_at(f):
     cam = (cam[0] + drift * 0.4, cam[1] + drift, cam[2])
     if s["tgt"] == "car":
         tgt = (cx, cy + 2.0, 1.1)
+    elif s["tgt"] == "side":
+        tgt = (cx + 0.3, cy, 1.0)
     elif s["tgt"] == "head":
         tgt = (cx, cy - 0.6, 1.7)
     elif s["tgt"] == "tree":

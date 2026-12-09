@@ -176,11 +176,11 @@ def build_scene():
     ws = box("shield", (0, 0.42, 1.28), (0.80, 0.03, 0.34), GLASS, parent=car)
     ws.rotation_euler = (math.radians(-18), 0, 0)
     wheels = {}
-    for nm, (x, y) in {"fl": (-0.88, 1.35), "fr": (0.88, 1.35), "rl": (-0.88, -1.35), "rr": (0.88, -1.35)}.items():
-        w = cyl("wheel_" + nm, (x, y, 0.42), 0.42, 0.24, TYRE, rot=(0, math.radians(90), 0), parent=car)
+    for nm, (x, y) in {"fl": (-0.98, 1.35), "fr": (0.98, 1.35), "rl": (-0.98, -1.35), "rr": (0.98, -1.35)}.items():
+        w = cyl("wheel_" + nm, (x, y, 0.40), 0.42, 0.30, TYRE, rot=(0, math.radians(90), 0), parent=car)
         bpy.context.view_layer.objects.active = w
         bpy.ops.object.transform_apply(rotation=True)   # axle now along X; spin = rotation.x
-        h = cyl("hub_" + nm, (x * 1.01, y, 0.42), 0.20, 0.26, HUB, rot=(0, math.radians(90), 0), parent=car)
+        h = cyl("hub_" + nm, (x * 1.01, y, 0.40), 0.20, 0.32, HUB, rot=(0, math.radians(90), 0), parent=car)
         bpy.context.view_layer.objects.active = h
         bpy.ops.object.transform_apply(rotation=True)
         wheels[nm] = (w, h)
@@ -207,12 +207,12 @@ def build_scene():
         m.blend_method = "BLEND"
         holder = bpy.data.objects.new("cardh_" + expr, None)
         bpy.context.scene.collection.objects.link(holder)
-        holder.location = (0, -0.72, 1.62); holder.parent = car
+        holder.location = (0, -0.72, 1.64); holder.parent = car
         bpy.ops.mesh.primitive_plane_add(location=(0, 0, 0), rotation=(math.radians(90), 0, 0))
         pl = bpy.context.object; pl.name = "card_" + expr
         bpy.context.view_layer.objects.active = pl
         bpy.ops.object.transform_apply(rotation=True)   # stands upright, face toward -Y
-        pl.scale = (0.62, 1.0, 0.77)   # card is 840x1040 (w x h)
+        pl.scale = (0.68, 1.0, 0.85)   # card is 840x1040 (w x h)
         pl.data.materials.append(m); pl.parent = holder
         cards[expr] = holder
 
