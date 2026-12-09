@@ -1,0 +1,137 @@
+# Yellow short on the quad kit (branch quad-kit only; never main, nothing published).
+# quad-kit/stories/yellow/ci.json picks the mode: "test" (low-res check frames + full-res timing frames) or "final"
+# (the whole short at full res split into N parallel slices, each encoded to a near-lossless segment).
+name: Quad Kit Yellow
+
+on:
+  push:
+    branches: [quad-kit]
+    paths: ['quad-kit/stories/yellow/ci.json', '.github/workflows/quad-kit-yellow.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BLENDER_VERSION: '5.3.1'
+  KIT_DEVICE: CPU
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      mode: ${{ steps.m.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Matrix from ci.json
+        id: m
+        run: |
+          python3 - <<'PY' >> $GITHUB_OUTPUT
+          import json, sys
+          sys.path.insert(0, "quad-kit/stories/yellow")
+          c = json.load(open("quad-kit/stories/yellow/ci.json"))
+          N = 1868
+          if c["mode"] == "test":
+              m = [dict(id="lo", frames=c["test_frames"], pct=c["test_pct"], spp=c["test_spp"]),
+                   dict(id="hi", frames=c["timing_frames"], pct=c["pct"], spp=c["spp"])]
+          else:
+              n = int(c["slices"]); step = -(-N // n); m = []
+              for i in range(n):
+                  a = i * step; b = min(N - 1, a + step - 1)
+                  if a <= b: m.append(dict(id="s%02d" % i, frames="%d-%d" % (a, b), pct=c["pct"], spp=c["spp"]))
+          print("matrix=" + json.dumps(dict(include=m)))
+          print("mode=" + c["mode"])
+          PY
+          cat $GITHUB_OUTPUT
+      - name: Restore Blender cache
+        id: bcache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64
+      - name: Install Blender
+        if: steps.bcache.outputs.cache-hit != 'true'
+        run: |
+          F=blender-${BLENDER_VERSION}-linux-x64.tar.xz
+          for U in "https://download.blender.org/release/Blender5.3/$F" "https://mirrors.ocf.berkeley.edu/blender/release/Blender5.3/$F"; do
+            for t in 1 2 3; do curl -fsSL --retry 3 -o /tmp/$F "$U" && xz -t /tmp/$F && break 2 || sleep 10; done
+          done
+          mkdir -p ~/blender && tar -xJf /tmp/$F -C ~/blender --strip-components=1
+      - name: Save Blender cache
+        if: steps.bcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64
+      - name: Restore asset cache
+        id: acache
+        uses: actions/cache/restore@v4
+        with:
+          path: quad-kit/rick-style-short/kit/rick-match/assets
+          key: yq-assets-${{ hashFiles('quad-kit/stories/yellow/assets.txt') }}
+      - name: Poly Haven assets (CC0)
+        if: steps.acache.outputs.cache-hit != 'true'
+        run: |
+          P=quad-kit/rick-style-short/scripts/polyhaven.py
+          python3 $P get hdri:kloofendal_48d_partly_cloudy_puresky --res 2k
+          python3 $P get $(grep -v hdri quad-kit/stories/yellow/assets.txt | tr '\n' ' ') --res 1k
+          du -sh quad-kit/rick-style-short/kit/rick-match/assets; ls quad-kit/rick-style-short/kit/rick-match/assets
+      - name: Save asset cache
+        if: steps.acache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: quad-kit/rick-style-short/kit/rick-match/assets
+          key: yq-assets-${{ hashFiles('quad-kit/stories/yellow/assets.txt') }}
+
+  render:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.prep.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Runtime libs
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libgl1 libegl1 libxkbcommon0 libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libsm6 libice6 >/dev/null
+          python3 -m pip install --quiet numpy pillow
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: quad-kit/rick-style-short/kit/rick-match/assets
+          key: yq-assets-${{ hashFiles('quad-kit/stories/yellow/assets.txt') }}
+          fail-on-cache-miss: true
+      - name: Kit root
+        run: sudo ln -sfn "$GITHUB_WORKSPACE/quad-kit/rick-style-short/kit" /opt/cartoon-kit
+      - name: Render ${{ matrix.id }} (${{ matrix.frames }}) pct ${{ matrix.pct }} spp ${{ matrix.spp }}
+        run: |
+          ~/blender/blender -b -y --factory-startup --python-exit-code 1 -P quad-kit/stories/yellow/render_yellow.py -- \
+            --out out --pct ${{ matrix.pct }} --samples ${{ matrix.spp }} --frames ${{ matrix.frames }} 2>&1 \
+            | grep -E "YQ|Error|rror:|Traceback|ONE-SHADOW|LIGHT RULE|^  File|line [0-9]" | tail -400
+          ls out/frames | wc -l
+      - name: Encode segment (final)
+        if: needs.prep.outputs.mode == 'final'
+        run: |
+          A=$(echo "${{ matrix.frames }}" | cut -d- -f1)
+          ffmpeg -v error -y -framerate 30 -start_number $A -i out/frames/f_%04d.png -c:v libx264 -preset medium -crf 10 -pix_fmt yuv420p -g 30 out/seg_${{ matrix.id }}.mp4
+          ffprobe -v error -count_frames -show_entries stream=nb_read_frames,width,height -of csv out/seg_${{ matrix.id }}.mp4
+          mkdir -p up && mv out/seg_*.mp4 out/*.json up/
+          cp out/frames/f_$(printf %04d $A).png up/first_$(printf %04d $A).png
+      - name: Pack test frames
+        if: needs.prep.outputs.mode != 'final'
+        run: mkdir -p up && cp out/frames/*.png out/*.json up/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: yq-${{ needs.prep.outputs.mode }}-${{ matrix.id }}
+          path: up/
+          retention-days: 14
