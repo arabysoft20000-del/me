@@ -153,6 +153,37 @@ def draw_driver(expr):
     return img.resize((W, H), Image.LANCZOS)
 
 
+def draw_driver_back():
+    """Back of head for chase shots: hair over the whole crown, no face."""
+    S = SS
+    img = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img, "RGBA")
+    cx = W * S / 2
+    ink_w = int(13 * S)
+    body_top = 560 * S
+    body = [(cx - 300 * S, H * S), (cx - 300 * S, body_top + 90 * S),
+            (cx - 250 * S, body_top), (cx + 250 * S, body_top),
+            (cx + 300 * S, body_top + 90 * S), (cx + 300 * S, H * S)]
+    d.polygon(body, fill=SHIRT)
+    d.polygon([(cx + 120 * S, H * S), (cx + 250 * S, body_top + 30 * S),
+               (cx + 300 * S, body_top + 90 * S), (cx + 300 * S, H * S)], fill=SHIRT_SHADE)
+    for sgn in (-1, 1):
+        sx, sy = cx + sgn * 265 * S, body_top + 120 * S
+        ex, ey = cx + sgn * 105 * S, 905 * S
+        d.line([(sx, sy), (cx + sgn * 190 * S, 760 * S), (ex, ey)], fill=INK, width=int(126 * S), joint="curve")
+        d.line([(sx, sy), (cx + sgn * 190 * S, 760 * S), (ex, ey)], fill=SHIRT, width=int(112 * S), joint="curve")
+        d.ellipse([ex - 52 * S, ey - 52 * S, ex + 52 * S, ey + 52 * S], fill=SKIN_LO, outline=INK, width=int(9 * S))
+    d.rectangle([cx - 55 * S, 430 * S, cx + 55 * S, 590 * S], fill=SKIN_LO)
+    hcx, hcy, hrx, hry = cx, 300 * S, 218 * S, 232 * S
+    head = oval_pts(hcx, hcy, hrx, hry, [(4, 0.028, math.pi), (3, 0.02, math.pi / 2), (5, 0.006, 0.9)])
+    d.polygon(head, fill=SKIN_LO)
+    hair = oval_pts(hcx, hcy - 62 * S, 208 * S, 178 * S, [(3, 0.04, 1.0), (5, 0.03, 0.3)])
+    d.polygon(hair, fill=HAIR)
+    d.line(head + [head[0]], fill=INK, width=ink_w, joint="curve")
+    d.line(body + [body[0]], fill=INK, width=ink_w, joint="curve")
+    return img.resize((W, H), Image.LANCZOS)
+
+
 def main():
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
@@ -160,6 +191,9 @@ def main():
         p = os.path.join(out, "driver_%s.png" % expr)
         draw_driver(expr).save(p)
         print("card", p)
+    p = os.path.join(out, "driver_back.png")
+    draw_driver_back().save(p)
+    print("card", p)
 
 
 if __name__ == "__main__":

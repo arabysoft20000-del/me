@@ -107,23 +107,22 @@ def build_scene():
     sc.render.film_transparent = False
     sc.view_settings.view_transform = "ACES 1.3"
     sc.render.image_settings.file_format = "PNG"
-    # world: saturated sky gradient (blue -> warm horizon)
+    # world: saturated sky gradient by WINDOW height (always blue up, warm at
+    # the horizon, whatever the camera does)
     w = bpy.data.worlds.new("sky"); sc.world = w; w.use_nodes = True
     nt = w.node_tree
     bg = nt.nodes["Background"]
-    grad = nt.nodes.new("ShaderNodeTexGradient"); grad.gradient_type = "LINEAR"
-    tc = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping")
-    mp.inputs["Rotation"].default_value = (math.radians(90), 0, 0)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.42
-    ramp.color_ramp.elements[0].color = (1.0, 0.55, 0.22, 1)
-    ramp.color_ramp.elements[1].position = 0.58
-    ramp.color_ramp.elements[1].color = (0.10, 0.35, 0.95, 1)
-    nt.links.new(tc.outputs["Generated"], mp.inputs["Vector"])
-    nt.links.new(mp.outputs["Vector"], grad.inputs["Vector"])
-    nt.links.new(grad.outputs["Fac"], ramp.inputs["Fac"])
+    ramp.color_ramp.elements[0].position = 0.34
+    ramp.color_ramp.elements[0].color = (1.0, 0.52, 0.20, 1)
+    ramp.color_ramp.elements[1].position = 0.52
+    ramp.color_ramp.elements[1].color = (0.10, 0.38, 0.98, 1)
+    nt.links.new(tc.outputs["Window"], sep.inputs["Vector"])
+    nt.links.new(sep.outputs["Y"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
-    bg.inputs["Strength"].default_value = 0.85
+    bg.inputs["Strength"].default_value = 0.9
     # one key sun, low and warm: long shadows
     bpy.ops.object.light_add(type="SUN", location=(30, -20, 26))
     sun = bpy.context.object; sun.name = "sun"
@@ -196,7 +195,7 @@ def build_scene():
     # ---------------- driver cards (one plane per expression)
     cards = {}
     cdir = os.path.join(OUT, "cards")
-    for expr in ("calm", "shock", "locked", "strain", "glance", "lookgap", "relief"):
+    for expr in ("calm", "shock", "locked", "strain", "glance", "lookgap", "relief", "back"):
         p = os.path.join(cdir, "driver_%s.png" % expr)
         img = bpy.data.images.load(p)
         m = bpy.data.materials.new("card_" + expr); m.use_nodes = True
@@ -223,7 +222,7 @@ def build_scene():
         p = blob("puff%d" % i, (0, 0, -10), (0.8, 0.8, 0.6), DUST)
         puffs.append(p)
 
-    cam = bpy.data.cameras.new("cam"); cam.clip_end = 900
+    cam = bpy.data.cameras.new("cam"); cam.clip_end = 900; cam.lens = 38
     camo = bpy.data.objects.new("cam", cam); sc.collection.objects.link(camo)
     sc.camera = camo
     return sc, car, tree, cards, camo, swheel, wheels, puffs
@@ -253,17 +252,19 @@ def setup_frame(f):
         u = min(1.0, max(0.0, (f - TREE_POP_F) / 6.0))
         s = 1.0 + 0.18 * math.sin(u * math.pi) * (1 - u) if u < 1 else 1.0
         TREE_O.scale = (s, s, s)
-    # driver card: featured expression, billboard yaw to camera
-    expr = shot["card"] or "calm"
+    # driver card: featured expression, billboard yaw to camera.
+    # card=None (POV shots) hides every card.
+    expr = shot["card"]
     cam_pos, tgt, _ = plan.cam_at(f)
     for k, holder in CARDS.items():
-        hide = (k != expr)
+        hide = (expr is None or k != expr)
         holder.hide_render = hide
         for ch in holder.children:
             ch.hide_render = hide
-    active = CARDS[expr]
-    dx, dy = cam_pos[0] - cx, cam_pos[1] - cy
-    active.rotation_euler = (0, 0, math.atan2(dx, -dy))
+    if expr is not None:
+        active = CARDS[expr]
+        dx, dy = cam_pos[0] - cx, cam_pos[1] - cy
+        active.rotation_euler = (0, 0, math.atan2(dx, -dy))
     # dust puffs at the gap pass
     for i, p in enumerate(PUFFS):
         pf = 985 + i * 7
