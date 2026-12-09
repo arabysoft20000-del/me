@@ -57,7 +57,6 @@ HUB = mat("hub", (0.75, 0.76, 0.78), 0.35, 0.6)
 GLASS = mat("glass", (0.10, 0.16, 0.22), 0.08, 0.2)
 SEAT = mat("seat", (0.30, 0.16, 0.10), 0.8)
 DUST = mat("dust", (0.92, 0.75, 0.50), 1.0)
-DUST.alpha_mode = "BLEND" if hasattr(DUST, "alpha_mode") else DUST.blend_method
 DUST.blend_method = "BLEND"
 DUST.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.45
 
