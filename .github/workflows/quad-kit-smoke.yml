@@ -1,0 +1,97 @@
+# quad-kit smoke test (branch quad-kit only; never main). Neutral test scene, NOT channel content.
+name: Quad Kit Smoke
+
+on:
+  push:
+    branches: [quad-kit]
+    paths: ['.github/workflows/quad-kit-smoke.yml', 'quad-kit/ci/**', 'quad-kit/rick-style-short/kit/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BLENDER_VERSION: '5.3.1'
+  KIT_DEVICE: CPU
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: System packages (ffmpeg, fonts, Blender runtime libs)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg xz-utils fonts-liberation fonts-dejavu-core \
+            libgl1 libegl1 libxkbcommon0 libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libsm6 libice6 >/dev/null
+          ffmpeg -version | head -1
+      - name: Cache Blender
+        id: bcache
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64
+      - name: Install Blender ${{ env.BLENDER_VERSION }}
+        if: steps.bcache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/blender
+          curl -sSL "https://download.blender.org/release/Blender5.3/blender-${BLENDER_VERSION}-linux-x64.tar.xz" | tar -xJ -C ~/blender --strip-components=1
+      - name: Blender check (version, ACES views)
+        run: |
+          echo "$HOME/blender" >> $GITHUB_PATH
+          ~/blender/blender -b --factory-startup --python-expr "import bpy;print('VERSION',bpy.app.version_string);vs=bpy.context.scene.view_settings;print('VIEWS',[i.identifier for i in vs.bl_rna.properties['view_transform'].enum_items])" | grep -E "VERSION|VIEWS"
+      - name: Python deps
+        run: python -m pip install --quiet numpy pillow scipy opencv-python faster-whisper requests
+      - name: Kit root + fonts
+        run: |
+          sudo ln -sfn "$GITHUB_WORKSPACE/quad-kit/rick-style-short/kit" /opt/cartoon-kit
+          bash /opt/cartoon-kit/fonts/setup_fonts.sh
+      - name: Poly Haven assets for the smoke test only (CC0)
+        run: |
+          P=quad-kit/rick-style-short/scripts/polyhaven.py
+          python $P get hdri:kloofendal_48d_partly_cloudy_puresky --res 2k
+          python $P get tex:sparse_grass tex:park_dirt --res 1k
+          du -sh quad-kit/rick-style-short/kit/rick-match/assets
+      - name: Render smoke (30 frames, pct 25, 16 spp, CPU)
+        run: |
+          ~/blender/blender -b -y --factory-startup --python-exit-code 1 -P quad-kit/ci/smoke_scene.py -- --out out --pct 25 --samples 16 --frames 30 2>&1 | grep -vE "^Fra:|Sample [0-9]" | tail -60
+          ls out/frames | head -3; ls out/frames | wc -l
+          test "$(ls out/frames/f_*.png | wc -l)" -eq 30
+      - name: Encode mp4
+        run: ffmpeg -v error -y -framerate 30 -i out/frames/f_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 16 out/smoke.mp4 && ffprobe -v error -show_entries stream=width,height,r_frame_rate,nb_frames -of csv out/smoke.mp4
+      - name: Gate - motion_check (kit, 30 fps)
+        run: python /opt/cartoon-kit/rick-match/tools/motion_check.py out/frames --fps 30 --plot --csv | tee out/motion_check.txt
+      - name: Gate - shimmer flicker (kit)
+        run: python /opt/cartoon-kit/rick-match/world/w10_s09/shimmer.py out/frames | tee out/shimmer.txt
+      - name: Standalone gates on the mp4 (quad-kit/tools)
+        if: always()
+        continue-on-error: true
+        run: |
+          python quad-kit/tools/motion_check.py out/smoke.mp4 | tail -4 | tee out/tools_motion_mp4.txt
+          python quad-kit/tools/camera_measure.py out/smoke.mp4 out/smoke_cam.json && python quad-kit/tools/camera_gate.py out/smoke_cam.json | tee out/tools_camera_gate.txt
+      - name: Full-res single-frame timing (1080x1920, 32 spp and 160 spp)
+        if: always()
+        timeout-minutes: 60
+        continue-on-error: true
+        run: |
+          for S in 32 160; do
+            ~/blender/blender -b -y --factory-startup --python-exit-code 1 -P quad-kit/ci/smoke_scene.py -- --out out/full_$S --pct 100 --samples $S --frames 30 --still 15 2>&1 | grep -E "SMOKE|Error|rror:" | tail -5
+          done
+      - name: Estimate
+        if: always()
+        run: python quad-kit/ci/estimate.py out
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quad-kit-smoke
+          path: |
+            out/
+          retention-days: 14
