@@ -5,7 +5,7 @@ blended Poly Haven ground) and ONE flat 2D card (a plain wooden sign, painted he
 the camera and casts a real shadow. Camera: the kit's camlib.EaseTurn (move-land-hold smootherstep), a slow push-in.
 Renders 30 fps, 1080x1920 x pct, CPU Cycles, and writes per-frame timings.
 
-blender -b -y --factory-startup -P smoke_scene.py -- --out DIR [--pct 25] [--samples 16] [--frames 30] [--still N]
+blender -b -y --factory-startup -P smoke_scene.py -- --out DIR [--pct 25] [--samples 16] [--frames 30] [--still N] [--lock]
 """
 import bpy, sys, os, math, time, json, glob
 import numpy as np
@@ -23,6 +23,7 @@ argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 def arg(k, d): return argv[argv.index(k) + 1] if k in argv else d
 OUT = os.path.abspath(arg("--out", "out")); PCT = int(arg("--pct", "25")); SPP = int(arg("--samples", "16"))
 NF = int(arg("--frames", "30")); STILL = arg("--still", None)
+LOCK = "--lock" in argv          # locked camera: any change in a flat area is renderer boil (the true flicker test)
 os.makedirs(OUT, exist_ok=True)
 T_START = time.time()
 
@@ -90,7 +91,7 @@ path = camlib.EaseTurn([(-8, (0.55, -7.4, 1.75), (0.05, 0.0, 1.05), 30.0),
 R0 = Euler((math.radians(-90.0), 0.0, 0.0)).to_quaternion()      # card plane (XZ, normal -Y) -> camera image plane
 cam.rotation_mode = "QUATERNION"
 for f in range(1, NF + 1):
-    loc, aim, lens = path.at(f)
+    loc, aim, lens = path.at((NF + 1) / 2 if LOCK else f)
     cam.location = loc; cam.rotation_quaternion = (aim - loc).to_track_quat("-Z", "Y"); cd.lens = lens
     cd.dof.focus_distance = (Vector(card.location) + Vector((0, 0, 1.0)) - loc).length
     card.rotation_quaternion = cam.rotation_quaternion @ R0      # kit rule 9: card exactly parallel to the camera
@@ -110,7 +111,7 @@ def post(scene, *a): TIM["frames"].append(round(time.time() - _t["t"], 3)); prin
 bpy.app.handlers.render_pre.append(pre); bpy.app.handlers.render_post.append(post)
 TIM["setup_s"] = round(time.time() - T_START, 2)
 TIM.update(view=view, device=device, pct=PCT, spp=SPP, fps=KC.FPS, res=[KC.RES[0] * PCT // 100, KC.RES[1] * PCT // 100],
-           threads=sc.render.threads, blender=bpy.app.version_string)
+           threads=sc.render.threads, blender=bpy.app.version_string, lock=LOCK)
 t0 = time.time()
 if STILL:
     sc.frame_set(int(STILL)); sc.render.filepath = os.path.join(OUT, "still_f%04d.png" % int(STILL))

@@ -64,17 +64,24 @@ jobs:
           python $P get hdri:kloofendal_48d_partly_cloudy_puresky --res 2k
           python $P get tex:sparse_grass tex:park_dirt --res 1k
           du -sh quad-kit/rick-style-short/kit/rick-match/assets
-      - name: Render smoke (30 frames, pct 25, 64 spp, CPU)
+      - name: Render smoke (30 frames, pct 25, 16 spp, CPU)
         run: |
-          ~/blender/blender -b -y --factory-startup --python-exit-code 1 -P quad-kit/ci/smoke_scene.py -- --out out --pct 25 --samples 64 --frames 30 2>&1 | grep -vE "^Fra:|Sample [0-9]" | tail -60
+          ~/blender/blender -b -y --factory-startup --python-exit-code 1 -P quad-kit/ci/smoke_scene.py -- --out out --pct 25 --samples 16 --frames 30 2>&1 | grep -vE "^Fra:|Sample [0-9]" | tail -60
           ls out/frames | head -3; ls out/frames | wc -l
           test "$(ls out/frames/f_*.png | wc -l)" -eq 30
       - name: Encode mp4
         run: ffmpeg -v error -y -framerate 30 -i out/frames/f_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 16 out/smoke.mp4 && ffprobe -v error -show_entries stream=width,height,r_frame_rate,nb_frames -of csv out/smoke.mp4
       - name: Gate - motion_check (kit, 30 fps)
         run: python /opt/cartoon-kit/rick-match/tools/motion_check.py out/frames --fps 30 --plot --csv | tee out/motion_check.txt
-      - name: Gate - shimmer flicker (kit)
-        run: python /opt/cartoon-kit/rick-match/world/w10_s09/shimmer.py out/frames | tee out/shimmer.txt
+      - name: Shimmer on the moving clip (info - near-ground texture motion reads as 'flat-area' change; same 11.76 at 16 and 64 spp)
+        continue-on-error: true
+        run: python /opt/cartoon-kit/rick-match/world/w10_s09/shimmer.py out/frames | tee out/shimmer_moving.txt
+      - name: Render locked-camera clip (30 frames, pct 25, 16 spp) for the boil test
+        run: |
+          ~/blender/blender -b -y --factory-startup --python-exit-code 1 -P quad-kit/ci/smoke_scene.py -- --out out/locked --pct 25 --samples 16 --frames 30 --lock 2>&1 | grep -E "SMOKE|rror" | tail -5
+          test "$(ls out/locked/frames/f_*.png | wc -l)" -eq 30
+      - name: Gate - shimmer flicker (kit) on the locked clip = renderer boil
+        run: python /opt/cartoon-kit/rick-match/world/w10_s09/shimmer.py out/locked/frames | tee out/shimmer_locked.txt
       - name: Standalone gates on the mp4 (quad-kit/tools)
         if: always()
         continue-on-error: true
