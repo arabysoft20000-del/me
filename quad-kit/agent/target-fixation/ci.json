@@ -1,1 +1,1 @@
-{"mode":"test","note":"relative cameras + window sky + back card","pct":100,"slices":20,"spp":32,"test_frames":"60,180,300,470,560,680,850,975,1040,1100,1170","test_pct":25,"test_spp":8,"timing_frames":"470,1040"}
+{"mode":"final","note":"final render: 1202 frames, 20 slices","pct":100,"slices":20,"spp":32,"test_frames":"60,180,300,470,560,680,850,975,1040,1100,1170","test_pct":25,"test_spp":8,"timing_frames":"470,1040"}
