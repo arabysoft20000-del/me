@@ -270,7 +270,7 @@ def setup_frame(f):
         pf = 985 + i * 7
         u = (f - pf) / 26.0
         if 0 <= u <= 1:
-            p.location = (plan.GAP_X + 0.8 + i * 0.24, plan.TREE[1] - 2 + i * 0.9, 0.5 + u * 0.9)
+            p.location = (plan.GAP[0] + 0.8 + i * 0.24, plan.TREE[1] - 2 + i * 0.9, 0.5 + u * 0.9)
             s = 0.5 + u * 1.7
             p.scale = (s, s, s * 0.7)
         else:
