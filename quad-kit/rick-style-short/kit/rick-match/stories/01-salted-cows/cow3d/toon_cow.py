@@ -425,7 +425,7 @@ def _test(out, samples):
     except Exception: pass
     sc.cycles.samples = samples; sc.cycles.seed = 0; sc.cycles.use_animated_seed = False; sc.cycles.use_denoising = True
     sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
-    sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"
+    sc.view_settings.view_transform = "ACES 1.3"; sc.view_settings.look = "None"   # Redrawn: AgX banned (HR-09)
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; nt = w.node_tree
     env = nt.nodes.new("ShaderNodeTexEnvironment"); env.image = bpy.data.images.load(os.path.join(ROOT, "assets", "dl_hdri", "qwantani_mid_morning_puresky_2k.hdr"))
     nt.links.new(env.outputs[0], nt.nodes["Background"].inputs[0]); nt.nodes["Background"].inputs[1].default_value = 0.6

@@ -97,7 +97,7 @@ def apply(ops):
                 print("thin", rx, "hid", hid, "of", len(roots))
         elif k == "swap":   # {"objprefix": ["asset", tint_or_null, keep_z(0/1)]}: replace a code-built prop by a real model fitted into its box
             import mathutils
-            A = "C:/cartoon-kit/rick-match/assets/"
+            A = "/opt/cartoon-kit/rick-match/assets/"
             for pre, spec in v.items():
                 asset, tint = spec[0], spec[1]
                 root = bpy.data.objects.get(pre)
@@ -212,7 +212,7 @@ def apply(ops):
             # and adds its normal map, so the dirt reads as trodden earth instead of a flat colour (user 2026-11-27: "the ground is plain").
             import numpy as _np
             asset, tile, det, nstr = v[0], float(v[1]), float(v[2]), float(v[3])
-            A = "C:/cartoon-kit/rick-match/assets/" + asset + "/"
+            A = "/opt/cartoon-kit/rick-match/assets/" + asset + "/"
             m = bpy.data.materials["ground"]; nt = m.node_tree; N = nt.nodes; Lk = nt.links.new
             bs = next(n for n in N if n.type == "BSDF_PRINCIPLED")
             geo = N.new("ShaderNodeNewGeometry"); mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1 / tile, 1 / tile, 1 / tile)

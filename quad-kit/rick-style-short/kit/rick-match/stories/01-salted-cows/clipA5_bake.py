@@ -13,7 +13,7 @@ Don't have him crawl back and put his hat on."
    sleeps on with a dopey smile (one groggy eye half-opens), never knocked over.
  - the salt grains are saved for the render (the bake left one frame's grains frozen in the scene: "particles there already")"""
 import os
-_D = r"C:\cartoon-kit\rick-match\stories\01-salted-cows"
+_D = r"/opt/cartoon-kit/rick-match/stories/01-salted-cows"
 INJECT = []
 _g = {}; exec(open(os.path.join(_D, "acting_1a.py"), encoding="utf-8").read(), _g); INJECT += _g["INJECT"]
 

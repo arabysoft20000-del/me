@@ -4,7 +4,7 @@ import os, math, random
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "tex", "r5_wallst"); os.makedirs(OUT, exist_ok=True)
-F = "C:/Windows/Fonts/"
+F = "/opt/cartoon-kit/fonts/"
 def font(n, s):
     for nm in (n, "consolab.ttf", "arial.ttf"):
         try: return ImageFont.truetype(F + nm, s)

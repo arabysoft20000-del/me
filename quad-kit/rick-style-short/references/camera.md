@@ -1,5 +1,8 @@
 # Rick's camera: the rules (framing study, 2026-12-02)
 
+> **Redrawn adaptation (2026-12-09):** converted to **30 fps** (every frame count ×1.25, rounded; seconds unchanged), tone mapping **ACES 1.3** (AgX is banned on our channel), Linux/CI paths (`/opt/cartoon-kit`). Mr Quad's original is in the first commit of branch `quad-kit`. Salted Cows story scripts under `stories/` stay 24 fps reference only.
+
+
 **Source.** Every framing in 31 Rick's Clips shorts was logged by hand: 813 framings. The codes like TRUk 14.0 are a short and a time in it.
 
 ## The numbers (Rick, 813 framings)
@@ -33,7 +36,7 @@
 Pushes land as follows: 47% ease to a hold, 31% drift on slowly, 17% are cut away.
 
 **Frame-filling texture:** 25 of 813 framings (3%).
-- 18 are transitions: entered and left within 1–2 frames, as a doorway to a new place.
+- 18 are transitions: entered and left within 1–3 frames, as a doorway to a new place.
 - 7 are content, and nearly all of those are payoff explosions or "can't see".
 
 **How framings start**
@@ -47,7 +50,7 @@ Pushes land as follows: 47% ease to a hold, 31% drift on slowly, 17% are cut awa
 | Wipe (something crosses the lens) | 2% |
 
 **Motion** (all 31 shorts):
-- median travel 0.065 frame widths/s (middle half 0.04–0.08), fast moments 0.44;
+- median travel 0.08 frame widths/s (middle half 0.04–0.08), fast moments 0.44;
 - pulling out 21% of the time, pushing in 44%;
 - 3.9% of frames are smeared, and 0 smeared transitions.
 
@@ -59,7 +62,7 @@ Pushes land as follows: 47% ease to a hold, 31% drift on slowly, 17% are cut awa
    - It never runs past the subject into its texture unless that texture is a doorway out (rule 5).
    - Examples: TRUk 14.0–15.75, where "tomorrow, a rich guy" lands on a two-shot with the newspaper readable; _sUAX 18.75–24.0; CJwg 18.75–21.5.
 2. **Move, land, hold. Don't drift.**
-   - Typical travel is slow (0.04–0.08 frame widths/s). Fast moves (around 0.44) happen between beats and land composed.
+   - Typical travel is slow (0.05–0.1 frame widths/s). Fast moves (around 0.44) happen between beats and land composed.
    - The camera is locked or nearly still for the payoff and the acting. Examples: aD73 crashes; R-mW 26–30, where the guard walks into MCU and the characters change the shot size, not the camera.
 3. **Time changes happen in a held frame, or by a dissolve on the same composition.**
    - The light grades day → sunset → night → day while the frame stays locked. The clouds change, the moon appears, and things in the scene change during it (cobwebs grow, a nest appears).
@@ -67,7 +70,7 @@ Pushes land as follows: 47% ease to a hold, 31% drift on slowly, 17% are cut awa
    - The camera does NOT fly around during the time change.
 4. **Out-and-back reveal.** Pull or crane off the subject to show the whole place on the VO's big noun, hold, then come back in to the subject.
    - Examples: PLe2 20.5–22.25 (crane up to the aerial of 10,000 soldiers); VS1Z 13.5–17.5 (emperor → army → emperor); ZDy3 3.5–9.75; i4hY 26–28.75.
-5. **Texture fills the frame only as a doorway, for 1–2 frames.**
+5. **Texture fills the frame only as a doorway, for 1–3 frames.**
    - Push into a rock wall, pupil, window, screen or photo, and come straight out on the next subject or place.
    - Examples: TRUk 2.5–4.25, into the rock and back out onto the buddy; LC8h 44.25; hdhg 6.5–7.5; t3OX 38.5–42.
    - Never end a content beat on a texture.

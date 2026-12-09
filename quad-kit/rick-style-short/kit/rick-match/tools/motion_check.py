@@ -1,7 +1,7 @@
 """motion_check.py - find jerky camera motion and dead-still holds in rendered frames.
 
 Usage:
-    python -I tools/motion_check.py <frames_dir> [--fps 24] [--start N] [--end N]
+    python -I tools/motion_check.py <frames_dir> [--fps 30] [--start N] [--end N]
                                     [--plot] [--csv] [--k-acc 4] [--k-jerk 4]
                                     [--floor-acc 12] [--floor-jerk 150] [--numpy]
 
@@ -240,7 +240,7 @@ def plot_png(path, x, vx, vy, vz, speed, amag, jmag, thr_a, thr_j, issues, title
             pts = [(X(a), Y(b)) for a, b in zip(xs, ys)]
             if len(pts) > 1:
                 d.line(pts, fill=c, width=2 if c == 'black' else 1)
-        for t in range(int(x0) // 24 * 24, int(x1) + 1, 24):
+        for t in range(int(x0) // 30 * 30, int(x1) + 1, 30):   # 1 s ticks @30
             if t >= x0:
                 d.line([X(t), top + ph, X(t), top + ph + 4], fill='grey')
                 d.text((X(t) - 8, top + ph + 5), str(t), fill='grey')
@@ -251,15 +251,16 @@ def plot_png(path, x, vx, vy, vz, speed, amag, jmag, thr_a, thr_j, issues, title
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('frames_dir')
-    ap.add_argument('--fps', type=float, default=24.0)
+    ap.add_argument('--fps', type=float, default=30.0)   # Redrawn: 30 fps (kit 24)
     ap.add_argument('--start', type=int, default=None)
     ap.add_argument('--end', type=int, default=None)
     ap.add_argument('--k-acc', type=float, default=4.0,
                     help='accel spike = |a| > k * baseline')
     ap.add_argument('--k-jerk', type=float, default=4.0)
-    ap.add_argument('--floor-acc', type=float, default=12.0,
-                    help='fw/s^2; 12 = 0.5 fw/s change in one frame at 24 fps')
-    ap.add_argument('--floor-jerk', type=float, default=150.0, help='fw/s^3')
+    ap.add_argument('--floor-acc', type=float, default=None,
+                    help='fw/s^2; default 0.5 fw/s change in one frame = 0.5*fps (12 @24, 15 @30)')
+    ap.add_argument('--floor-jerk', type=float, default=None,
+                    help='fw/s^3; default 150*(fps/24)^2 (kit value 150 @24 -> 234 @30, same per-frame kick)')
     ap.add_argument('--still-sec', type=float, default=0.2)
     ap.add_argument('--numpy', action='store_true', help='force numpy estimator')
     ap.add_argument('--plot', action='store_true', help='write <dir>_motion.png')
@@ -276,6 +277,8 @@ def main():
         return 2
     use_cv = HAVE_CV2 and not args.numpy
     fps = args.fps
+    if args.floor_acc is None: args.floor_acc = 0.5 * fps
+    if args.floor_jerk is None: args.floor_jerk = 150.0 * (fps / 24.0) ** 2
     nums = [f[0] for f in frames]
 
     imgs = [load_gray(p) for _, p in frames]

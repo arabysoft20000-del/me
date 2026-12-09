@@ -15,7 +15,7 @@ import bpy, bmesh, math, os, sys, random, glob
 from mathutils import Vector, Matrix, Euler, Quaternion, noise
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-for p in (ROOT, os.path.join(HERE, "cow3d")):
+for p in (ROOT, os.path.join(HERE, "cow3d"), os.path.dirname(ROOT)):   # dirname(ROOT) = kit/ (kit_config)
     if p not in sys.path: sys.path.insert(0, p)
 import props_lib as P
 import toon_cow as TC
@@ -38,11 +38,15 @@ def empty(name, loc=(0, 0, 0)):
 # ============================================================== render + light
 def render_settings(samples=160, w=1080, h=1920):
     sc = bpy.context.scene
-    sc.render.engine = "CYCLES"; sc.cycles.device = "GPU"
-    try:
-        pr = bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type = "OPTIX"; pr.get_devices()
-        for d in pr.devices: d.use = True
-    except Exception as e: print("gpu", e)
+    sc.render.engine = "CYCLES"
+    try:   # Redrawn: GPU when present, else CPU (GitHub runners); KIT_DEVICE=CPU forces CPU
+        import kit_config as KC; print("cycles device", KC.apply_device(sc))
+    except ImportError:
+        sc.cycles.device = "GPU"
+        try:
+            pr = bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type = "OPTIX"; pr.get_devices()
+            for d in pr.devices: d.use = True
+        except Exception as e: print("gpu", e)
     sc.cycles.samples = samples; sc.cycles.seed = 0; sc.cycles.use_animated_seed = False
     sc.cycles.use_adaptive_sampling = False   # flicker lock: every pixel the same sample count
     sc.cycles.use_denoising = True; sc.cycles.denoiser = "OPENIMAGEDENOISE"
@@ -53,7 +57,7 @@ def render_settings(samples=160, w=1080, h=1920):
     sc.cycles.sample_clamp_indirect = 8.0; sc.cycles.caustics_reflective = False; sc.cycles.caustics_refractive = False
     sc.render.use_motion_blur = False
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = w, h, 100
-    sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"
+    sc.view_settings.view_transform = "ACES 1.3"; sc.view_settings.look = "None"   # Redrawn: AgX banned (HR-09)
     sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "16"
     sc.render.film_transparent = False
 
@@ -895,7 +899,7 @@ def splash(c, size=1.0, n=900, seed=5, name="splash", backlit="#fff4dc"):
 
 def text_mesh(txt, size, loc, rot, col="#1a1410", extrude=0.004, font="ROCKEB.TTF", emit=0.0):
     cu = bpy.data.curves.new("t", "FONT"); cu.body = txt; cu.size = size; cu.extrude = extrude; cu.align_x = "CENTER"; cu.align_y = "CENTER"
-    try: cu.font = bpy.data.fonts.load("C:/Windows/Fonts/" + font, check_existing=True)
+    try: cu.font = bpy.data.fonts.load("/opt/cartoon-kit/fonts/" + font, check_existing=True)
     except Exception: pass
     o = link(bpy.data.objects.new("txt", cu)); o.location = loc; o.rotation_euler = rot; o.data.materials.append(flat_mat("txt_" + col, col, 0.5, emit)); return o
 

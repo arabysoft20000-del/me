@@ -27,7 +27,7 @@ if "--only" in sys.argv:
 for d in ("txt", "sheets", "json"):
     os.makedirs(os.path.join(out_dir, d), exist_ok=True)
 try:
-    font = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 16)
+    font = ImageFont.truetype("/opt/cartoon-kit/fonts/arialbd.ttf", 16)
 except Exception:
     font = ImageFont.load_default()
 

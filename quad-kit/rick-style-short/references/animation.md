@@ -1,7 +1,10 @@
 # Animation principles: the rulebook for scripted Blender shorts
 
-This file turns the classic principles into numbers we can script, at **24 fps**. Every rule has three parts: why it matters, the numbers, and how to check it.
-Units: **f** = frames at 24 fps, **fw** = frame widths, **fw/s** = frame widths per second (the same unit as `study_camera/framing/CAMERA_RULES.md`).
+> **Redrawn adaptation (2026-12-09):** converted to **30 fps** (every frame count ×1.25, rounded; seconds unchanged), tone mapping **ACES 1.3** (AgX is banned on our channel), Linux/CI paths (`/opt/cartoon-kit`). Mr Quad's original is in the first commit of branch `quad-kit`. Salted Cows story scripts under `stories/` stay 24 fps reference only.
+
+
+This file turns the classic principles into numbers we can script, at **30 fps**. Every rule has three parts: why it matters, the numbers, and how to check it.
+Units: **f** = frames at 30 fps, **fw** = frame widths, **fw/s** = frame widths per second (the same unit as `study_camera/framing/CAMERA_RULES.md`).
 Automatic check: `python -I tools/motion_check.py <frames_dir> [--start N --end N] [--plot]` (see section 7).
 
 ---
@@ -20,23 +23,23 @@ Fluid = continuous position **and** continuous velocity (C1), small and smooth a
 
 ### 1.1 Timing and spacing
 - **Why:** timing is how many frames an action takes. Spacing is how far the object moves between frames. Fluidity comes mostly from spacing (Lasseter 1987; Pluralsight).
-- **Numbers (24 fps):**
+- **Numbers (30 fps):**
 
   | Action | Frames |
   |---|---|
-  | Blink | 4-6 f (2 f to close, 0-1 f held shut, 2-3 f to open) |
-  | Head turn | 6-10 f |
-  | Arm gesture | 8-14 f |
-  | Sit or stand | 16-24 f |
-  | Camera push or pull | 36-96 f |
-  | Walk step, toon pace | 12 f per step (24 f per cycle). Brisk: 8-10 f. Tired: 16 f |
+  | Blink | 5-8 f (3 f to close, 0-1 f held shut, 3-4 f to open) |
+  | Head turn | 8-13 f |
+  | Arm gesture | 10-18 f |
+  | Sit or stand | 20-30 f |
+  | Camera push or pull | 45-120 f |
+  | Walk step, toon pace | 15 f per step (30 f per cycle). Brisk: 10-13 f. Tired: 20 f |
 
-- **Rule:** no key-to-key segment shorter than **3 f**, except a deliberate 1-2 f snap into a take accent.
-- **Check:** after keying, list the gaps between keys per F-curve. Any gap under 3 f that isn't tagged `snap` is a bug.
+- **Rule:** no key-to-key segment shorter than **4 f**, except a deliberate 1-3 f snap into a take accent.
+- **Check:** after keying, list the gaps between keys per F-curve. Any gap under 4 f that isn't tagged `snap` is a bug.
 
 ### 1.2 Slow in / slow out (easing)
 - **Why:** real masses accelerate. With linear keys the velocity jumps at every key.
-- **Numbers:** each move's ease-in and ease-out each take **25-40 %** of the move, and at least **6 f** for character parts and **12 f** for the camera. Use smoothstep or cubic in/out. Avoid exponential "snap" curves on the camera.
+- **Numbers:** each move's ease-in and ease-out each take **25-40 %** of the move, and at least **8 f** for character parts and **15 f** for the camera. Use smoothstep or cubic in/out. Avoid exponential "snap" curves on the camera.
 - **Recipe:**
   ```python
   def ease(t):                      # smootherstep: zero velocity AND acceleration at both ends
@@ -50,18 +53,18 @@ Fluid = continuous position **and** continuous velocity (C1), small and smooth a
 
 ### 1.3 Anticipation
 - **Why:** it tells the audience something is about to happen, so the main action reads even when it is fast.
-- **Numbers:** small action **2-4 f**; normal gesture **4-8 f**; big comic action (jump, run-off, take) **8-16 f**; huge gag **12-24 f**. Amplitude is 10-30 % of the main move, in the opposite direction. Hold the anticipation pose 2-4 f before releasing.
-- **Check:** every major action key has a key 4-16 f before it, moving the other way.
+- **Numbers:** small action **3-5 f**; normal gesture **5-10 f**; big comic action (jump, run-off, take) **10-20 f**; huge gag **15-30 f**. Amplitude is 10-30 % of the main move, in the opposite direction. Hold the anticipation pose 3-5 f before releasing.
+- **Check:** every major action key has a key 5-20 f before it, moving the other way.
 
 ### 1.4 Follow-through and overlapping action
 - **Why:** parts don't stop together. Without overlap, a figure moves like one rigid block.
-- **Numbers:** each link in a chain lags its parent by **2-4 f**: body, then head 2 f, then hat or ears 4 f, then tail or tassel 6 f. Loose parts overshoot by **5-15 %** and settle over **6-12 f** (one or two decaying wobbles).
+- **Numbers:** each link in a chain lags its parent by **3-5 f**: body, then head 3 f, then hat or ears 5 f, then tail or tassel 8 f. Loose parts overshoot by **5-15 %** and settle over **8-15 f** (one or two decaying wobbles).
 - **Recipe:** `child_rot(f) = parent_rot(f - lag) * gain` plus a damped spring on the remainder. Bake the result per frame, then smooth it (section 4.4).
-- **Check:** scrub a stop frame by frame. Hat, ears and tail must still be moving 4-10 f after the body stops.
+- **Check:** scrub a stop frame by frame. Hat, ears and tail must still be moving 5-13 f after the body stops.
 
 ### 1.5 Overshoot and settle
-- **Numbers:** characters overshoot by **5-10 %** of travel and settle in **6-10 f**. Props popping in overshoot by 10-20 % and settle in 4-6 f. Camera: an underdamped overshoot of at most 1-2 % that settles in **12-24 f**. Critically damped is safer.
-- **Check:** no settle completes in fewer than 4 f, which would read as a bounce glitch.
+- **Numbers:** characters overshoot by **5-10 %** of travel and settle in **8-13 f**. Props popping in overshoot by 10-20 % and settle in 5-8 f. Camera: an underdamped overshoot of at most 1-2 % that settles in **15-30 f**. Critically damped is safer.
+- **Check:** no settle completes in fewer than 5 f, which would read as a bounce glitch.
 
 ### 1.6 Arcs
 - **Why:** living things move on arcs. Straight-line in-betweens look mechanical.
@@ -70,7 +73,7 @@ Fluid = continuous position **and** continuous velocity (C1), small and smooth a
 - **Check:** overlay the tracked point across frames (onion skin). It should trace a curve, not a line or a zig-zag.
 
 ### 1.7 Squash and stretch (on flat cards)
-- **Numbers:** keep volume: `sx = 1/sqrt(sy)`. Impacts and landings squash **10-25 %** for **2-4 f**, then return through a 5 % stretch over 4-6 f. Fast moves stretch along the path by 5-15 %. Idle breathing is **1-2 %** scale over a 2-4 s period.
+- **Numbers:** keep volume: `sx = 1/sqrt(sy)`. Impacts and landings squash **10-25 %** for **3-5 f**, then return through a 5 % stretch over 5-8 f. Fast moves stretch along the path by 5-15 %. Idle breathing is **1-2 %** scale over a 2-4 s period.
 - **Recipe:** put the card's origin at its feet or contact point so a squash doesn't lift the character off the ground.
 - **Check:** characters never pass 30 % squash outside a single-frame gag, and the feet stay planted during a squash.
 
@@ -98,26 +101,26 @@ Fluid = continuous position **and** continuous velocity (C1), small and smooth a
 ## 2. Acting for comedy cartoons
 
 ### 2.1 Pose-to-pose acting beats
-- Every line of voiceover gets **1 key pose per idea**, landing **2-4 f before** the stressed word. Animation slightly ahead of sound reads as in sync.
-- Hold each key pose as a **moving hold** for at least **12 f** (0.5 s). Less than that and it is never registered.
-- Change between poses in **6-12 f** with anticipation. More than 3 pose changes per second reads as twitchy.
+- Every line of voiceover gets **1 key pose per idea**, landing **3-5 f before** the stressed word. Animation slightly ahead of sound reads as in sync.
+- Hold each key pose as a **moving hold** for at least **15 f** (0.5 s). Less than that and it is never registered.
+- Change between poses in **8-15 f** with anticipation. More than 3 pose changes per second reads as twitchy.
 
-### 2.2 The take and the double take (School of Motion timings at 24 fps)
+### 2.2 The take and the double take (School of Motion timings at 30 fps)
 
 | Take | Anticipation | Accent | Settle |
 |---|---|---|---|
-| Basic | 4 f (90 % ease-in, squash down) | 7 f (stretch up, eyes huge) | 7 f (70 % ease) |
-| Punchy | 6 f | 1 f pop, no in-betweens | 7 f |
+| Basic | 5 f (90 % ease-in, squash down) | 9 f (stretch up, eyes huge) | 9 f (70 % ease) |
+| Punchy | 8 f | 1 f pop, no in-betweens | 9 f |
 
-- **Double take:** glance at the thing, turn away, register 6-10 f, then snap back with 2-3 head shakes 3 f apart. Then the accent (9 f) and the settle (7 f).
-- **Held accent** (fear or anger): alternate between accent A and a slightly weaker A' every 2 f, 4 or more times, then settle.
-- **After every take, hold the reaction for 18-36 f** (0.75-1.5 s) as a moving hold. This is the part the audience laughs at.
+- **Double take:** glance at the thing, turn away, register 8-13 f, then snap back with 2-3 head shakes 4 f apart. Then the accent (11 f) and the settle (9 f).
+- **Held accent** (fear or anger): alternate between accent A and a slightly weaker A' every 3 f, 4 or more times, then settle.
+- **After every take, hold the reaction for 23-45 f** (0.75-1.5 s) as a moving hold. This is the part the audience laughs at.
 
 ### 2.3 Gag timing: setup, hold, payoff
-- **Setup:** show the thing clearly and hold it **≥ 24 f** (1 s). Rick-style slow gags read best at 1.5-2 s.
-- **Beat before the payoff:** **6-12 f** of near-stillness (a moving hold). The comedy pause.
-- **Payoff:** fast, **4-10 f**, on a big change.
-- **Reaction:** **18-36 f** hold.
+- **Setup:** show the thing clearly and hold it **≥ 30 f** (1 s). Rick-style slow gags read best at 1.5-2 s.
+- **Beat before the payoff:** **8-15 f** of near-stillness (a moving hold). The comedy pause.
+- **Payoff:** fast, **5-13 f**, on a big change.
+- **Reaction:** **23-45 f** hold.
 - "Slow gags read, payoffs fast" (house rule). The camera does **not** move during the payoff frames; it lands before them.
 
 ### 2.4 Readability
@@ -126,17 +129,17 @@ Fluid = continuous position **and** continuous velocity (C1), small and smooth a
 - **Reading time for text and diagrams on screen:** **1.0 s + 0.3 s per word**, and at least 2 s. Label height is at least **5 %** of frame height, with no more than 5 elements visible at once (section 6.7).
 
 ### 2.5 Mouth chatter and lip sync
-- Mouth shapes change on **twos (every 2 f)** during speech. Vowels hold **3-6 f**. Closed shapes (M, B, P) are at least 2 f. A mouth that stays open or still while the voice plays is the commonest "bad acting" read.
+- Mouth shapes change on **twos (every 3 f)** during speech. Vowels hold **4-8 f**. Closed shapes (M, B, P) are at least 3 f. A mouth that stays open or still while the voice plays is the commonest "bad acting" read.
 - Between lines, use a closed mouth with small corner moves, never a frozen open shape.
 - **Check:** for each voiced 0.5 s window, the mouth shape index changes at least 4 times.
 
 ### 2.6 Moving holds (never a dead still)
 - **Why:** a fully frozen character dies on screen. Animation Mentor's rule: keep the eyes alive and the body can be almost still.
 - **Numbers:**
-  - Drift: **0.5-1.5 %** of body height over 24-48 f.
+  - Drift: **0.5-1.5 %** of body height over 30-60 f.
   - Breathing: 1-2 % scale, 2-4 s period.
-  - Blinks: every **2-5 s** (48-120 f), randomised, never in sync between characters.
-  - Eye darts: 1-2 f moves, every 1-3 s.
+  - Blinks: every **2-5 s** (60-150 f), randomised, never in sync between characters.
+  - Eye darts: 1-3 f moves, every 1-3 s.
   - Head drift: 1-3° over 1-2 s.
 - **Recipe:** add a low-frequency layer to every character: sum of 2 sines with incommensurate periods (2.7 s and 4.1 s) and a phase per character. Do **not** use frame-rate noise.
 - **Check:** `motion_check.py` reports no DEAD-STILL. Per character, the pixel change inside its box is above 0 on every frame.
@@ -165,7 +168,7 @@ Fluid = continuous position **and** continuous velocity (C1), small and smooth a
 
 ### 3.2 Speed limits (no strobing, no "jerks around")
 - **Measured reference (Rick, 31 shorts):** median travel **0.065 fw/s** (0.04-0.08), fast moments **0.44 fw/s**. Only 3.9 % of frames are smeared.
-- **RED strobing rule:** at 24 fps with a 180° shutter, a pan crossing a full frame width faster than about **7 s** (0.14 fw/s) judders on high-contrast detail. Faster moves need motion blur and soft, low-contrast content, or they must be deliberate whips.
+- **RED strobing rule:** at 30 fps with a 180° shutter, a pan crossing a full frame width faster than about **7 s** (0.14 fw/s) judders on high-contrast detail. Faster moves need motion blur and soft, low-contrast content, or they must be deliberate whips.
 - **Our limits:**
   - Drifts and holds: **0.02-0.08 fw/s**.
   - Normal moves: **≤ 0.3 fw/s**.
@@ -176,8 +179,8 @@ Fluid = continuous position **and** continuous velocity (C1), small and smooth a
 - **Zoom:** a push or pull scales at no more than **8 %/s** normally and 25 %/s in a fast pull-out. The liked pull-out `clipA_1a_r5_v1` f205-234 peaks at 0.57 fw/s and 4.5 fw/s² accel; that's the reference.
 
 ### 3.3 Land and hold
-- A camera move lands **before** the beat it frames: at least **6-12 f** before the key word or the payoff.
-- The landing eases out over at least **12 f**. Rick lands while still drifting at about 0.09 fw/s, then settles. Never decelerate from > 0.15 fw/s to 0 in 1-2 frames; that is the "landing jerk".
+- A camera move lands **before** the beat it frames: at least **8-15 f** before the key word or the payoff.
+- The landing eases out over at least **15 f**. Rick lands while still drifting at about 0.09 fw/s, then settles. Never decelerate from > 0.15 fw/s to 0 in 1-3 frames; that is the "landing jerk".
 - Hold for at least **1 s** before the next move (desk and diagram shots: still camera, per project rule). In the 3D world, a hold may keep a **0.01-0.03 fw/s** drift so the frame never freezes.
 
 ### 3.4 Motivated moves
@@ -197,22 +200,22 @@ Fluid = continuous position **and** continuous velocity (C1), small and smooth a
 |---|---|---|---|
 | 4.1 | Keys left at `LINEAR`/`CONSTANT` | Speed jumps at every key; steps | Set `BEZIER` + `AUTO_CLAMPED` on every key, then `fc.update()` |
 | 4.2 | Two eased moves butted at a shared key | Stop-start hitch mid-move | Delete the joint key, or set its handles to `AUTO`/`ALIGNED` (not clamped) so the velocity passes through, or use one spline (3.1) |
-| 4.3 | Keys too close (1-2 f apart), or from rounding `int(t*24)` | Spikes, vibration | Minimum key spacing of 3 f; merge keys closer than 3 f; use float frames |
-| 4.4 | Per-frame keys with noise (sim, crowd, tracking, procedural) | Buzzing, shimmer | Zero-phase smoothing (below), then optionally decimate to keys every 3-6 f |
+| 4.3 | Keys too close (1-3 f apart), or from rounding `int(t*24)` | Spikes, vibration | Minimum key spacing of 4 f; merge keys closer than 4 f; use float frames |
+| 4.4 | Per-frame keys with noise (sim, crowd, tracking, procedural) | Buzzing, shimmer | Zero-phase smoothing (below), then optionally decimate to keys every 4-8 f |
 | 4.5 | `keyframe_insert` on top of an existing curve | A sudden kink | Build the full curve in one pass from a timeline dict. Never patch single keys later; if you must, re-run `fc.update()` and recheck |
-| 4.6 | Constraint influence switched 0→1 in one frame (Child Of, Track To, Follow Path) | A pop | Animate influence over 8-12 f with easing, or bake and smooth |
+| 4.6 | Constraint influence switched 0→1 in one frame (Child Of, Track To, Follow Path) | A pop | Animate influence over 10-15 f with easing, or bake and smooth |
 | 4.7 | NLA strips with no blend, or `extrapolation='HOLD'` mismatch | Pose snaps at a strip boundary | `strip.blend_in = strip.blend_out = 6..12`, `use_auto_blend = True`; check for overlaps |
 | 4.8 | Euler wrap (179° → -179°) | The camera or a card spins 360° in one frame | `eul.make_compatible(prev_eul)` before keying, or key quaternions |
 | 4.9 | Noise modifier on camera with a small `scale` | Jitter | `scale ≥ 36`, `strength` tiny, `use_restricted_range` with blend in/out |
 | 4.10 | Object slides without a walk (frozen legs) | Ice-skating cow | Drive the gait phase from distance (4.11) |
 | 4.11 | Walk cycle timed by time, not distance | Foot slip during ease in/out | `phase = distance_travelled / stride_length`; planted foot fixed in world space |
-| 4.12 | Characters on 2s, camera on 1s, a sim on 3s | Periodic stutter (alternating speeds every 2-3 f) | Choose per layer on purpose: camera and world on 1s, card acting may be on 2s, never mixed within one object |
+| 4.12 | Characters on 2s, camera on 1s, a sim on 3s | Periodic stutter (alternating speeds every 3-4 f) | Choose per layer on purpose: camera and world on 1s, card acting may be on 2s, never mixed within one object |
 | 4.13 | Render reuses changed frames (partial re-render) with a different seed or setting | A one-frame pop | After a partial re-render, run motion_check across the joins; fixed seed (flicker lock rule) |
 
 **Recipe: smooth baked per-frame data** (zero-phase, numpy only):
 ```python
 import numpy as np
-def smooth(x, sigma_f=2.0):              # sigma 1.5-3 f for limbs, 3-6 f for camera
+def smooth(x, sigma_f=2.0):              # sigma 1.88-4 f for limbs, 4-8 f for camera
     r = int(3*sigma_f); k = np.exp(-0.5*(np.arange(-r, r+1)/sigma_f)**2); k /= k.sum()
     xp = np.pad(np.asarray(x, float), r, mode='edge'); return np.convolve(xp, k, 'valid')
 ```
@@ -236,7 +239,7 @@ def gait_phase(dist): return (dist / stride) % 1.0      # NOT frame/cycle_len
 Keep speed and cadence in proportion: `cadence (steps/s) = 2 × speed / stride`. Toon cows at 1.2 m/s with a 0.9 m stride step about 2.7 times a second. Ease the speed, and the legs ease with it automatically. During a stop, the phase stops on a contact pose, never mid-stride.
 
 **How to check section 4:**
-- Script check: for every F-curve, no key gap under 3 f, no `LINEAR`/`CONSTANT` keys unless tagged, and no channel whose per-frame 2nd difference exceeds 4× its median.
+- Script check: for every F-curve, no key gap under 4 f, no `LINEAR`/`CONSTANT` keys unless tagged, and no channel whose per-frame 2nd difference exceeds 4× its median.
 - Render check: `motion_check.py` on the frames.
 
 ---
@@ -245,11 +248,11 @@ Keep speed and cadence in proportion: `cadence (steps/s) = 2 × speed / stride`.
 
 The parts are rigid flat cards. The motion still feels fluid because of five things:
 1. **Pivots, not slides.** Every part rotates about a joint (neck, shoulder, hip). Rigid hinged parts can still "squash and stretch" through the pose (the Luxo Jr. principle).
-2. **Overlap between parts** of 2-4 f (1.4). The head, arms, hat and tail never start or stop on the same frame.
+2. **Overlap between parts** of 3-5 f (1.4). The head, arms, hat and tail never start or stop on the same frame.
 3. **Constant small motion.** Breathing, blinks, mouth chatter and drift (2.6). The frame is never a still picture.
 4. **Squash on the whole card:** 5-15 % on landings and takes, with the pivot at the feet. Tilt the card ±3-8° in the direction of travel.
-5. **Snappy acting, smooth world.** Card poses can change on 2s with crisp 1-2 f accents. The camera, world and lighting move smoothly on 1s. The contrast reads as "cartoon" and not "glitch" **only when the camera is smooth**.
-- **House rule:** cards always face the camera exactly; sideways bodies keep front-on faces. Turning is a card swap over **1-2 f** hidden by an anticipation squash, never a visible rotation of a flat card.
+5. **Snappy acting, smooth world.** Card poses can change on 2s with crisp 1-3 f accents. The camera, world and lighting move smoothly on 1s. The contrast reads as "cartoon" and not "glitch" **only when the camera is smooth**.
+- **House rule:** cards always face the camera exactly; sideways bodies keep front-on faces. Turning is a card swap over **1-3 f** hidden by an anticipation squash, never a visible rotation of a flat card.
 
 ---
 
@@ -260,13 +263,13 @@ The parts are rigid flat cards. The motion still feels fluid because of five thi
 - **Cause:** a fast eased segment chained into a hold key with clamped handles, plus a target that moved, so the spline overshot and snapped back.
 - **Fix:**
   - Replace it with one spline, or a critically damped spring (half-life 0.4 s) to the final framing.
-  - Peak at most 0.6 fw/s, and ease out over at least 12 f.
-  - Land 6-12 f before the beat.
+  - Peak at most 0.6 fw/s, and ease out over at least 15 f.
+  - Land 8-15 f before the beat.
 - **Check:** motion_check returns PASS over f80-115.
 
 ### 6.2 A cow sliding forward with frozen legs
 - **Cause:** location keyed with no gait, or the gait timed by frames while the speed eases.
-- **Fix:** gait phase driven by distance (4.11), body bob 2× per cycle, and head nod lagging the body by 2 f. If a cow must stop, it stops on a contact pose and does a weight-shift moving hold.
+- **Fix:** gait phase driven by distance (4.11), body bob 2× per cycle, and head nod lagging the body by 3 f. If a cow must stop, it stops on a contact pose and does a weight-shift moving hold.
 - **Check:** in world space, each planted hoof moves less than 1 cm between frames while planted. Scrub at 1 frame per step.
 
 ### 6.3 A character freezing (dead hold)
@@ -282,8 +285,8 @@ The parts are rigid flat cards. The motion still feels fluid because of five thi
 
 ### 6.5 Gags staged so they don't read
 - **Fix:**
-  - The subject is 25-50 % of frame height, and the camera has landed at least 6 f before the payoff.
-  - Setup held at least 1 s, a 6-12 f beat, a payoff in 4-10 f, and a reaction held 18-36 f.
+  - The subject is 25-50 % of frame height, and the camera has landed at least 8 f before the payoff.
+  - Setup held at least 1 s, a 8-15 f beat, a payoff in 5-13 f, and a reaction held 23-45 f.
   - Nothing else in frame moves faster than the gag.
   - Gags are obnoxiously big (project rule).
 - **Check:** the 64-px thumbnail silhouette test on the payoff frame, and a stopwatch on the setup and the reaction.
@@ -292,12 +295,12 @@ The parts are rigid flat cards. The motion still feels fluid because of five thi
 - **Fix:** never set visibility 0→1 on screen. Choose one:
   - (a) the prop is present from the start of the shot;
   - (b) it enters from off-frame or from behind something;
-  - (c) it scales in from 0 with anticipation: 0 → 115 % in 4-6 f, then a 4-6 f settle to 100 %, with a small squash on arrival.
-- **Check:** for each prop, alpha or scale must change over at least 4 f. Grep for `hide_render` keys inside the shot range.
+  - (c) it scales in from 0 with anticipation: 0 → 115 % in 5-8 f, then a 5-8 f settle to 100 %, with a small squash on arrival.
+- **Check:** for each prop, alpha or scale must change over at least 5 f. Grep for `hide_render` keys inside the shot range.
 
 ### 6.7 A diagram that's unreadable
 - **Fix:**
-  - No more than 5 elements, built up one at a time with each element's entrance taking 8-12 f.
+  - No more than 5 elements, built up one at a time with each element's entrance taking 10-15 f.
   - Text at least 5 % of frame height, high contrast, no motion blur.
   - The camera is still while it is read, for 1 s + 0.3 s per word.
   - Remove everything not needed for this beat.
@@ -331,15 +334,15 @@ The parts are rigid flat cards. The motion still feels fluid because of five thi
 
 ## 8. Checklist before any render
 
-- [ ] Every scripted key is `BEZIER` + `AUTO_CLAMPED` (or deliberately tagged otherwise). No key gaps under 3 f. Euler-compatible rotations.
-- [ ] The camera path is one continuous spline or spring per beat. Peak speed ≤ 0.3 fw/s (≤ 0.6 for swoops); the ease-out on landing is ≥ 12 f; it lands 6-12 f before the beat.
+- [ ] Every scripted key is `BEZIER` + `AUTO_CLAMPED` (or deliberately tagged otherwise). No key gaps under 4 f. Euler-compatible rotations.
+- [ ] The camera path is one continuous spline or spring per beat. Peak speed ≤ 0.3 fw/s (≤ 0.6 for swoops); the ease-out on landing is ≥ 15 f; it lands 8-15 f before the beat.
 - [ ] Camera noise period ≥ 1.5 s. No per-frame random values anywhere.
 - [ ] Every character has a moving-hold layer for the full shot: blinks every 2-5 s, breathing, drift.
-- [ ] Every voiced line has mouth chatter on 2s. Key poses land 2-4 f before stressed words and are held ≥ 12 f.
-- [ ] Every big action has anticipation (4-16 f) and overlap (2-4 f per link). Overshoot and settle of 6-12 f.
+- [ ] Every voiced line has mouth chatter on 2s. Key poses land 3-5 f before stressed words and are held ≥ 15 f.
+- [ ] Every big action has anticipation (5-20 f) and overlap (3-5 f per link). Overshoot and settle of 8-15 f.
 - [ ] Every moving cow or person walks with a distance-driven gait. Hooves and feet stay planted.
-- [ ] Gags: setup ≥ 1 s, beat 6-12 f, payoff 4-10 f, reaction 18-36 f. The subject is 25-50 % of frame height.
-- [ ] No prop pops: present, enters, or scales in over ≥ 4 f.
+- [ ] Gags: setup ≥ 1 s, beat 8-15 f, payoff 5-13 f, reaction 23-45 f. The subject is 25-50 % of frame height.
+- [ ] No prop pops: present, enters, or scales in over ≥ 5 f.
 - [ ] No crossfades. Cuts only between scenes, on an action.
 - [ ] Diagrams: ≤ 5 elements, text ≥ 5 % of height, camera still for 1 s + 0.3 s per word.
 - [ ] Quick test render (low-res animatic is fine), then run `python -I tools/motion_check.py <frames> --plot`. It must PASS before the full render. Also run freezedetect.

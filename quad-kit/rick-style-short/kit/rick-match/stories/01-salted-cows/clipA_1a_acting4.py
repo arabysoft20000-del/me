@@ -9,7 +9,7 @@ nothing else:
     soft foot - the same body, but the base rolls off smoothly into the dirt following the real ground (softplus), the
     outline wobble is calmed toward the rim and the fine lumps fade out there. No ink line. sets.py is not touched."""
 import os
-_D = r"C:\cartoon-kit\rick-match\stories\01-salted-cows"
+_D = r"/opt/cartoon-kit/rick-match/stories/01-salted-cows"
 INJECT = []
 _g = {}; exec(open(os.path.join(_D, "clipA_1a_acting3.py"), encoding="utf-8").read(), _g); INJECT += _g["INJECT"]
 

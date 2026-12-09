@@ -5,7 +5,7 @@
  - after the knockdown c4 steps in close enough that the tongue reaches his face (the old solve stopped its mouth 35 cm
    short, so the tongue was a smear under his chin): the step search now goes to 0.85 m."""
 import os
-_D = r"C:\cartoon-kit\rick-match\stories\01-salted-cows"
+_D = r"/opt/cartoon-kit/rick-match/stories/01-salted-cows"
 _g = {}; exec(open(os.path.join(_D, "clipA_night4.py"), encoding="utf-8").read(), _g)
 INJECT = []
 _n = 0

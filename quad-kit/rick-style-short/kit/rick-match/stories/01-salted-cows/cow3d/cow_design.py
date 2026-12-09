@@ -14,7 +14,7 @@ pr = bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_typ
 for d in pr.devices: d.use = True
 sc.cycles.samples = SPP; sc.cycles.seed = 0; sc.cycles.use_denoising = True
 sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
-sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"
+sc.view_settings.view_transform = "ACES 1.3"; sc.view_settings.look = "None"   # Redrawn: AgX banned (HR-09)
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; nt = w.node_tree
 env = nt.nodes.new("ShaderNodeTexEnvironment"); env.image = bpy.data.images.load(os.path.join(TC.ROOT, "assets", "dl_hdri", "kloofendal_48d_partly_cloudy_puresky_4k.hdr"))
 nt.links.new(env.outputs[0], nt.nodes["Background"].inputs[0]); nt.nodes["Background"].inputs[1].default_value = 0.7

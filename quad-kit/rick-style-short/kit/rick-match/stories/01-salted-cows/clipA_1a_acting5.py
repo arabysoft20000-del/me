@@ -5,7 +5,7 @@
  - each stroke is a full lap UP the hand (from under the hand to over its top), with the head lifting into it.
 Everything else (camera, hands, piles, timing) is acting4."""
 import os
-_D = r"C:\cartoon-kit\rick-match\stories\01-salted-cows"
+_D = r"/opt/cartoon-kit/rick-match/stories/01-salted-cows"
 _g = {}; exec(open(os.path.join(_D, "clipA_1a_acting4.py"), encoding="utf-8").read(), _g)
 INJECT = []
 _hit = {"path": 0, "aim": 0, "bob": 0}

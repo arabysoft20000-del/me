@@ -13,7 +13,7 @@ sc = bpy.context.scene; NFX = META["nf"]; FPSX = 24.0
 def t_of(f): return (f - 1) / FPSX
 gz = S.corral_gz
 FR = list(range(1, NFX + 1))
-STORY = r"C:\cartoon-kit\rick-match\stories\01-salted-cows"
+STORY = r"/opt/cartoon-kit/rick-match/stories/01-salted-cows"
 def keyhide(o, hide_from):
     o.hide_render = False; o.keyframe_insert("hide_render", frame=hide_from - 1); o.hide_render = True; o.keyframe_insert("hide_render", frame=hide_from)
 def keyshow(o, show_from):

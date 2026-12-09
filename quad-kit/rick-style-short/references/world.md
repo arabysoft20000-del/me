@@ -1,5 +1,8 @@
 # C. World, sets, assets, lighting, render, grade: Salted Cows (rick-match)
 
+> **Redrawn adaptation (2026-12-09):** converted to **30 fps** (every frame count ×1.25, rounded; seconds unchanged), tone mapping **ACES 1.3** (AgX is banned on our channel), Linux/CI paths (`/opt/cartoon-kit`). Mr Quad's original is in the first commit of branch `quad-kit`. Salted Cows story scripts under `stories/` stay 24 fps reference only.
+
+
 Source of truth: `rick-match/stories/01-salted-cows/sets.py` (252 KB, "the nine sets", imported by every anim script),
 plus `farm.py`, `cow3d/toon_cow.py` (ink), root `props_lib.py` (textured materials + Poly Haven placement), `r5lib_*` / `r6lib_pen.py`
 / `s2lib.py` / `s3lib.py` (per-section set copies). Blender 5.3, Cycles GPU (OptiX), Python build scripts run headless:
@@ -114,7 +117,7 @@ The workhorse for every code-built prop/building. Key idea: **the PH texture onl
   `#a89e90`..`#e4ddd0` + bump (strength 1, distance 0.006) = coarse crystals ("not plastic").
 - `water_mat` (river v1): transmission 1, IOR 1.333, rough 0.03, noise bump (wave 0.35), VOLUME absorption `#1f3c40` density 1.4 + scatter `#6a8a70` 0.25.
   r5 `Water` class (`r5lib_river.py`): always-moving water = 4D noise drifting on a keyed clock node `T` (W = T*0.03, offset -0.012*T),
-  plus analytic expanding impact rings (3.8 m/s, wavelength 0.45 m, fade 60 f). User: "the water must always be moving".
+  plus analytic expanding impact rings (3.8 m/s, wavelength 0.45 m, fade 75 f). User: "the water must always be moving".
   Flood cartoon water (`r5lib_flood.water_mat`): saturated blues `#1677c9/#0b3d8c`, foam `#f6fbff` from vertex attr `foam` + flowing noise
   streaks, breaker ramp `#06214d -> #0c55ad -> #2a92e6`, rough 0.07, **Specular IOR Level 0.22** ("full fresnel turned it sky-white").
 - Grass: `grass_kit()` - PH grass_medium_01 (tall) + grass_bermuda_01 (low), ONE material: Z-gradient ramp root/mid(0.45)/tip x
@@ -214,7 +217,7 @@ def sky(hdri, strength=1.0, rot=0.0, tint=None, sky_only=None, sun_az=None, sat=
   `SKY["az"]` stores where the sky's sun really is; `sun(sky_sun_az(default), ...)` puts the lamp there.
 - Clouds drift: duplicate the Environment+Mapping for the CAMERA branch only and rotate it 1.4 deg/s (`anim_r4_ranch.py` SKYROT);
   time-lapse = +34 deg eased over 1.6 s. Lighting branch never moves. Aerial clipA: painted cloud cards (emission 0.9, alpha) 170-260 m wide
-  at 560 m, square to the lens, moved 0.045 frame widths per world-second, x14 world clock during the time-lapse (`clipA_common.lapse_speed`).
+  at 560 m, square to the lens, moved 0.06 frame widths per world-second, x14 world clock during the time-lapse (`clipA_common.lapse_speed`).
 - Night extras: `star_dome(n=9000, dist 880)` - triangle stars, 42% in a milky band, vertex colour, Emission 14, camera-only;
   `moon_disc(az, el, dist 650, R 22, strength 5)` - UV sphere with NASA LROC map, BrightContrast 0.55/0.05, x `#fff2dc`, emission, no shadow/diffuse/glossy.
 
@@ -276,7 +279,7 @@ def render_settings(samples=160, w=1080, h=1920):
     sc.render.film_transparent = False
 ```
 - Anim scripts then set `resolution_percentage = PCT`, `use_persistent_data = True` (keeps the static set BVH between frames/instants).
-- Colour management: **AgX + "AgX - Medium High Contrast"**, exposure per set (0 day, 0.35 dawn, 0.95-1.0 night, +0.15 `--expo` tweaks,
+- Colour management: **"ACES 1.3" view, look None** (Redrawn: AgX banned; original kit used AgX MHC), exposure per set (0 day, 0.35 dawn, 0.95-1.0 night, +0.15 `--expo` tweaks,
   `bright` param adds to exposure and 1+0.5*bright to the key). (frame01 study used Standard/None + compositor - superseded.)
 - Samples / pct actually used: stills `build_shot.py` 160 spp at 100%; animation defaults 8 spp @ 30-40% (r4-r6 sections), 14 @ 30
   (anim_section), 24-32 @ 50-60 (s01/s13 rigs); xray 4 spp. **Final reel slots were rendered at 40% (432x768) or 50% (540x960)** and
@@ -284,7 +287,7 @@ def render_settings(samples=160, w=1080, h=1920):
   [SUPERSEDED by the 2026-12-05 full-res pass: that was full_r6_v1-v4. The shipped full_r6_v5 re-rendered every slot at pct 100
   with the approved preview's spp, guarded by `fullres_build.py` (approved frames upscaled only where the guard failed: gate all
   61 f, bird f104-132) - ref 04 §3 "Full-resolution pass", SKILL.md Phase 8.]
-- Times (RTX GPU, OptiX, logs): flood 180 frames @ 50% in 1234 s incl. ~110 s setup (~6 s/frame); scale 261 frames @ 40% in 2833 s
+- Times (RTX GPU, OptiX, logs): flood 180 frames (24 fps, historical) @ 50% in 1234 s incl. ~110 s setup (~6 s/frame); scale 261 frames @ 40% in 2833 s
   (~10.5 s/frame). Eevee previews ~1-2 s/frame (`r4lib.use_eevee(24)`: taa 24, shadows on, raytracing off, GTAO on). Eevee matched Cycles light
   numbers at ~12 s/still vs ~2 min Cycles 160 spp full-res (S09). `look_test.py` times Cycles OIDN vs OptiX denoiser vs Eevee on the same frames.
 - Flicker lock: fixed seed 0, no animated seed, no Cycles motion blur, adaptive off, OIDN; S09 finals 160 spp @ 0.75
@@ -293,7 +296,7 @@ def render_settings(samples=160, w=1080, h=1920):
   Gotcha: shimmer.py globs `f_*.png`; Salted Cows frames are `f%04d.png` - adapt the glob.
   [The 160 spp / 0.75 / atadenoise values are S09 only. Salted Cows: adaptive OFF, 4-8 spp (gate 20), no atadenoise; the
   FLAT-AREA p99 < 5 gate still applies (the S2/S3 direction sheets list it).]
-- Motion blur when wanted: `rig/toonrig.render_mblur()` - render instants across a 0.4-frame shutter (-0.2, 0, +0.2), count adapted to
+- Motion blur when wanted: `rig/toonrig.render_mblur()` - render instants across a 0.5-frame shutter (-0.2, 0, +0.2), count adapted to
   screen travel (`step` 0.005-0.01 of width, max 5-8), average in LINEAR light, write sRGB PNG. Never fewer spp per instant ("low-spp
   denoised instants left blotches in the sky"). `shot_render.py --mblur 0` default.
 - Depth of field: always on, `aperture_blades = 7`, ratio 1; f-stop 2.8 (lens >= 36) to 4.0 default, 5.6-12 for deep reads (scale, flood

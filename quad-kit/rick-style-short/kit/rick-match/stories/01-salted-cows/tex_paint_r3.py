@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "tex"); os.makedirs(OUT, exist_ok=True)
-F = "C:/Windows/Fonts/"
+F = "/opt/cartoon-kit/fonts/"
 def font(n, s):
     for nm in (n, "consola.ttf", "arial.ttf"):
         try: return ImageFont.truetype(F + nm, s)

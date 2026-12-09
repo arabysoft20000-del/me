@@ -70,7 +70,7 @@ for prefix, n, old, lab in (("r5_river", 233, ["G1", "G2"], "26.21 river"), ("r5
                             ("r5_wallst", 228, ["M", "N"], "68.04 Wall Street")):
     fs, src, ph = r5_or(prefix, n, old); slots.append(("%s (%s)" % (lab, src), fs, ph))
 
-FONT = "C\\:/Windows/Fonts/arialbd.ttf"
+FONT = "/opt/cartoon-kit/fonts/arialbd.ttf"
 parts = []; t = 0.0; rep = []
 for i, (lab, fs, ph) in enumerate(slots):
     if not fs: rep.append("%-40s MISSING" % lab); continue

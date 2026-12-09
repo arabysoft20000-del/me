@@ -4,8 +4,8 @@ Global motion per frame pair: LK-tracked corners -> estimateAffinePartial2D (RAN
   speed  = how far the FRAME CENTRE moves, in frame-widths per second (pan/truck/orbit)
   zoom   = scale change in % per second (+ = pushing in / things getting bigger, - = pulling out)
   rot    = roll in deg/s
-Framing changes from ricks-clips-study/tools/cuts.py (dissolve aware), classed by how many 24 fps
-frames the change is spread over: 1 = hard cut, 2+ = soft (dissolve / smear / whip).
+Framing changes from ricks-clips-study/tools/cuts.py (dissolve aware), classed by how many source-fps
+frames (--spread-fps, default 30; the kit measured Rick's 24 fps uploads at 24) the change is spread over: 1 = hard cut, 2+ = soft (dissolve / smear / whip).
 Blur: Laplacian variance per frame / the video's median -> fraction of 'smeared' frames (< 0.35).
 """
 import sys, os, json, subprocess, math
@@ -37,12 +37,13 @@ def main():
     fps = float(sys.argv[sys.argv.index("--fps") + 1]) if "--fps" in sys.argv else 12.0
     fr = frames(path, fps); N = len(fr); dur = N / fps
     cut_t, _ = find_cuts(path)
-    # spread of each framing change at 24 fps (consecutive-frame diff above 30% of peak)
-    f24 = frames(path, 24)
+    # spread of each framing change at the source fps (kit: 24 for Rick's uploads; ours are 30)
+    SF = float(sys.argv[sys.argv.index("--spread-fps") + 1]) if "--spread-fps" in sys.argv else 30.0
+    f24 = frames(path, SF)
     d24 = [0.0] + [float(np.mean(cv2.absdiff(f24[i], f24[i - 1]))) for i in range(1, len(f24))]
     kinds = []
     for t in cut_t:
-        i0, i1 = max(1, int((t - 0.35) * 24)), min(len(d24) - 1, int((t + 0.35) * 24))
+        i0, i1 = max(1, int((t - 0.35) * SF)), min(len(d24) - 1, int((t + 0.35) * SF))
         seg = d24[i0:i1 + 1]
         if not seg: kinds.append("hard"); continue
         srt = sorted(seg, reverse=True); pk = srt[0]; second = srt[1] if len(srt) > 1 else 0.0

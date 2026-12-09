@@ -352,17 +352,17 @@ if __name__ == "__main__":
         import anim2 as A
         names = ["taro", "kenji", "goro"]; xs = [-0.95, 0.0, 2.4]
         for nm, x in zip(names, xs): character(nm, (x, 0, 0), {"taro": "calm", "kenji": "neutral", "goro": "neutral"}[nm])
-        F1 = int(arg("--frames", "120"))
-        A.animate("taro", PARTS["taro"], [(18, 78, "wave", {"side": -1, "speed": 2.0}), (70, 120, "expr", {"to": "happy"}), (84, 120, "look", {"side": 1, "turn": 0, "tilt": 6})], 1, F1)
-        A.animate("kenji", PARTS["kenji"], [(8, 92, "talk", {"side": 1}), (96, 120, "look", {"side": 1, "turn": 0, "tilt": -5})], 1, F1)
-        A.animate("goro", PARTS["goro"], [(1, 66, "walk", {"x0": 2.4, "x1": 0.95, "ease": 0.2}), (66, 120, "hips", {}), (72, 120, "expr", {"to": "happy"})], 1, F1)
-        sc.frame_start, sc.frame_end = 1, F1; sc.render.fps = 24
+        F1 = int(arg("--frames", "150"))   # 120 f @24 -> 150 f @30
+        A.animate("taro", PARTS["taro"], [(23, 98, "wave", {"side": -1, "speed": 2.0}), (88, 150, "expr", {"to": "happy"}), (105, 150, "look", {"side": 1, "turn": 0, "tilt": 6})], 1, F1)
+        A.animate("kenji", PARTS["kenji"], [(10, 115, "talk", {"side": 1}), (120, 150, "look", {"side": 1, "turn": 0, "tilt": -5})], 1, F1)
+        A.animate("goro", PARTS["goro"], [(1, 83, "walk", {"x0": 2.4, "x1": 0.95, "ease": 0.2}), (83, 150, "hips", {}), (90, 150, "expr", {"to": "happy"})], 1, F1)
+        sc.frame_start, sc.frame_end = 1, F1; sc.render.fps = 30
         cd = bpy.data.cameras.new("cam"); co = link(bpy.data.objects.new("cam", cd)); sc.camera = co; cd.lens = 35
         co.location = (0.1, -4.3, 1.05); aim = Vector((0.1, 0, 0.85)); co.rotation_euler = (aim - co.location).to_track_quat("-Z", "Y").to_euler()
     else:
         for nm, x in zip(names, xs): character(nm, (x, 0, 0), expr)
         camera(shot, (xs[0], 0, 0))
-    res = [int(v) for v in arg("--res", "540,960").split(",")]
+    res = [int(v) for v in arg("--res", "1080,1920").split(",")]   # Redrawn: output 1080x1920 (use --pct-style --res 540,960 for previews)
     sc.render.engine = "CYCLES"; sc.cycles.device = "GPU"; sc.cycles.samples = int(arg("--samples", "128")); sc.cycles.use_denoising = True
     prefs = bpy.context.preferences.addons["cycles"].preferences
     for t in ("OPTIX", "CUDA", "HIP", "ONEAPI", "METAL"):
@@ -373,12 +373,12 @@ if __name__ == "__main__":
                 break
         except Exception: pass
     sc.render.resolution_x, sc.render.resolution_y = res; sc.render.resolution_percentage = 100
-    sc.view_settings.view_transform = arg("--view", "Standard"); sc.view_settings.exposure = float(arg("--exposure", "0.0"))
+    sc.view_settings.view_transform = arg("--view", "ACES 1.3")   # AgX banned; sc.view_settings.exposure = float(arg("--exposure", "0.0"))
     sc.render.filepath = os.path.abspath(arg("--out", os.path.join(HERE, "..", "render", "kit2_test.png")))
     if "--blend" in argv: bpy.ops.wm.save_as_mainfile(filepath=sc.render.filepath.replace(".png", ".blend"))
     if "--norender" in argv:
         dg = bpy.context.evaluated_depsgraph_get()
-        for f in (1, 30, 60, 90):
+        for f in (1, 38, 75, 113):   # 1/30/60/90 @24 -> @30
             sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get()
             for n in ("goro_hand1", "goro_foot-1", "goro_foot1", "taro_hand-1", "goro"):
                 o = bpy.data.objects[n]; print(f, n, tuple(round(v, 3) for v in o.matrix_world.translation), o.hide_render if n.endswith("_face_happy") else "")

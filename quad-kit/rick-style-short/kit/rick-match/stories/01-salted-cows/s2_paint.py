@@ -16,7 +16,7 @@ F0, F1 = 36.0, 116.0          # time map frame range
 def tval(f): return np.maximum(1.0 / 65535, (np.asarray(f, np.float64) - F0) / (F1 - F0))
 def px(u, v): return (u * S, (BH - v) * S)
 rng = random.Random(7); nrng = np.random.default_rng(7)
-FONT = "C:/Windows/Fonts/SHOWG.TTF"
+FONT = "/opt/cartoon-kit/fonts/SHOWG.TTF"
 
 # ---------------------------------------------------------------- planks, white-washed
 def board_base():

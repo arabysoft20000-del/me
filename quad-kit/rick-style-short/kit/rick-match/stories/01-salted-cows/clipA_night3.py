@@ -6,7 +6,7 @@
  3. the shot runs to 14.58 s (134 f): after the knockdown he stays on his butt, hat on the ground, and c4 keeps licking his
     face; he flinches at each lick. No crawl, no hat, camera holds where r5 landed (f107). Frames <= 107 keep r5's acting."""
 import os
-_D = r"C:\cartoon-kit\rick-match\stories\01-salted-cows"
+_D = r"/opt/cartoon-kit/rick-match/stories/01-salted-cows"
 _g0 = {}; exec(open(os.path.join(_D, "clipA_night.py"), encoding="utf-8").read(), _g0); _N = _g0["INJECT"]
 RING = '''
 # ---- night3: the ring cows keep their noses in the salt as the mounds shrink, and bob as they lick

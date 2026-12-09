@@ -12,7 +12,7 @@ Blinks are automatic for ring-eyed expressions."""
 import math, random
 from mathutils import Vector
 
-FPS = 24
+FPS = 30   # Redrawn: channel is 30 fps (kit was 24); frame counts below scaled x1.25
 
 
 def smooth(t): t = max(0.0, min(1.0, t)); return t * t * (3 - 2 * t)
@@ -21,7 +21,7 @@ def smooth(t): t = max(0.0, min(1.0, t)); return t * t * (3 - 2 * t)
 def smoother(t): t = max(0.0, min(1.0, t)); return t * t * t * (t * (6 * t - 15) + 10)
 
 
-def env(f, f0, f1, ramp=8):
+def env(f, f0, f1, ramp=10):   # 8 f @24 -> 10 f @30
     """0 -> 1 -> 0 envelope over [f0, f1] with eased ramps"""
     if f < f0 or f > f1: return 0.0
     return smoother(min((f - f0) / ramp, (f1 - f) / ramp, 1.0))
@@ -65,7 +65,7 @@ def arm_target(P, sx, f, tracks, t):
     seed = hash(P["root"].name) % 1000 + (7 if sx > 0 else 0)
     hand += Vector((sx * 0.012 * noise1(t * 0.8, seed), 0.01 * noise1(t * 0.6, seed + 1), 0.01 * noise1(t * 0.7, seed + 2)))   # idle drift
     for (f0, f1, kind, prm) in tracks:
-        w = env(f, f0, f1, prm.get("ramp", 9))
+        w = env(f, f0, f1, prm.get("ramp", 11))
         if w <= 0: continue
         if kind == "wave" and prm.get("side", 1) == sx:
             up = sh + Vector((sx * 0.20, -0.08, 0.30)) + Vector((sx * 0.07 * math.sin((f - f0) / FPS * 2 * math.pi * prm.get("speed", 2.2)), 0, 0))
@@ -126,7 +126,7 @@ def animate(name, P, tracks, f_start, f_end, root_x0=None):
         # ---- torso: breathing + walk bob + sway
         bob = 0.004 * math.sin(2 * math.pi * t / 3.2 + seed)
         sway = math.radians(1.2) * noise1(t * 0.5, seed + 3)
-        wk = max([env(f, f0, f1, 6) for (f0, f1, k, p) in walks] + [0.0])
+        wk = max([env(f, f0, f1, 8) for (f0, f1, k, p) in walks] + [0.0])
         ph = gait[f]
         if wk > 0:
             bob += wk * 0.018 * (1 - abs(math.cos(2 * math.pi * ph)))
@@ -136,7 +136,7 @@ def animate(name, P, tracks, f_start, f_end, root_x0=None):
         # ---- head: drift, nods while talking, looks
         rx = math.radians(1.5) * noise1(t * 0.4, seed + 5); ry = math.radians(2.5) * noise1(t * 0.35, seed + 6); rz = 0.0
         for (f0, f1, kind, prm) in tracks:
-            w = env(f, f0, f1, prm.get("ramp", 9))
+            w = env(f, f0, f1, prm.get("ramp", 11))
             if w <= 0: continue
             if kind == "talk": rx += w * math.radians(3.0) * math.sin((f - f0) / FPS * 2 * math.pi * 1.6)
             if kind == "look": ry += w * math.radians(prm.get("tilt", 8.0)) * prm.get("side", 1); rz += w * math.radians(prm.get("turn", 10.0)) * prm.get("side", 1)

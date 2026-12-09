@@ -9,7 +9,7 @@ LIMIT = float(os.environ.get("SHIMMER_LIMIT", "6.0"))
 BG_LIMIT = float(os.environ.get("SHIMMER_BG_LIMIT", "5.0"))   # the GATE: flat-area p99 (x1000; one 8-bit level = 3.92)
 fails = 0
 for D in sys.argv[1:]:
-    fs = sorted(glob.glob(os.path.join(D, "f_*.png")))
+    fs = sorted(glob.glob(os.path.join(D, "f_*.png"))) or sorted(glob.glob(os.path.join(D, "f*.png")))   # Redrawn: f%04d.png too
     L = [np.asarray(Image.open(p).convert("L").resize((270, 480)), np.float32) / 255 for p in fs]
     hp = np.stack([np.abs(L[i] - (L[i - 1] + L[i + 1]) / 2) for i in range(1, len(L) - 1)]).mean(0) * 1000
     g = hp[: 480 // 8 * 8, : 270 // 9 * 9].reshape(8, 60, 9, 30).mean((1, 3))

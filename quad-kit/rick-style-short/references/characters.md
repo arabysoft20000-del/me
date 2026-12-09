@@ -1,5 +1,8 @@
 # B. Characters and animals: how "Salted Cows" people and cows are made and animated
 
+> **Redrawn adaptation (2026-12-09):** converted to **30 fps** (every frame count ×1.25, rounded; seconds unchanged), tone mapping **ACES 1.3** (AgX is banned on our channel), Linux/CI paths (`/opt/cartoon-kit`). Mr Quad's original is in the first commit of branch `quad-kit`. Salted Cows story scripts under `stories/` stay 24 fps reference only.
+
+
 Root: `C:\cartoon-kit\rick-match` (RM). Story: `RM\stories\01-salted-cows` (ST).
 FINAL pipeline = `ST\chars\cast.py` (drawing) + `ST\rig\toonparts.py` (paint parts/faces) + `ST\rig\toonrig.py` (Blender rig)
 + `ST\rig\lipsync.py` + `RM\kit2\{vec.py,rick10.py,flat_paint.py(normal_map),flatshade.py}` + `ST\cow3d\toon_cow.py` +
@@ -134,25 +137,25 @@ is an EARLIER, REJECTED generation (see "Lineage" at the end) - do not template 
   pL pR, kL kR, dir (+1 right / -1 left), face: eo ew arc look brow brow_lift mo_open mo_smile mo_wide mo_asym mo_teeth
   red sweat vein. DEF defaults: eo 0.8, mo_smile 0.1, mo_wide 0.95, mo_asym 0.3, eL=eR=kL=kR=1, dir 1.
 - Interpolation: body channels = monotone cubic (Fritsch-Carlson, never overshoots - overshoot/settle must be KEYED);
-  face channels = `snap_interp`: hold, then change over the last FACE_T = 2 frames before the key on a smootherstep
-  (look: 4 f). History: 8-frame melts read "choppy and rigid"; Rick's expressions swap in 1-2 frames.
-- Automatic life in `solve(frames)` (run every frame in order; never a still frame): breathing squash +-0.014 / 46 f;
+  face channels = `snap_interp`: hold, then change over the last FACE_T = 3 frames before the key on a smootherstep
+  (look: 5 f). History: 10-frame melts read "choppy and rigid"; Rick's expressions swap in 1-3 frames.
+- Automatic life in `solve(frames)` (run every frame in order; never a still frame): breathing squash +-0.014 / 58 f;
   lean sway 1.1deg/71f + 0.7/23f + 0.35/13f; tilt 1.6/57f + 1.1/19f + 0.5/11f; hdy 0.012/17f (phases from seed);
-  head overlap spring on lean/hop changes (v = v*0.66 + dlean*0.55 - a*0.24, clamp +-9deg); blinks every 46-96 f (first
-  8-40), triangular 1.6 f half-width, fully shut mid-blink; hat spring on head rotation (0.72 damp, 0.55 gain, 0.22 k,
+  head overlap spring on lean/hop changes (v = v*0.66 + dlean*0.55 - a*0.24, clamp +-9deg); blinks every 58-120 f (first
+  8-40), triangular 2 f half-width, fully shut mid-blink; hat spring on head rotation (0.72 damp, 0.55 gain, 0.22 k,
   clamp +-14deg, lift -0.08..0.2); coat tails spring from root velocity + dx/lean/hop (0.74 damp, 0.2 k), sway clamp
   +-0.75, vertex weight ((-y)/1.25)^1.5, tails half-follow lean (x0.55) - user: "clothes should move... don't go crazy",
   "legs always in front of his coat tail".
 - Render: `solve` -> `paint_faces(toons, frames)` (subprocess painter) -> per frame `t.pose(f, face_png, sub)` ->
   `render_mblur(sc, path, f, pose_all, subs=(-0.2,0,0.2), spp, track=toon_track(toons), step=0.005, n_max=8)`: real
-  shutter = 3+ instants inside a 0.4-frame (144deg) shutter averaged in linear light; instants added so nothing jumps more
+  shutter = 3+ instants inside a 0.5-frame (144deg) shutter averaged in linear light; instants added so nothing jumps more
   than 0.5% of frame width between them (3 fixed instants ghosted). use_persistent_data on. Blender's own motion blur OFF.
   User: "realistic motion blur... don't be crazy with it"; later full_v1 verdict: blur only as a by-product of real speed.
-- Typical keyed performance (anim_s01_rig.py, shot 1): beats every 2-8 frames; anticipation (squash 0.86, hop -0.22,
+- Typical keyed performance (anim_s01_rig.py, shot 1): beats every 3-10 frames; anticipation (squash 0.86, hop -0.22,
   red 0.42, vein) -> action (squash 1.12, hop 0.12, lean -14, mouth 0.85) -> take (hop 0.62, hat_lift 0.55, eyes 1.0/1.0)
-  -> settle (squash 0.88 -> 1.0 over 7 f); repeated gags as loops of keys (`for f in range(...)` alternating values
-  every 3-6 f: chuckle hops, knee slaps, chewing, hand rubbing). Background people each get their OWN arc of reactions,
-  never the same beat. ACTING_PLAN_V1.md: one clear want per extra; wild faces only 4-8 f peaks then settle; tongues only
+  -> settle (squash 0.88 -> 1.0 over 9 f); repeated gags as loops of keys (`for f in range(...)` alternating values
+  every 4-8 f: chuckle hops, knee slaps, chewing, hand rubbing). Background people each get their OWN arc of reactions,
+  never the same beat. ACTING_PLAN_V1.md: one clear want per extra; wild faces only 5-10 f peaks then settle; tongues only
   while licking; nothing passes through anything; hands that grab really touch.
 - Workflow constraints: prove the rig on a short low-res acting test first; every shot keyed fresh (no shared loops,
   no pose-swap flipbooks, no reused walk cycle).
@@ -163,11 +166,11 @@ is an EARLIER, REJECTED generation (see "Lineage" at the end) - do not template 
 - Each word split into vowel-group syllables (silent final e dropped). Per syllable: onset key (m/b/p -> shut 0.0;
   f/v -> 0.1 with teeth; else 0.22*open), peak at 42% of the syllable, part-close 0.28 at 90%, after the word 0.06.
   Vowel shapes (open, wide, teeth): a .88/1.05/.7, o .7/.6/.35, u .46/.48/.2, e .56/1.25/1, i .44/1.2/1, y .44/1.15/1.
-- Mouth sampled as the mean over a 0.6-frame shutter (no 1-frame pops); openness scaled by loudness (RMS, 2-frame window,
+- Mouth sampled as the mean over a 0.75-frame shutter (no 1-frame pops); openness scaled by loudness (RMS, 3-frame window,
   8 kHz) relative to the word's own peak: o *= 0.45 + 0.75*env/peak; gaps < 0.35 s between words stay "talking".
 - Rig overrides on talking frames: mo_open/mo_wide/mo_teeth from the track; mo_smile = max(0.55, keyed)*(1-0.3*o)
   (Rick talks through a crescent grin); head bob hdy += 0.05*o - 0.03*acc, tilt += 2.5*acc (accent nod on each word's
-  first syllable), hsq *= 1 + 0.04*o. Measured target: mouth shape changes every 2-3 frames while talking.
+  first syllable), hsq *= 1 + 0.04*o. Measured target: mouth shape changes every 3-4 frames while talking.
 - Quick check: `python -I rig/lipsync.py audio/vo_words.json audio/vo.mp3 5.4 7.3 [t_offset]` prints a bar per frame.
 
 ## 6. Walking / foot planting (people)
@@ -176,11 +179,11 @@ is an EARLIER, REJECTED generation (see "Lineage" at the end) - do not template 
   step events (lift frame, land frame, world target = root at landing + forward*lead + side*offset, arc height);
   `plant_fn(events, start)` / `walker(steps, start)`: foot holds its last target, then travels on a smoothstep with a
   sin arc; L and R offset by half a period. `steps_on(t, rootf, f0, f1, per, half, lift)` = quick strut steps.
-  Comic trot in s01: a step every 5 frames, arc 0.13 m. Key `pL=pR=1` and bounce `hop`/`squash` in time with steps.
+  Comic trot in s01: a step every 6 frames, arc 0.13 m. Key `pL=pR=1` and bounce `hop`/`squash` in time with steps.
 - `stand_feet(t, xy, z, half=0.13)` plants both feet at fixed spots. Fence case: boots ray-cast onto the rail top, solved
   per frame in the camera view so legs stay parallel and never cross.
-- ANIMATION_PRINCIPLES.md numbers: toon step 12 f (brisk 8-10, tired 16); blinks 4-6 f; squash keeps volume sx=1/sqrt(sy),
-  landings 10-25% for 2-4 f; overlap 2-4 f per link; never > 30% squash outside a 1-frame gag; run
+- ANIMATION_PRINCIPLES.md numbers: toon step 15 f (brisk 8-10, tired 16); blinks 5-8 f; squash keeps volume sx=1/sqrt(sy),
+  landings 10-25% for 3-5 f; overlap 3-5 f per link; never > 30% squash outside a 1-frame gag; run
   `tools/motion_check.py <frames> --plot` before sending.
 
 ## 7. Cows (3D toon longhorns) - `ST\cow3d\toon_cow.py`
@@ -240,8 +243,8 @@ is an EARLIER, REJECTED generation (see "Lineage" at the end) - do not template 
   1.0 = 90deg split 74% neck chain / 26% head, location.z neck yaw, location.y roll, scale.x throat pump, rotation.x
   ears); `head_nod` = head-only pitch so the neck lifts while the nose bends down onto what it licks.
 - Licking grammar (`tongue_rig2` + `lick`/`aim_stroke`): tongue on a pivot empty at the mouth (child of Head bone);
-  ONE stroke per lick: mouth opens, tongue out over 2 f low against the surface, dragged UP over ~4 f, back in over 2,
-  hidden (hide_render keyed, ink hull rides the tongue); period ~10 f with a 6-12 f rest every 3-4 licks; a stroke is
+  ONE stroke per lick: mouth opens, tongue out over 3 f low against the surface, dragged UP over ~5 f, back in over 2,
+  hidden (hide_render keyed, ink hull rides the tongue); period ~13 f with a 8-15 f rest every 3-4 licks; a stroke is
   only keyed while `contact(f)` says the mouth is ON the target (no tongues in the air). `aim_key` points the tip at a
   world point per frame (stretch capped KZMAX 2.3).
 - Final tongue (2026-12-04, user: tongue "looks kind of weird", "keep it in his mouth... then just change the angle"):
@@ -249,7 +252,7 @@ is an EARLIER, REJECTED generation (see "Lineage" at the end) - do not template 
   mouth, stretch only 0.8-1.3 (the lick is the ANGLE changing and the head bringing the mouth in), no thinning;
   `big_mouth(seed, 1.4)`. Install by `R4.aim_key = bigtongue.aim_big`. Render-time fix `tongue_up_extra.py`: root moved
   to the lip line just inside the muzzle front (rig pivot sat under the chin), elevation sweeps 0.20 -> 0.65 rad over each
-  stroke, 11.5 cm visible + 5 cm inside, eased out/in over 2 f. Each lick on a hand = a full lap from under the hand to
+  stroke, 11.5 cm visible + 5 cm inside, eased out/in over 3 f. Each lick on a hand = a full lap from under the hand to
   over its top with the head lifting into it (clipA_1a_acting5.py).
 - No interpenetration (`r4crowd.Crowd(statics, movers, gap=0.06)`): cows = discs along the spine from the mesh bbox
   (head disc 0.55r); props = discs along each mesh's long axis (`prop_discs`, skips ground/grass/cards/etc); people =

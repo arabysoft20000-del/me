@@ -7,7 +7,7 @@
  3. the dusk at the cut is warmer, to sit next to 1a's sunset.
 The knockdown and the licking after it are unchanged from night3 (the user approved them)."""
 import os
-_D = r"C:\cartoon-kit\rick-match\stories\01-salted-cows"
+_D = r"/opt/cartoon-kit/rick-match/stories/01-salted-cows"
 _g3 = {}; exec(open(os.path.join(_D, "clipA_night3.py"), encoding="utf-8").read(), _g3)
 CAM4 = '''import shotlib as _SLc, clipA_common as CA
 def _t(f): return 9.0 + (f - 1) / FPS

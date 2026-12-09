@@ -211,7 +211,7 @@ class Toon:
         self.solved = {}
         self.talk = {}; self._shadow = None; self._sun = False
 
-    def speak(self, spans, t_offset, words_path, audio_path=None, fps=24, gain=1.0, nf=400):
+    def speak(self, spans, t_offset, words_path, audio_path=None, fps=30, gain=1.0, nf=500):
         """r5 lip sync: the mouth follows the VO words this character says (spans = [(t0, t1)] seconds on the VO; t_offset =
         VO time of frame 1). Overrides the keyed mouth on those frames only; the keyed smile/brows/eyes still act."""
         import lipsync

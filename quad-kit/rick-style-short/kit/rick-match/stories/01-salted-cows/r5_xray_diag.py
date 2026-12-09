@@ -21,7 +21,7 @@ def bump(a, b, c, f): return smooth(a, b, f) * (1 - smooth(b, c, f))
 
 
 def font(sz):
-    for p in ("C:/Windows/Fonts/ariblk.ttf", "C:/Windows/Fonts/arialbd.ttf"):
+    for p in ("/opt/cartoon-kit/fonts/ariblk.ttf", "/opt/cartoon-kit/fonts/arialbd.ttf"):
         if os.path.exists(p): return ImageFont.truetype(p, sz)
     return ImageFont.load_default()
 
@@ -200,7 +200,7 @@ for fk, fd in sorted(D["frames"].items(), key=lambda kv: int(kv[0])):
         img.alpha_composite(L)
     img.save(os.path.join(OUT, "d_%04d.png" % f))
 # the caption plates under the screen (text >= 5 % of the frame height once placed)
-PF = ImageFont.truetype("C:/Windows/Fonts/ariblk.ttf", 112) if os.path.exists("C:/Windows/Fonts/ariblk.ttf") else font(112)
+PF = ImageFont.truetype("/opt/cartoon-kit/fonts/ariblk.ttf", 112) if os.path.exists("/opt/cartoon-kit/fonts/ariblk.ttf") else font(112)
 for nm, txt, col in (("salt", "SALT", (20, 40, 90)), ("water", "WATER", (20, 110, 230)), ("80", "80 LBS", (215, 30, 30))):
     P = Image.new("RGBA", (640, 170), (0, 0, 0, 0)); dp = ImageDraw.Draw(P)
     dp.rounded_rectangle([6, 6, 633, 163], radius=34, fill=(40, 28, 14, 255))

@@ -42,7 +42,7 @@ def loudness(audio, fps, t_offset, nf):
     return out
 
 
-def mouth_track(words, spans, t_offset, fps=24, audio=None, nf=400, gain=1.0):
+def mouth_track(words, spans, t_offset, fps=30, audio=None, nf=400, gain=1.0):
     """words: [{w, s, e}] (seconds on the VO); spans: [(t0, t1)] the character's lines on the VO; t_offset: VO time of frame 1"""
     mine = [w for w in words if any(a - 0.05 <= w["s"] < b for a, b in spans)]
     if not mine: return {}
@@ -89,5 +89,5 @@ def mouth_track(words, spans, t_offset, fps=24, audio=None, nf=400, gain=1.0):
 if __name__ == "__main__":   # quick look: python -I rig/lipsync.py audio/vo_words.json audio/vo.mp3 5.4 7.3 [t_offset]
     import sys
     W = json.load(open(sys.argv[1])); t0, t1 = float(sys.argv[3]), float(sys.argv[4]); off = float(sys.argv[5]) if len(sys.argv) > 5 else 0.0
-    tr = mouth_track(W, [(t0, t1)], off, audio=sys.argv[2], nf=int((t1 - off) * 24) + 30)
-    for f in sorted(tr): print(f, "%.2fs" % (off + (f - 1) / 24), " ".join("%s=%.2f" % kv for kv in tr[f].items()), "#" * int(tr[f]["o"] * 30))
+    tr = mouth_track(W, [(t0, t1)], off, audio=sys.argv[2], nf=int((t1 - off) * 30) + 38)
+    for f in sorted(tr): print(f, "%.2fs" % (off + (f - 1) / 30), " ".join("%s=%.2f" % kv for kv in tr[f].items()), "#" * int(tr[f]["o"] * 30))

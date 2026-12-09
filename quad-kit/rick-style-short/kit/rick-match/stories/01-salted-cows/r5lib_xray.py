@@ -15,7 +15,7 @@ def paint():
     from PIL import Image, ImageDraw, ImageFont, ImageFilter
     import numpy as np
     os.makedirs(TEXD, exist_ok=True)
-    F = "C:/Windows/Fonts/"
+    F = "/opt/cartoon-kit/fonts/"
     def font(n, s): return ImageFont.truetype(F + n, s)
     INK = (27, 22, 34, 255)
 
@@ -215,7 +215,7 @@ def paint_v4():
     (price_00..10.png: big red numbers with a thick ink outline, so they read at phone size when they get HUGE)"""
     from PIL import Image, ImageDraw, ImageFont
     os.makedirs(TEXD, exist_ok=True)
-    INK = (27, 22, 34, 255); F = "C:/Windows/Fonts/"
+    INK = (27, 22, 34, 255); F = "/opt/cartoon-kit/fonts/"
     W, H = 600, 900
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     poly = [(150, 14), (450, 14), (586, 150), (586, 886), (14, 886), (14, 150)]

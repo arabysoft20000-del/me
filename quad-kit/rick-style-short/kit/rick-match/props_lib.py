@@ -1,7 +1,7 @@
 """props_lib.py - camp props matching the rick-match reference frame (forensics/t300_full.png).
 
 Blender 5.3 / Cycles. Import from any build script:
-    import sys; sys.path.insert(0, r"C:/cartoon-kit/rick-match"); import props_lib as P
+    import sys; sys.path.insert(0, r"/opt/cartoon-kit/rick-match"); import props_lib as P
     P.tent_ridge((3, 12, 0), rot_z=0.3)
 
 Conventions

@@ -229,7 +229,7 @@ BG0 = bg.copy()
 SKL = Image.alpha_composite(glow(sk, 2.2, 1.3), sk)
 # labels: small screen type with leader lines
 lab = layer(); dl = ImageDraw.Draw(lab)
-try: FONT = ImageFont.truetype("C:/Windows/Fonts/consolab.ttf", int(8.5 * S))
+try: FONT = ImageFont.truetype("/opt/cartoon-kit/fonts/consolab.ttf", int(8.5 * S))
 except Exception: FONT = ImageFont.load_default()
 for txt, (tx, ty), (px, py) in [("RUMEN", (248, 44), (288, 112)), ("RETICULUM", (176, 214), (206, 170)),
                                 ("OMASUM", (232, 232), (240, 176)), ("ABOMASUM", (240, 248), (262, 192)),
