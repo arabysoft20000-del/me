@@ -37,17 +37,29 @@ jobs:
           sudo apt-get install -y -qq ffmpeg xz-utils fonts-liberation fonts-dejavu-core \
             libgl1 libegl1 libxkbcommon0 libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libsm6 libice6 >/dev/null
           ffmpeg -version | head -1
-      - name: Cache Blender
+      - name: Restore Blender cache
         id: bcache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: ~/blender
           key: blender-${{ env.BLENDER_VERSION }}-linux-x64
       - name: Install Blender ${{ env.BLENDER_VERSION }}
         if: steps.bcache.outputs.cache-hit != 'true'
         run: |
-          mkdir -p ~/blender
-          curl -sSL "https://download.blender.org/release/Blender5.3/blender-${BLENDER_VERSION}-linux-x64.tar.xz" | tar -xJ -C ~/blender --strip-components=1
+          F=blender-${BLENDER_VERSION}-linux-x64.tar.xz
+          for U in "https://download.blender.org/release/Blender5.3/$F" "https://mirrors.ocf.berkeley.edu/blender/release/Blender5.3/$F" "https://ftp.halifax.rwth-aachen.de/blender/release/Blender5.3/$F"; do
+            for t in 1 2 3; do
+              curl -fsSL --retry 3 --retry-delay 5 -o /tmp/$F "$U" && xz -t /tmp/$F && break 2 || { echo "retry $U ($t)"; sleep 10; }
+            done
+          done
+          xz -t /tmp/$F
+          mkdir -p ~/blender && tar -xJf /tmp/$F -C ~/blender --strip-components=1 && rm /tmp/$F
+      - name: Save Blender cache
+        if: steps.bcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64
       - name: Blender check (version, ACES views)
         run: |
           echo "$HOME/blender" >> $GITHUB_PATH
