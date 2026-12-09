@@ -6,7 +6,7 @@ name: Target Fixation
 on:
   push:
     branches: [quad-kit-agent]
-    paths: ['quad-kit/agent/target-fixation/ci.json', '.github/workflows/target-fixation.yml']
+    paths: ['quad-kit/agent/target-fixation/ci.json', 'quad-kit/agent/target-fixation/render_fix.py', 'quad-kit/agent/target-fixation/plan.py', 'quad-kit/agent/target-fixation/cards.py', '.github/workflows/target-fixation.yml']
   workflow_dispatch:
 
 permissions:
