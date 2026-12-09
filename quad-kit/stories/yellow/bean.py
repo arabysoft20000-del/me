@@ -48,6 +48,11 @@ def lin(h):
     h = h.lstrip("#"); return tuple(((int(h[i:i + 2], 16) / 255) ** 2.2) for i in (0, 2, 4)) + (1.0,)
 
 
+
+
+def MI(node, ident): return next(s for s in node.inputs if s.identifier == ident)
+def MO(node, ident): return next(s for s in node.outputs if s.identifier == ident)
+
 # ---------------------------------------------------------------- materials
 _M = {}
 
@@ -75,8 +80,8 @@ def stripes_mat(name, c1, c2, width=0.045):
     tc = nt.nodes.new("ShaderNodeTexCoord"); sx = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sx.inputs[0])
     mt = nt.nodes.new("ShaderNodeMath"); mt.operation = "PINGPONG"; mt.inputs[1].default_value = width; nt.links.new(sx.outputs["X"], mt.inputs[0])
     gt = nt.nodes.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"; gt.inputs[1].default_value = width / 2; nt.links.new(mt.outputs[0], gt.inputs[0])
-    mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; nt.links.new(gt.outputs[0], mx.inputs["Factor"])
-    mx.inputs["A"].default_value = lin(c1); mx.inputs["B"].default_value = lin(c2); nt.links.new(mx.outputs["Result"], b.inputs["Base Color"])
+    mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; nt.links.new(gt.outputs[0], MI(mx, "Factor_Float"))
+    MI(mx, "A_Color").default_value = lin(c1); MI(mx, "B_Color").default_value = lin(c2); nt.links.new(MO(mx, "Result_Color"), b.inputs["Base Color"])
     _M[name] = m; return m
 
 

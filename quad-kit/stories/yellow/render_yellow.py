@@ -54,6 +54,10 @@ WORLD = S.sky(os.path.basename(hdr), strength=1.0, sky_only=(1.0, 1.0), sat=1.3,
 BGS = [n for n in WORLD.node_tree.nodes if n.type == "BACKGROUND"]
 
 # ================================================================ helpers
+
+def MI(node, ident): return next(s for s in node.inputs if s.identifier == ident)
+def MO(node, ident): return next(s for s in node.outputs if s.identifier == ident)
+
 COLLS = {}
 
 
@@ -138,11 +142,10 @@ def img_from(name, arr):
     """numpy (h, w, 3|4) in 0..1 sRGB, top row first -> saved PNG -> Blender image"""
     h, w = arr.shape[:2]
     if arr.shape[2] == 3: arr = np.concatenate([arr, np.ones((h, w, 1))], 2)
-    path = os.path.join(OUT, "tex_" + name + ".png")
-    if not os.path.exists(path):
-        from PIL import Image
-        Image.fromarray((np.clip(arr, 0, 1) * 255).astype(np.uint8)).save(path)
-    return bpy.data.images.load(path, check_existing=True)
+    im = bpy.data.images.new("tex_" + name, w, h, alpha=True)          # byte image: pixel floats are sRGB values
+    im.pixels.foreach_set(np.ascontiguousarray(np.clip(arr[::-1], 0, 1), dtype=np.float32).ravel())
+    im.filepath_raw = os.path.join(OUT, "tex_" + name + ".png"); im.file_format = "PNG"; im.save()
+    return im
 
 
 def asset(aid, loc, rot=0.0, height=None):
@@ -280,8 +283,8 @@ def screen_mat():
     def pic(vec):
         a = N.new("ShaderNodeTexImage"); a.image = ib; a.extension = "EXTEND"; L(vec, a.inputs["Vector"])
         b = N.new("ShaderNodeTexImage"); b.image = ir; b.extension = "EXTEND"; L(vec, b.inputs["Vector"])
-        mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; L(vr.outputs[0], mx.inputs["Factor"]); L(a.outputs["Color"], mx.inputs["A"]); L(b.outputs["Color"], mx.inputs["B"])
-        return mx.outputs["Result"]
+        mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; L(vr.outputs[0], MI(mx, "Factor_Float")); L(a.outputs["Color"], MI(mx, "A_Color")); L(b.outputs["Color"], MI(mx, "B_Color"))
+        return MO(mx, "Result_Color")
     smooth = pic(tc.outputs["UV"]); cellc = pic(dv.outputs[0])
     sf = N.new("ShaderNodeSeparateXYZ"); L(fra.outputs[0], sf.inputs[0])
 
@@ -297,8 +300,8 @@ def screen_mat():
         m2 = N.new("ShaderNodeMath"); m2.operation = "MULTIPLY"; L(m1.outputs[0], m2.inputs[0]); L(vy, m2.inputs[1])
         m3 = N.new("ShaderNodeMath"); m3.operation = "MULTIPLY"; m3.inputs[1].default_value = 2.6; L(m2.outputs[0], m3.inputs[0])
         L(m3.outputs[0], cc.inputs[ch])
-    mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; L(vm.outputs[0], mx.inputs["Factor"]); L(smooth, mx.inputs["A"]); L(cc.outputs["Color"], mx.inputs["B"])
-    em = N.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = 2.2; L(mx.outputs["Result"], em.inputs["Color"])
+    mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; L(vm.outputs[0], MI(mx, "Factor_Float")); L(smooth, MI(mx, "A_Color")); L(cc.outputs["Color"], MI(mx, "B_Color"))
+    em = N.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = 2.2; L(MO(mx, "Result_Color"), em.inputs["Color"])
     gl = N.new("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = 0.12; gl.inputs["Color"].default_value = (0.04, 0.04, 0.045, 1)
     ad = N.new("ShaderNodeAddShader"); L(em.outputs[0], ad.inputs[0]); L(gl.outputs[0], ad.inputs[1]); L(ad.outputs[0], out.inputs["Surface"])
     return m
@@ -359,12 +362,12 @@ def build_shop():
     b.inputs["Roughness"].default_value = 0.12; b.inputs["Coat Weight"].default_value = 0.5
     tc = N.new("ShaderNodeTexCoord"); wv = N.new("ShaderNodeTexWave"); wv.wave_type = "RINGS"; wv.inputs["Scale"].default_value = 3.0
     wv.inputs["Distortion"].default_value = 6.0; wv.inputs["Detail"].default_value = 2.0; L(tc.outputs["Object"], wv.inputs["Vector"])
-    m1 = N.new("ShaderNodeMix"); m1.data_type = "RGBA"; L(wv.outputs["Fac"], m1.inputs["Factor"]); m1.inputs["A"].default_value = lin("#c8201a"); m1.inputs["B"].default_value = lin("#1f9a3a")
-    v0 = N.new("ShaderNodeValue"); v0.name = "brown"; m2 = N.new("ShaderNodeMix"); m2.data_type = "RGBA"; L(v0.outputs[0], m2.inputs["Factor"])
-    L(m1.outputs["Result"], m2.inputs["A"]); m2.inputs["B"].default_value = lin("#5e3a1c"); L(m2.outputs["Result"], b.inputs["Base Color"])
+    m1 = N.new("ShaderNodeMix"); m1.data_type = "RGBA"; L(wv.outputs["Fac"], MI(m1, "Factor_Float")); MI(m1, "A_Color").default_value = lin("#c8201a"); MI(m1, "B_Color").default_value = lin("#1f9a3a")
+    v0 = N.new("ShaderNodeValue"); v0.name = "brown"; m2 = N.new("ShaderNodeMix"); m2.data_type = "RGBA"; L(v0.outputs[0], MI(m2, "Factor_Float"))
+    L(MO(m1, "Result_Color"), MI(m2, "A_Color")); MI(m2, "B_Color").default_value = lin("#5e3a1c"); L(MO(m2, "Result_Color"), b.inputs["Base Color"])
     v1 = N.new("ShaderNodeValue"); v1.name = "swirl"
-    m3 = N.new("ShaderNodeMix"); m3.data_type = "RGBA"; L(v1.outputs[0], m3.inputs["Factor"]); m3.inputs["A"].default_value = lin("#d8d2c4"); L(m2.outputs["Result"], m3.inputs["B"])
-    L(m3.outputs["Result"], b.inputs["Base Color"])
+    m3 = N.new("ShaderNodeMix"); m3.data_type = "RGBA"; L(v1.outputs[0], MI(m3, "Factor_Float")); MI(m3, "A_Color").default_value = lin("#d8d2c4"); L(MO(m2, "Result_Color"), MI(m3, "B_Color"))
+    L(MO(m3, "Result_Color"), b.inputs["Base Color"])
     cyl("bucket_paint", 0.125, 0.01, O(bx, by, bt + 0.235), pm)
     H["bucket_mat"] = pm
     asset("painted_wooden_shelves", O(-3.25, 2.55), 0.0, 1.9)
