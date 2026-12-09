@@ -31,6 +31,10 @@ def parse_frames(spec):
 
 FRAMES = parse_frames(FR)
 
+# wipe to an empty scene FIRST: read_factory_settings invalidates every
+# data-block reference created before it (materials included).
+bpy.ops.wm.read_factory_settings(use_empty=True)
+
 # ---------------------------------------------------------------- materials
 def mat(name, rgb, rough=0.62, metallic=0.0):
     m = bpy.data.materials.new(name); m.use_nodes = True
@@ -90,7 +94,6 @@ def blob(name, loc, scale, material, parent=None):
 
 # ---------------------------------------------------------------- scene
 def build_scene():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.device = "CPU"
