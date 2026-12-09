@@ -246,7 +246,7 @@ def build_room():
     ball("phone_cam", 0.018, O(ph["x"], P.SCREEN_Y - 0.003, ph["z0"] + ph["h"] - 0.035), S.flat_mat("phone_lens", "#050507", rough=0.1, coat=1.0))
     # dressing (Poly Haven CC0)
     asset("Shelf_01", O(-3.05, 2.55), 0.0, 1.95)
-    asset("decorative_book_set_01", O(-3.05, 2.55, 1.95), 0.0, 0.3)
+    asset("book_encyclopedia_set_01", O(-3.05, 2.55, 1.95), 0.0, 0.3)
     asset("potted_plant_01", O(3.35, 2.3), 0.4, 1.35)
     asset("potted_plant_02", O(-3.6, 0.2), 1.0, 0.85)
     asset("ArmChair_01", O(2.75, 0.95), -0.55, 0.95)
